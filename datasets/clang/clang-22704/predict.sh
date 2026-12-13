@@ -49,6 +49,11 @@ PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-90}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
 POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
 
+# Every candidate gets a directory whose name is unique across processes, not
+# only within one call: two concurrent predict.sh calls must never write their
+# candidates into the same directory of the pool container.
+RUN_ID="$$-$(date +%s%N)"
+
 #################################################################################
 # The oracle half. Runs inside the container, on ./small.c.
 #
@@ -383,6 +388,12 @@ if [ -f "$POOL_STATE" ]; then
   done < "$POOL_STATE"
 fi
 
+# The PATH the image declares.  `docker exec` has to see the same environment
+# as a fresh container, otherwise the compilers can be missing from the PATH
+# and the oracle fails with exit code 254.
+IMAGE_PATH=$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' \
+  "$PREDICT_IMAGE" 2>/dev/null | sed -n 's/^PATH=//p' | head -1)
+
 judge_in_pool() {
   local candidate="$1"
   local label="$2"
@@ -398,6 +409,7 @@ judge_in_pool() {
   code=125
   if timeout "$PREDICT_TIMEOUT" docker exec --workdir "/results/$label" \
       -e "PREDICT_IN_CONTAINER=1" \
+      ${IMAGE_PATH:+-e "PATH=$IMAGE_PATH"} \
       "$container" \
       bash -c "cd /results/$label && bash ./predict.sh" \
       >"$dir/stdout.log" 2>"$dir/stderr.log"; then
@@ -478,7 +490,7 @@ worker() {
 
   while [ "$index" -lt "${#CANDIDATES[@]}" ]; do
     candidate="${CANDIDATES[$index]}"
-    label=$(printf '%04d' "$index")
+    label=$(printf '%s-%04d' "$RUN_ID" "$index")
     if [ "${#POOL_CONTAINERS[@]}" -gt 0 ]; then
       container="${POOL_CONTAINERS[$((index % ${#POOL_CONTAINERS[@]}))]}"
       judge_in_pool "$candidate" "$label" "$container" > "$WORKDIR/record-$label.json"
@@ -506,7 +518,7 @@ wait
 # Emit the records in candidate order.
 index=0
 while [ "$index" -lt "${#CANDIDATES[@]}" ]; do
-  record="$WORKDIR/record-$(printf '%04d' "$index").json"
+  record="$WORKDIR/record-$(printf '%s-%04d' "$RUN_ID" "$index").json"
   if [ -s "$record" ]; then
     cat "$record" | tee -a "$RESULTS_FILE"
   else

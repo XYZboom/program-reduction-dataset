@@ -10,7 +10,7 @@
     "dockerfile": "docker/Dockerfile.clang-18556",
     "base_image": "program-reduction/oracle-base:perses",
     "build_script": "docker/build-all.sh",
-    "note": "the base image already ships every compiler this entry's oracle calls"
+    "note": "the toolchain image already ships every compiler this entry's oracle calls"
   },
   "source": {
     "repo": "https://github.com/XYZboom/perses",
@@ -35,7 +35,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "943be19ce512d3336847d747fe19c44b965d652f471e00c83fdaf123f66da677",
+    "canonical_sha256": "9057869dd40f5067b3ac6da7a8960754d0ef7e3dd46a717c3fe6e83aa4c0e3a1",
     "scheduling": "parallel",
     "source": "tools/oracles/clang-18556.oracle.sh",
     "upstream_path": "benchmark/clang-18556/r.sh",
@@ -49,9 +49,9 @@
     "variants": []
   },
   "files": {
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "9057869dd40f5067b3ac6da7a8960754d0ef7e3dd46a717c3fe6e83aa4c0e3a1",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "input/small.c": "077f375f17e855af716de0e32c84b3126c03b485905e70ce173563f776bfe4c9",
-    "predict.sh": "943be19ce512d3336847d747fe19c44b965d652f471e00c83fdaf123f66da677"
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "input/small.c": "077f375f17e855af716de0e32c84b3126c03b485905e70ce173563f776bfe4c9"
   }
 }
