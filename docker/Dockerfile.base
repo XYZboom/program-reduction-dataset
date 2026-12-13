@@ -1,37 +1,32 @@
-# Base Oracle Image - Shared layer for all bug images
+# Shared base image for the oracle images.
 #
-# This base image contains common build dependencies and tools.
-# Bug-specific images (clang-22382, gcc-xxxx, etc.) build on top of this.
+# It is the upstream Perses toolchain image: it already ships every compiler the
+# benchmark oracles call (clang 3.4.2 .. 7.1.0, gcc 4.8.0 .. 9.2.0, each with a
+# wrapper in /usr/bin) as well as the CompCert reference compiler `ccomp`, which
+# the oracle scripts of the gcc bugs call as their reference compiler.
 #
-# Build: docker build -t program-reduction/oracle-base:14.04 -f docker/Dockerfile.base .
-# Push:  docker push program-reduction/oracle-base:14.04
+# Build:
+#   docker build -t program-reduction/oracle-base:perses -f docker/Dockerfile.base .
+#
+FROM cnsun/perses:perses_part_54_name_clang_trunk
 
-FROM ubuntu:14.04
+# The base image runs as the unprivileged user `coq`, so the install needs
+# root; the image goes back to `coq` afterwards.
+#
+# `ccomp` is CompCert 3.5's C compiler in interpreter mode
+# (https://github.com/AbsInt/CompCert, https://compcert.org/download.html),
+# which the Perses benchmark oracles use as their reference compiler.  The
+# upstream image already carries the prebuilt binary in its coq-compcert opam
+# switch; CompCert itself is distributed in source form only, and its licence
+# is the INRIA Non-Commercial License Agreement (research/evaluation use).
+USER root
+RUN set -eux; \
+    install -m 0755 /home/coq/.opam/4.05.0/bin/ccomp /usr/local/bin/ccomp; \
+    install -m 0644 /home/coq/.opam/4.05.0/share/compcert.ini /usr/local/share/compcert.ini
+USER coq
 
-ENV DEBIAN_FRONTEND=noninteractive
+# Fail the build if the reference compiler is not usable.
+RUN ccomp -version 2>&1 | head -3
 
-# Install common build dependencies once
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    cmake \
-    ninja-build \
-    python3 \
-    python3-pip \
-    wget \
-    git \
-    subversion \
-    libxml2-dev \
-    libedit-dev \
-    libncurses5-dev \
-    libffi-dev \
-    zlib1g-dev \
-    libssl-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Create standard compiler directories
-RUN mkdir -p /opt /compilers/gcc
-
-WORKDIR /build
-
-# Default entrypoint
+WORKDIR /results
 ENTRYPOINT ["/bin/bash"]

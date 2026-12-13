@@ -1,0 +1,16 @@
+# Oracle image for gcc-61383
+#
+# Build:
+#     docker build -t program-reduction/gcc-61383:latest -f docker/Dockerfile.gcc-61383 .
+#
+# The upstream toolchains this entry's oracle calls are already in the base
+# image: gcc-61383., gcc-4.9.0, clang-7.1.0, gcc-7.1.0.
+#
+FROM program-reduction/oracle-base:perses
+
+LABEL program-reduction.entry="gcc-61383"
+
+# The oracle script is copied into the container at run time; nothing else is
+# needed inside the image.
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

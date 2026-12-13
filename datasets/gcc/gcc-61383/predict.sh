@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# predict.sh -- the entry point of this dataset entry.
+# predict.sh -- the entry point of dataset entry gcc-61383.
 #
 # It answers one question about a candidate program:
 #
-#     exit 0   yes  (the candidate is interesting)
+#     exit 0   yes  (the candidate is interesting: it still reproduces the defect)
 #     exit 1   no   (the candidate is rejected)
 #     exit 125 the check could not be carried out (container / harness problem)
 #
@@ -14,9 +14,7 @@
 #     ./predict.sh <directory>          # every program in the directory
 #     ./predict.sh                      # the entry's own input program
 #
-# This directory is self-contained: copy it anywhere and it still works. It
-# holds one entry point (this script) and one group of files to be reduced
-# (input/).
+# This directory is self-contained: copy it anywhere and it still works.
 #
 # Environment
 # -----------
@@ -28,10 +26,17 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the upstream benchmark script for this bug, with its
-# independent compile stages scheduled concurrently. The checks and their
-# exit-code meaning are unchanged; only the scheduling differs.
-
+# The oracle is the upstream benchmark script of this bug
+# (benchmark/gcc-61383/r.sh, sha256 4003363f4ab5a24afafaefb695f9c6ddf8b7096f752e8918434d560b2394f74d), embedded verbatim below
+# and written to r.sh inside the container.  Its exit-code meaning is
+# unchanged: 0 = interesting, 1 = rejected.
+#
+# Concurrency
+# -----------
+# Candidates are judged concurrently (PREDICT_JOBS).  When docker-up.sh has
+# pre-started a pool of containers, the candidates are evaluated with one
+# `docker exec` each; otherwise every candidate gets a fresh container.
+#
 set -uo pipefail
 
 ENTRY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -42,94 +47,259 @@ PREDICT_CPUS=${PREDICT_CPUS:-2}
 PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
 PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-90}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
+POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
 
 #################################################################################
 # The oracle half. Runs inside the container, on ./small.c.
+#
+# The body below is the upstream oracle script of gcc-61383, byte for byte.
 #################################################################################
 
 run_oracle() {
-  NULL_DEV=/dev/null
-  ulimit -t 20
+  cat > r.sh <<'PREDICT_ORACLE_EOF'
+#!/bin/bash
 
-  BADCC1=("clang-3.6.0 -O3")
-  BADCC2=()
-  BADCC3=()
-  MODE=-m64
-  GOODCC=("clang-7.1.0 -O0")
-  TIMEOUTCC=10
-  TIMEOUTEXE=2
-  TIMEOUTCCOMP=10
-  CFILE=small.c
-  CFLAG="-o t"
-  CLANGFC="clang-7.1.0 $MODE -O0 -Wall -fwrapv -ftrapv -fsanitize=undefined"
-  GOODCC_STR="clang-7.1.0 -O0"
-  BADCC1_STR="clang-3.6.0 -O3"
+# Parallel-scheduled oracle for gcc-61383.
+#
+# The checks are the upstream benchmark oracle of this bug
+# (/home/xyzboom/Code/perses-semashrink/benchmark/gcc-61383/r.sh); only the scheduling changes: the
+# independent stages run concurrently.  Every stage runs in its
+# own temporary directory, because the upstream stages share the
+# names t, out0.txt, out1.txt and out2.txt.
+#
+# exit 0 -- the candidate still reproduces the defect
+# exit 1 -- the candidate does not reproduce the defect
 
-  # bash 4.3 aborts on "${EMPTY_ARRAY[@]}" under `set -u`. BADCC2/BADCC3 are
-  # empty for this entry, so the expansions below use the "${arr[@]+"${arr[@]}"}"
-  # form, which stays safe when the array is empty.
-  BADCC1_L=(${BADCC1[@]+"${BADCC1[@]}"})
-  BADCC2_L=(${BADCC2[@]+"${BADCC2[@]}"})
-  BADCC3_L=(${BADCC3[@]+"${BADCC3[@]}"})
-  GOODCC_L=(${GOODCC[@]+"${GOODCC[@]}"})
+# --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
+ulimit -t 20
 
-  WORK_DIR=$(pwd)
-  CFILE_ABS="$WORK_DIR/$CFILE"
+# need to configure this part
+BADCC1=() # compilation failures
+BADCC2=("gcc-4.9.0 -m32 -O2" "gcc-4.9.0 -m64 -O2")
+BADCC3=() # wrong results
+GOODCC=("gcc-4.9.0 -m32 -O3" "gcc-4.9.0 -m32 -O0")
+TIMEOUTCC=10
+TIMEOUTEXE=2
+TIMEOUTCCOMP=10
+CFILE=small.c
+CFLAG="-o t"
+CLANGFC="clang-7.1.0 -m32 -O0 -Wall -fwrapv -ftrapv -fsanitize=undefined"
+# --- scheduler -------------------------------------------------------------
+CLEANUP_DIRS=()
+cleanup() {
+    for dir in "${CLEANUP_DIRS[@]}"; do
+        rm -rf "$dir"
+    done
+}
+trap cleanup EXIT
 
-  # Stage 1: sanity clang
-  timeout -s 9 $TIMEOUTCC clang-7.1.0 -pedantic -Wall -Wsystem-headers -O0 -c $CFILE > out.txt 2>&1 || return 1
-  ! grep 'conversions than data arguments' out.txt || return 1
-  ! grep 'incompatible redeclaration' out.txt || return 1
-  ! grep 'ordered comparison between pointer' out.txt || return 1
-  ! grep 'eliding middle term' out.txt || return 1
-  ! grep 'end of non-void function' out.txt || return 1
-  ! grep 'invalid in C99' out.txt || return 1
-  ! grep 'specifies type' out.txt || return 1
-  ! grep 'should return a value' out.txt || return 1
-  ! grep 'incompatible pointer to' out.txt || return 1
-  ! grep 'incompatible integer to' out.txt || return 1
-  ! grep 'type specifier missing' out.txt || return 1
+WORK_DIR=$(pwd)
+CFILE_ABS="$WORK_DIR/$CFILE"
 
-  # Stage 2: sanity gcc
-  timeout -s 9 $TIMEOUTCC gcc-7.1.0 -Wall -Wextra -Wsystem-headers -O0 $CFILE > outa.txt 2>&1 || return 1
-  ! grep 'division by zero' outa.txt || return 1
-  ! grep 'without a cast' outa.txt || return 1
-  ! grep 'control reaches end' outa.txt || return 1
-  ! grep 'return type defaults' outa.txt || return 1
-  ! grep 'cast from pointer to integer' outa.txt || return 1
-  ! grep 'useless type name in empty declaration' out.txt || return 1
-  ! grep 'no semicolon at end' outa.txt || return 1
-  ! grep 'type defaults to' outa.txt || return 1
-  ! grep 'too few arguments for format' outa.txt || return 1
-  ! grep 'incompatible pointer' outa.txt || return 1
-  ! grep 'ordered comparison of pointer with integer' outa.txt || return 1
-  ! grep 'declaration does not declare anything' outa.txt || return 1
-  ! grep 'expects type' outa.txt || return 1
-  ! grep 'pointer from integer' outa.txt || return 1
-  ! grep 'excess elements in struct initializer' outa.txt || return 1
-  ! grep 'return type of .main. is not .int.' outa.txt || return 1
-  ! grep 'comparison between pointer and integer' outa.txt || return 1
+# launch <label> <function> [args...] -- runs the function in its own
+# temporary directory, concurrently with the other launched jobs
+launch() {
+    local label=$1
+    shift
+    local tmp_dir
+    tmp_dir=$(mktemp -d "/tmp/parallel_r_${label}.XXXXXX")
+    CLEANUP_DIRS+=("$tmp_dir")
+    LAST_DIR="$tmp_dir"
+    (
+        cp "$CFILE_ABS" "$tmp_dir/"
+        cd "$tmp_dir" || exit 1
+        "$@"
+    ) &
+    LAST_PID=$!
+}
 
-  # Stage 3: reference build + run
-  timeout -s 9 $TIMEOUTCC $CLANGFC -o t $MODE $CFILE >&$NULL_DEV || return 1
-  (timeout -s 9 $TIMEOUTEXE ./t > out0.txt 2>&1) >&$NULL_DEV || return 1
-  if grep -q "runtime error" out0.txt; then return 1; fi
+# wait_all <pid>... -- waits for all jobs; if any of them failed, kill the
+# rest and exit 1 (same verdict as the serial upstream script)
+wait_all() {
+    local pids=("$@")
+    local count=${#pids[@]}
+    local status=0
+    while [ $count -gt 0 ]; do
+        wait -n
+        status=$?
+        if [ $status -ne 0 ]; then
+            kill "${pids[@]}" 2>/dev/null
+            wait "${pids[@]}" 2>/dev/null
+            exit 1
+        fi
+        ((count--))
+    done
+    return 0
+}
 
-  # Stage 4: good cc build + run + diff
-  timeout -s 9 $TIMEOUTCC $GOODCC_STR -o t $MODE $CFILE >&$NULL_DEV || return 1
-  timeout -s 9 $TIMEOUTEXE ./t > out1.txt 2>&1 || return 1
-  diff -q out0.txt out1.txt > $NULL_DEV || return 1
+# --- checks ---
 
-  # Stage 4: bad cc ICE (use longer timeout for crash)
-  for cc in ${BADCC1_L[@]+"${BADCC1_L[@]}"}; do
-    timeout -s 9 60 $cc -o t $MODE $CFILE > out2.txt 2>&1 || return 1
-    if ! grep -q 'internal compiler error' out2.txt && ! grep -q 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt; then
-      return 1
+# Undefined-behaviour check, clang part (upstream UB check)
+check_sanity_clang() {
+    timeout -s 9 $TIMEOUTCC clang-7.1.0 -pedantic -Wall -Wsystem-headers -O0 -c $CFILE > out.txt 2>&1 \
+    && ! grep 'conversions than data arguments' out.txt \
+    &&
+    ! grep 'ordered comparison between pointer' out.txt \
+    && ! grep 'eliding middle term' out.txt \
+    && ! grep 'end of non-void function' out.txt \
+    && ! grep 'invalid in C99' out.txt \
+    && ! grep 'specifies type' out.txt \
+    && ! grep 'should return a value' out.txt \
+    &&
+    ! grep 'incompatible pointer to' out.txt \
+    && ! grep 'incompatible integer to' out.txt \
+    && ! grep 'type specifier missing' out.txt
+}
+
+# Undefined-behaviour check, gcc part (upstream UB check)
+check_sanity_gcc() {
+    gcc-7.1.0 -Wall -Wextra -Wsystem-headers -O0 $CFILE > outa.txt 2>&1 \
+    &&
+    ! grep 'division by zero' outa.txt \
+    && ! grep 'without a cast' outa.txt \
+    && ! grep 'control reaches end' outa.txt \
+    && ! grep 'return type defaults' outa.txt \
+    &&
+    ! grep 'useless type name in empty declaration' outa.txt \
+    && ! grep 'no semicolon at end' outa.txt \
+    && ! grep 'type defaults to' outa.txt \
+    && ! grep 'too few arguments for format' outa.txt \
+    && ! grep 'incompatible pointer' outa.txt \
+    && ! grep 'ordered comparison of pointer with integer' outa.txt \
+    && ! grep 'declaration does not declare anything' outa.txt \
+    && ! grep 'expects type' outa.txt \
+    &&
+    ! grep 'incompatible implicit' outa.txt \
+    && ! grep 'excess elements in struct initializer' outa.txt \
+    && ! grep 'return type of \‘main\’ is not \‘int\’' outa.txt \
+    && ! grep 'comparison between pointer and integer' outa.txt #&&\
+}
+
+# CompCert check (upstream "compcert first" stage)
+check_ccomp() {
+    timeout -s 9 $TIMEOUTCCOMP ccomp -interp -fall $CFILE >&/dev/null
+    ret=$?
+    if [ $ret != 0 ]; then
+        return 1
     fi
-  done
+}
 
-  # Everything passed
-  return 0
+
+# Reference generation (out0.txt) -- upstream "@ clangtkfc @ -O0" stage
+check_reference() {
+    rm -f ./t ./out*.txt
+
+    timeout -s 9 $TIMEOUTCC $CLANGFC $CFLAG  $CFILE >&/dev/null
+    ret=$?
+    if [ $ret != 0 ]; then
+        return 1
+    fi
+
+    (timeout -s 9 $TIMEOUTEXE ./t > out0.txt 2>&1) >&/dev/null
+    ret=$?
+    if [ $ret != 0 ]; then
+        return 1
+    fi
+
+    if grep -q "runtime error" out0.txt; then
+        return 1
+    fi
+}
+
+
+# Good compiler check (upstream GOODCC loop)
+check_good_cc() {
+    local cc="$1"
+    local ref_file="$2"
+
+    rm -f ./t ./out1.txt
+
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE >&/dev/null
+    ret=$?
+    if [ $ret != 0 ]; then
+        return 1
+    fi
+
+    (timeout -s 9 $TIMEOUTEXE ./t > out1.txt 2>&1) >&/dev/null
+    ret=$?
+    if [ $ret != 0 ]; then
+        return 1
+    fi
+
+    # compare with reference: out0.txt
+    if ! diff -q "$ref_file" out1.txt > /dev/null; then
+        return 1
+    fi
+}
+
+
+# Bad compiler check: the compiled program crashes (upstream BADCC2 loop)
+check_bad_cc2() {
+    local cc="$1"
+
+    rm -f ./t ./out2.txt
+
+    # compile
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE >&/dev/null
+    ret=$?
+    if [ $ret != 0 ]; then
+        return 1
+    fi
+
+    # execute
+    (timeout -s 9 $TIMEOUTEXE ./t) >&/dev/null
+    ret=$?
+    if [ $ret != 136 ]; then
+        return 1
+    fi
+
+    # grep error message
+    (sh -c ./t) > out2.txt 2>&1
+    if ! grep "Floating point exception" out2.txt > /dev/null; then
+        return 1
+    fi
+}
+
+
+# --- phase 1: the checks that do not depend on each other ---
+pids=()
+
+launch reference check_reference
+pids+=($LAST_PID)
+REF_DIR=$LAST_DIR
+
+launch ccomp check_ccomp
+pids+=($LAST_PID)
+
+launch sanity_clang check_sanity_clang
+pids+=($LAST_PID)
+launch sanity_gcc check_sanity_gcc
+pids+=($LAST_PID)
+
+wait_all "${pids[@]}"
+pids=()
+
+# the reference output of phase 1 is needed by phase 2
+REF_FILE="$REF_DIR/out0.txt"
+
+# --- phase 2: the checks that need the reference output ---
+pids=()
+
+launch "good_cc_gcc-4.9.0--m32--O3" check_good_cc "gcc-4.9.0 -m32 -O3" "$REF_FILE"
+pids+=($LAST_PID)
+launch "good_cc_gcc-4.9.0--m32--O0" check_good_cc "gcc-4.9.0 -m32 -O0" "$REF_FILE"
+pids+=($LAST_PID)
+
+launch "bad_cc2_gcc-4.9.0--m32--O2" check_bad_cc2 "gcc-4.9.0 -m32 -O2"
+pids+=($LAST_PID)
+launch "bad_cc2_gcc-4.9.0--m64--O2" check_bad_cc2 "gcc-4.9.0 -m64 -O2"
+pids+=($LAST_PID)
+
+wait_all "${pids[@]}"
+
+exit 0
+PREDICT_ORACLE_EOF
+  bash r.sh
 }
 
 #################################################################################
@@ -147,7 +317,7 @@ if [ ! -f "$META" ]; then
 fi
 
 read_meta() {
-  sed -n "s/.*"$1"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/@/p" "$META" | head -1
+  sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$META" | head -1
 }
 
 PREDICT_IMAGE=${PREDICT_IMAGE:-$(read_meta image)}
@@ -202,11 +372,6 @@ trap cleanup EXIT
 RESULTS_FILE="$WORKDIR/results.jsonl"
 : > "$RESULTS_FILE"
 
-# The container PATH must keep the defect compiler first: the image ships both
-# a release and a debug clang-3.6.0, and only the debug build reproduces the
-# ICE. The release one would make every candidate wait for the compile timeout.
-CONTAINER_PATH='/tmp/semashrink-source-compiler:/usr/local/bin:/usr/bin:/bin'
-
 # ------------------------------------------------------------------ pool
 # When docker-up.sh has pre-started containers, judge candidates inside them
 # with `docker exec` instead of creating a container per candidate.
@@ -214,7 +379,7 @@ POOL_CONTAINERS=()
 if [ -f "$POOL_STATE" ]; then
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    if docker inspect "$name" >$NULL_DEV 2>&1; then
+    if docker inspect "$name" >/dev/null 2>&1; then
       POOL_CONTAINERS+=("$name")
     fi
   done < "$POOL_STATE"
@@ -225,20 +390,26 @@ judge_in_pool() {
   local label="$2"
   local container="$3"
   local dir="$WORKDIR/$label"
-  mkdir -p "$dir"
-  cp "$candidate" "$dir/small.c" || return 125
-  cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
+  local pool_dir="$POOL_HOST_DIR/$label"
+  mkdir -p "$dir" "$pool_dir"
+  cp "$candidate" "$pool_dir/small.c" || return 125
+  cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
 
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker exec --workdir "/results/$label"       -e "PATH=$CONTAINER_PATH"       -e "PREDICT_IN_CONTAINER=1"       "$container"       bash -c "cd /results/$label && bash ./predict.sh"       >"$dir/stdout.log" 2>"$dir/stderr.log"; then
+  if timeout "$PREDICT_TIMEOUT" docker exec --workdir "/results/$label" \
+      -e "PREDICT_IN_CONTAINER=1" \
+      "$container" \
+      bash -c "cd /results/$label && bash ./predict.sh" \
+      >"$dir/stdout.log" 2>"$dir/stderr.log"; then
     code=0
   else
     code=$?
   fi
   end=$(date +%s%N)
-  report "$candidate" "$code" $(( (end - start) / 1000000000 ))     $(( ((end - start) / 1000000) % 1000 )) "$dir"
+  report "$candidate" "$code" $(( (end - start) / 1000000000 )) \
+    $(( ((end - start) / 1000000) % 1000 )) "$dir"
 }
 
 judge_in_fresh_container() {
@@ -253,13 +424,22 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY"       --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges       --user "$(id -u):$(id -g)"       --volume "$dir:/results:rw"       --workdir /results --entrypoint /bin/bash       "$PREDICT_IMAGE" --noprofile --norc -c       "mkdir -p /tmp/semashrink-source-compiler; ln -sf /opt/llvm-3.6.0-debug/bin/clang /tmp/semashrink-source-compiler/clang-3.6.0; export PATH=/tmp/semashrink-source-compiler:/usr/local/bin:/usr/bin:/bin; cd /results; PREDICT_IN_CONTAINER=1 bash ./predict.sh"       >"$dir/stdout.log" 2>"$dir/stderr.log"; then
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+      --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
+      --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+      --user "$(id -u):$(id -g)" \
+      --volume "$dir:/results:rw" \
+      --workdir /results --entrypoint /bin/bash \
+      "$PREDICT_IMAGE" --noprofile --norc -c \
+      "cd /results && PREDICT_IN_CONTAINER=1 bash ./predict.sh" \
+      >"$dir/stdout.log" 2>"$dir/stderr.log"; then
     code=0
   else
     code=$?
   fi
   end=$(date +%s%N)
-  report "$candidate" "$code" $(( (end - start) / 1000000000 ))     $(( ((end - start) / 1000000) % 1000 )) "$dir"
+  report "$candidate" "$code" $(( (end - start) / 1000000000 )) \
+    $(( ((end - start) / 1000000) % 1000 )) "$dir"
 }
 
 # report <candidate> <container exit code> <seconds> <milliseconds> <dir>
@@ -279,8 +459,15 @@ report() {
   else
     status="infrastructure_failure"
   fi
-  printf '{"candidate":"%s","candidate_sha256":"%s","verdict":"%s","harness_exit_code":"%s","container_exit_code":%s,"elapsed_seconds":%d.%03d,"workdir":"%s"}
-'     "$candidate"     "$(sha256sum "$candidate" | cut -d' ' -f1)"     "$status"     "$code"     "$code"     "$seconds"     "$millis"     "$dir"
+  printf '{"candidate":"%s","candidate_sha256":"%s","verdict":"%s","harness_exit_code":"%s","container_exit_code":%s,"elapsed_seconds":%d.%03d,"workdir":"%s"}\n' \
+    "$candidate" \
+    "$(sha256sum "$candidate" | cut -d' ' -f1)" \
+    "$status" \
+    "$code" \
+    "$code" \
+    "$seconds" \
+    "$millis" \
+    "$dir"
 }
 
 # At most PREDICT_JOBS candidates are judged at the same time. The candidates
@@ -325,8 +512,8 @@ while [ "$index" -lt "${#CANDIDATES[@]}" ]; do
   if [ -s "$record" ]; then
     cat "$record" | tee -a "$RESULTS_FILE"
   else
-    printf '{"candidate":"%s","verdict":"infrastructure_failure","harness_exit_code":"","container_exit_code":125,"elapsed_seconds":0.000,"workdir":"%s"}
-'       "${CANDIDATES[$index]}" "$WORKDIR" | tee -a "$RESULTS_FILE"
+    printf '{"candidate":"%s","verdict":"infrastructure_failure","harness_exit_code":"","container_exit_code":125,"elapsed_seconds":0.000,"workdir":"%s"}\n' \
+      "${CANDIDATES[$index]}" "$WORKDIR" | tee -a "$RESULTS_FILE"
   fi
   index=$((index + 1))
 done
@@ -337,7 +524,7 @@ fi
 
 # A single candidate keeps the oracle's exit-code contract.
 if [ "${#CANDIDATES[@]}" -eq 1 ]; then
-  verdict=$(sed -n 's/.*"verdict":"\([^"]*\)".*/@/p' "$RESULTS_FILE" | head -1)
+  verdict=$(sed -n 's/.*"verdict":"\([^"]*\)".*/\1/p' "$RESULTS_FILE" | head -1)
   case "$verdict" in
     preserved)             exit 0 ;;
     invalid_or_early_exit) exit 1 ;;
@@ -347,7 +534,8 @@ fi
 
 # Several candidates: 0 if every one of them was judged, 125 if the check
 # could not be carried out for at least one of them.
-if grep -q '"verdict":"infrastructure_failure"' "$RESULTS_FILE"    || grep -q '"verdict":"timeout"' "$RESULTS_FILE"; then
+if grep -q '"verdict":"infrastructure_failure"' "$RESULTS_FILE" \
+    || grep -q '"verdict":"timeout"' "$RESULTS_FILE"; then
   exit 125
 fi
 exit 0

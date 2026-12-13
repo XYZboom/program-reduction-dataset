@@ -9,7 +9,7 @@
 #                         (default: .docker-pool.state next to this script)
 #
 # Containers that are already gone are ignored.
-
+#
 set -uo pipefail
 
 ENTRY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

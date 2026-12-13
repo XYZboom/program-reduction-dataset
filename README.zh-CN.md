@@ -1,62 +1,114 @@
 # program-reduction-dataset
 
-**程序缩减**（program reduction）数据集仓库：收录缩减起点程序、用于判定「候选是否仍复现缺陷」的
-oracle，以及已知的合法终态程序。
+**程序缩减**（program reduction）数据集仓库：收录缩减起点程序，以及用于判定
+「候选是否仍复现缺陷」的 oracle。
 
 数据集**与缩减工具无关**。`predict.sh` 是唯一接口，任何缩减引擎——Perses、WDD、CDD、
 DRReduce、veto 预测器，或一个普通 shell 循环——都能直接驱动它。
 
 [English version](README.md)
 
+## 本仓库放什么
+
+只放两件事，且都是**使用者**需要的：
+
+1. **用户构建**：oracle 镜像的构建配方，位于 `docker/`。
+2. **用户使用**：条目与判定脚本，位于 `datasets/`。
+
+只有**数据集生产者**才需要的东西一律不在本仓库：导入脚本、条目 schema、索引 manifest、
+设计说明、轨迹抽取脚本全部放在独立的 `reduction-dataset-tools` 仓库。因此本仓库的
+一份 checkout 就是使用者所需的全部内容，不含任何构建期残留。
+
 ## 目录布局
 
 ```
-predict.sh                     唯一入口（批量 + 并发 + docker 执行）
+docker/                        oracle 镜像的构建配方
+  Dockerfile.base              共享基础镜像（工具链 + ccomp）
+  Dockerfile.<entry-id>        单个条目的镜像
+  build-all.sh                 构建 base 和/或指定条目镜像
 datasets/
-  manifest.json                全量条目索引（生成物，不要手改）
-  <compiler>/                  一级目录 = 编译器家族（clang / gcc / ecj / javac / ...）
+  <compiler>/                  一级目录 = 编译器家族（clang / gcc）
     <bug-id>/                  一个 bug = 一个条目
-      metadata.json            编译器、bug id、镜像与镜像 ID、全部文件 sha256
+      predict.sh               条目自己的入口（自包含）
       input/small.c            缩减起点程序
-      oracle/r.sh              canonical oracle，与上游 benchmark 逐字节相同
-      oracle/r_parallel.sh     可选变体：检查项相同，调度方式改为并发
-      golden/golden_*.c        已知的合法终态程序
-schemas/dataset-entry.schema.json
+      metadata.json            镜像名与镜像 ID、出处、全部文件 sha256
+      docker-up.sh             可选：预热容器池
+      docker-down.sh           可选：停掉该容器池
 ```
 
-一级目录是**编译器家族**，不是项目名：同一编译器的多个 bug 共享同一套工具链与同一个
-docker 镜像，因此可以并排跑。
+条目目录是自洽的：把 `datasets/<compiler>/<bug-id>/` 复制到任何地方，
+其中的 `predict.sh` 依然可用。
 
-一个条目自洽且可复现的条件（缺一不可）：
+## oracle 是什么
 
-| 部分 | 要求 |
+每个条目都内嵌了**该 bug 的 oracle**：上游 Perses 的 oracle 脚本
+（`benchmark/<bug-id>/r.sh`），但把其中**互相独立的编译阶段改成并发调度**。
+检查项、检查语义与退出码含义与上游一致，改的只是调度。oracle 被写进条目自己的
+`predict.sh`，在容器里落成 `r.sh` 执行：
+
+| oracle 退出码 | 含义 |
 |---|---|
-| `metadata.json` | 编译器、bug id、语言、出处、镜像**与镜像 ID**、全部被跟踪文件的 sha256 |
-| `input/small.c` | 缩减起点，其 sha256 与 metadata 一致 |
-| `oracle/r.sh` | canonical oracle，与上游 benchmark 逐字节相同 |
-| `golden/` | 至少一个已知合法终态程序 |
+| 0 | 候选仍然复现缺陷（interesting） |
+| 1 | 候选不再复现缺陷（rejected） |
 
-## 环境要求
+`metadata.json` 记有上游脚本的 sha256（`oracle.upstream_sha256`）与 oracle 的调度方式
+（`oracle.scheduling`），可与上游 benchmark 对齐核对。并发版 oracle 只允许改变**检查项何时跑**，
+判决必须与上游脚本逐条一致；这一点由「同一种子 + 若干变异体上比较两个 oracle 的判决」来验证
+（见下文 *重建数据集*）。
 
-需要 Docker，以及条目 metadata 里钉死的镜像：
+## 第一步：用户构建（镜像）
 
 ```bash
-docker pull semashrink/lpr-clang-22382:role-correct
-docker image inspect semashrink/lpr-clang-22382:role-correct --format '{{.Id}}'
-# 必须等于 datasets/<compiler>/<bug-id>/metadata.json 里的 image_id
+cd docker
+./build-all.sh                  # 共享 base 镜像 + 全部条目镜像
+./build-all.sh --base           # 只构建 base
+./build-all.sh --no-base        # 只构建条目镜像
+./build-all.sh clang-22382      # 只构建一个条目
+./build-all.sh --push           # 构建并推送到镜像仓库
 ```
 
-## 使用条目
+镜像分两层：
+
+```
+program-reduction/oracle-base:perses    共享基础镜像
+program-reduction/<entry-id>:latest     每个条目一个薄镜像
+```
+
+基础镜像是上游 Perses 的工具链镜像（`cnsun/perses:perses_part_54_name_clang_trunk`）：
+它已经带了这些 oracle 会调用的全部编译器——clang 3.4.2 … 7.1.0、gcc 4.8.0 … 9.2.0，
+每个版本在 `/usr/bin` 下有对应的包装脚本——以及 CompCert 的参考编译器 `ccomp`
+（gcc 类 bug 的 oracle 用它当参考编译器）。`docker/Dockerfile.base` 负责把 `ccomp`
+装进镜像，条目镜像只是叠在它上面的薄层。
+
+`ccomp` 是 CompCert 3.5 的 C 编译器（解释模式，<https://github.com/AbsInt/CompCert>），
+上游镜像的 `coq-compcert` opam switch 里已经带了预编译好的二进制。CompCert 只以源码形式
+发布，许可证是 INRIA Non-Commercial License Agreement（研究/评测用途），据此构建的镜像
+同样受其约束。
+
+条目的镜像是 `program-reduction/<entry-id>:latest`，镜像名与镜像 ID 都记在条目的
+`metadata.json` 里。
+
+## 第二步：用户使用（判定候选）
 
 ```bash
 # 这个候选程序是否仍然「有意思」？
-./predict.sh clang-22382 candidate.c
+datasets/clang/clang-22382/predict.sh candidate.c
 #   exit 0   候选仍然复现缺陷
 #   exit 1   候选不再复现缺陷
 #   exit 125 基础设施故障（容器或 harness 出问题）
 
 # 并发判定一批候选
-PREDICT_JOBS=16 ./predict.sh clang-22382 candidates/
+PREDICT_JOBS=16 datasets/clang/clang-22382/predict.sh candidates/
+
+# 额外把 JSONL 结果落盘
+PREDICT_OUTPUT=/tmp/results.jsonl datasets/clang/clang-22382/predict.sh candidates/
+```
+
+也可以直接调用条目脚本：
+
+```bash
+cd datasets/clang/clang-22382
+./predict.sh input/small.c
 ```
 
 结果以 JSONL 打到 stdout，每个候选一行：
@@ -67,13 +119,19 @@ PREDICT_JOBS=16 ./predict.sh clang-22382 candidates/
 
 `verdict` 取值：`preserved`、`invalid_or_early_exit`、`timeout`、`infrastructure_failure`。
 
+### 验证条目确实复现它自己的缺陷
+
+条目的起点程序本身就是复现缺陷的程序，所以条目必须判它「有意思」：
+
+```bash
+datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c   # 期望 exit 0
+```
+
 ### 环境变量
 
 | 变量 | 默认 | 含义 |
 |---|---|---|
-| `PREDICT_JOBS` | 8 | 同时判定的候选数 |
-| `PREDICT_MODE` | `docker-run` | `docker-run`：每个候选新建一个容器；`pool`：常驻容器，每候选一次 `docker exec` |
-| `PREDICT_ORACLE` | `oracle/r.sh` | oracle 脚本路径，相对条目目录 |
+| `PREDICT_JOBS` | 1 | 同时判定的候选数 |
 | `PREDICT_IMAGE` | 取自 metadata | 使用的 docker 镜像 |
 | `PREDICT_CPUS` | 2 | 每个容器的 CPU 上限 |
 | `PREDICT_MEMORY` | 2g | 每个容器的内存上限 |
@@ -81,46 +139,46 @@ PREDICT_JOBS=16 ./predict.sh clang-22382 candidates/
 | `PREDICT_WORKDIR` | 临时目录 | 每次尝试的落盘位置 |
 | `PREDICT_OUTPUT` | — | 额外把 JSONL 结果写到该文件 |
 
-按调用方的并发度选 `PREDICT_MODE`：一次只问一个候选的缩减器适合 `pool`；
-同时评估多个候选的适合 `docker-run`。
+### 并发控制
 
-## 复现数据集
+两个层次，互相独立：
 
-辅助脚本放在独立的 **`reduction-dataset-tools`** 仓库，因此本仓库只存放数据。
-脚本通过 `DATASET_ROOT` 指向本仓库（默认 `~/Code/program-reduction-dataset`）。
+* **候选级**：`PREDICT_JOBS=N` 同时判定 N 个候选。每个候选独占一个容器，判定之间互不干扰。
+* **容器级**：`docker-up.sh` 预先拉起一批常驻容器，`predict.sh` 用 `docker exec` 复用它们，
+  不必为每个候选付一次容器启动开销：
 
-### 校验数据集是否完整
+  ```bash
+  cd datasets/clang/clang-22382
+  ./docker-up.sh 16        # 起 16 个容器，共享 .docker-pool/
+  cd -
+  PREDICT_JOBS=16 datasets/clang/clang-22382/predict.sh candidates/
+  cd datasets/clang/clang-22382 && ./docker-down.sh
+  ```
 
-```bash
-cd reduction-dataset-tools
-python3 validate_dataset.py
-```
+  池里的容器共享宿主目录 `.docker-pool/`，在容器内挂载为 `/results`；`predict.sh` 把每个候选
+  复制进去，再在容器里执行 oracle。
 
-它会重新计算每个被跟踪文件的 sha256，并与条目 metadata 比对。
+两者都可省略：不起池时，`predict.sh` 为每个候选新建一个容器。
 
-### 复核起点程序与 golden 程序
+## 如何使用而不破坏数据集
 
-```bash
-cd program-reduction-dataset
-./predict.sh clang-22382 datasets/clang/clang-22382/input/small.c           # 期望 exit 0
-./predict.sh clang-22382 datasets/clang/clang-22382/golden/golden_perses.c  # 期望 exit 0
-```
+条目是**冻结的制品**，按原样使用：
 
-### 重新生成带标签的缩减轨迹
+* 不要改动条目的 `predict.sh`、`input/small.c`、`metadata.json`、`docker-up.sh` / `docker-down.sh`；
+* 不要为了让某个实验跑通而改动 `docker/` 里的镜像配方。
 
-缩减轨迹（每个候选程序 + oracle 判决）是 veto 预测器的训练数据。体积较大，
-因此**不入库**；从记录下来的 run 重新生成：
+唯一可以改动条目的理由是**数据集本身的可复现性问题**，且必须有证据：
 
-```bash
-cd reduction-dataset-tools
-python3 extract_trajectory.py \
-    --run <缩减 run 目录>/<arm> \
-    --out /tmp/traj
-```
+1. 条目在自己的种子上不再复现缺陷
+   （`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/small.c`
+   不再返回 exit 0）；
+2. 条目的 oracle 与上游 Perses oracle 在同一候选上判决不一致；
+3. `metadata.json` 里记录的 sha256 与实际文件不再相符。
 
-产出 `candidates/*.c`（候选程序）与 `labels.jsonl`（逐候选判决）。
+遇到这类问题，请连同失败的命令与输出一起报告；修复应落在生产者侧的
+`reduction-dataset-tools` 仓库，而不是手改条目。
 
-### 从上游重新导入条目
+## 出处
 
 每个条目都在 `metadata.json` 里记录了出处：
 
@@ -132,36 +190,19 @@ python3 extract_trajectory.py \
 }
 ```
 
+`metadata.json` 还记录了条目目录下每个文件的 sha256，使用者据此可以确认手上的条目
+就是数据集发出的那一份。
+
+## 重建数据集（生产者侧，不在本仓库）
+
+辅助脚本放在独立的 **`reduction-dataset-tools`** 仓库，通过 `DATASET_ROOT` 指向本仓库
+（默认 `~/Code/program-reduction-dataset`）：
+
 ```bash
-git clone https://github.com/XYZboom/perses
 cd reduction-dataset-tools
-python3 import_target.py --compiler clang --bug 22382 \
-    --source-dir ../perses/benchmark/clang-22382 \
-    --image semashrink/lpr-clang-22382:role-correct \
-    --source-repo ../perses
+python3 generate_entries.py --base-image program-reduction/oracle-base:perses
 python3 update_entry.py --entry clang-22382
 python3 build_manifest.py
 python3 validate_dataset.py
+python3 check_entries.py --jobs 8      # 每个条目都必须复现它自己的缺陷
 ```
-
-## 修改 oracle
-
-`oracle/r.sh` 必须与上游 benchmark 逐字节相同：它的 sha256 记在条目 metadata 里，
-一旦 oracle 被改动，实验结果就无法与已发表的工作对比。
-
-若要改变检查项的**调度方式**，请另存一个**变体文件**（例如 `oracle/r_parallel.sh`），
-并证明它与 canonical 的判决逐条一致：
-
-```bash
-python3 check_oracle_equivalence.py --entry clang-22382 \
-    --variant oracle/r_parallel.sh --labels /tmp/traj/labels.jsonl --jobs 24
-```
-
-只有当所有候选的判决都一致时，变体才可使用。检查结果保存在 oracle 旁边的
-`oracle/<变体名>-equivalence-report.json`，并由条目 metadata 引用。
-
-## 当前条目
-
-| 条目 | 编译器 | 语言 | 缺陷类型 | golden 程序数 |
-|---|---|---|---|---|
-| `clang-22382` | clang | C | 编译器 ICE | 1 |

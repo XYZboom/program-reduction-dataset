@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 #
-# docker-up.sh -- pre-start the containers this entry's predict.sh will use.
+# docker-up.sh -- pre-start the containers this entry's predict.sh will reuse.
 #
 # Creating a container costs about 80 ms; creating one per candidate makes that
 # cost part of every judgement. Starting the containers once and reusing them
 # with `docker exec` removes it.
+#
+# The containers share one host directory ($ENTRY_DIR/.docker-pool), mounted at
+# /results inside the container. predict.sh copies the candidates into it and
+# then judges them with `docker exec`.
 #
 # Usage:
 #     ./docker-up.sh [number-of-containers]
@@ -17,12 +21,13 @@
 # The container names are written to .docker-pool.state next to this script;
 # predict.sh reads that file and uses the containers automatically. Stop them
 # again with docker-down.sh.
-
+#
 set -uo pipefail
 
 ENTRY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 META="$ENTRY_DIR/metadata.json"
 STATE_FILE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
+POOL_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
 
 PREDICT_CPUS=${PREDICT_CPUS:-2}
 PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
@@ -43,12 +48,10 @@ if [ -z "$PREDICT_IMAGE" ]; then
   exit 125
 fi
 
-# The image ships a release and a debug clang-3.6.0; only the debug build
-# reproduces the ICE, so it has to be first in PATH inside the container.
-SETUP='mkdir -p /tmp/semashrink-source-compiler
-ln -sf /opt/llvm-3.6.0-debug/bin/clang /tmp/semashrink-source-compiler/clang-3.6.0
-export PATH=/tmp/semashrink-source-compiler:/usr/local/bin:/usr/bin:/bin
-exec sleep 86400'
+# The shared work directory: the container runs as the image's own user, so it
+# has to be writable by that user.
+mkdir -p "$POOL_DIR"
+chmod 777 "$POOL_DIR"
 
 PREFIX="predict-pool-$(basename "$ENTRY_DIR")-$$"
 
@@ -60,8 +63,9 @@ while [ "$index" -lt "$POOL_SIZE" ]; do
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \
+      --volume "$POOL_DIR:/results:rw" \
       --workdir /results --entrypoint /bin/bash \
-      "$PREDICT_IMAGE" --noprofile --norc -c "$SETUP" >/dev/null 2>&1; then
+      "$PREDICT_IMAGE" --noprofile --norc -c "exec sleep 86400" >/dev/null 2>&1; then
     echo "$name" >> "$STATE_FILE"
     started=$((started + 1))
   else

@@ -1,0 +1,16 @@
+# Oracle image for clang-23353
+#
+# Build:
+#     docker build -t program-reduction/clang-23353:latest -f docker/Dockerfile.clang-23353 .
+#
+# The upstream toolchains this entry's oracle calls are already in the base
+# image: clang-3.6.0, clang-7.1.0, gcc-4.8.0, gcc-7.1.0.
+#
+FROM program-reduction/oracle-base:perses
+
+LABEL program-reduction.entry="clang-23353"
+
+# The oracle script is copied into the container at run time; nothing else is
+# needed inside the image.
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

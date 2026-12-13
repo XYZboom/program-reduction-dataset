@@ -1,6 +1,10 @@
 # Local scratch produced by predict.sh
 results.jsonl
 
+# Container pool state (docker-up.sh / docker-down.sh)
+.docker-pool/
+.docker-pool.state
+
 # Editor / OS noise
 *.swp
 .DS_Store

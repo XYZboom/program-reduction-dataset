@@ -1,64 +1,126 @@
 # program-reduction-dataset
 
-A dataset for **program reduction** research: seed programs, oracles that decide
-whether a candidate still reproduces a defect, and known-valid reduced programs.
+A dataset for **program reduction** research: seed programs and oracles that
+decide whether a candidate still reproduces a defect.
 
 The dataset is **tool-agnostic**. `predict.sh` is the only interface, so any
-reduction engine — Perses, WDD, CDD, DRReduce, a veto predictor, or a plain shell
-loop — can drive it.
+reduction engine — Perses, WDD, CDD, DRReduce, a veto predictor, or a plain
+shell loop — can drive it.
 
 [中文版](README.zh-CN.md)
+
+## What this repository contains
+
+Exactly two things, both of them needed by a **user** of the dataset:
+
+1. **Build (user side)** — the recipe for the oracle images: `docker/`.
+2. **Use (user side)** — the entries and their judging script: `datasets/`.
+
+Nothing that only the *dataset producer* needs lives here. The importer, the
+entry schema, the index manifest, the design notes and the trajectory
+extraction scripts are **not** in this repository; they live in the separate
+`reduction-dataset-tools` repository. A checkout of this repository is
+therefore exactly what a user needs, with no build-time leftovers.
 
 ## Layout
 
 ```
-predict.sh                     the single entry point (batch + concurrent + docker)
+docker/                        build recipes for the oracle images
+  Dockerfile.base              the shared base image (toolchains + ccomp)
+  Dockerfile.<entry-id>        the image of one entry
+  build-all.sh                 builds the base and/or selected entry images
 datasets/
-  manifest.json                index of every entry (generated; do not hand-edit)
-  <compiler>/                  first level is the compiler family (clang, gcc, ecj, javac, ...)
+  <compiler>/                  first level is the compiler family (clang, gcc)
     <bug-id>/                  one bug = one entry
-      metadata.json            compiler, bug id, image + image id, sha256 of every file
+      predict.sh               the entry's own entry point (self-contained)
       input/small.c            the seed program the reduction starts from
-      oracle/r.sh              canonical oracle, byte-identical to the upstream benchmark
-      oracle/r_parallel.sh     optional variant: same checks, scheduled concurrently
-      golden/golden_*.c        known-valid reduced programs
-schemas/dataset-entry.schema.json
+      metadata.json            image name + id, provenance, sha256 of every file
+      docker-up.sh             optional: pre-start a container pool
+      docker-down.sh           optional: stop that pool
 ```
 
-The first level is the **compiler family**, not the project name: several bugs of
-the same compiler share one toolchain and one docker image, so they can be run
-side by side.
+An entry directory is self-contained: copy `datasets/<compiler>/<bug-id>/`
+anywhere and its `predict.sh` still works.
 
-An entry is self-contained and reproducible when it has all of:
+## The oracle
 
-| Part | Requirement |
+Every entry carries the **oracle of that bug** — the upstream Perses oracle
+script (`benchmark/<bug-id>/r.sh`) with its independent compile stages
+**scheduled concurrently**. The checks, their order of meaning and their
+exit-code meaning are the upstream ones; only the scheduling changed. The
+oracle is embedded in the entry's `predict.sh` and written to `r.sh` inside
+the container:
+
+| oracle exit | meaning |
 |---|---|
-| `metadata.json` | compiler, bug id, language, provenance, image **and image id**, sha256 of every tracked file |
-| `input/small.c` | the seed program; its sha256 matches the metadata |
-| `oracle/r.sh` | canonical oracle, byte-identical to the upstream benchmark |
-| `golden/` | at least one known-valid reduced program |
+| 0 | the candidate still reproduces the defect (interesting) |
+| 1 | the candidate does not reproduce the defect (rejected) |
 
-## Requirements
+`metadata.json` records the sha256 of the upstream script
+(`oracle.upstream_sha256`) and the scheduling of the oracle
+(`oracle.scheduling`), so an entry can be checked against the upstream
+benchmark. The parallel oracle is only allowed to change *when* the checks
+run: it must return the same verdict as the upstream script for every
+candidate. That is checked by comparing both oracles on the seed program and
+on a set of mutations of it (see *Rebuilding the dataset* below).
 
-Docker, and the image pinned by the entry's metadata:
+## Step 1 — build (user side)
 
 ```bash
-docker pull semashrink/lpr-clang-22382:role-correct
-docker image inspect semashrink/lpr-clang-22382:role-correct --format '{{.Id}}'
-# must equal the image_id in datasets/<compiler>/<bug-id>/metadata.json
+cd docker
+./build-all.sh                  # the shared base image + every entry image
+./build-all.sh --base           # only the shared base image
+./build-all.sh --no-base        # only the entry images
+./build-all.sh clang-22382      # one entry
+./build-all.sh --push           # and push to the registry
 ```
 
-## Using an entry
+The images are layered:
+
+```
+program-reduction/oracle-base:perses    the shared base
+program-reduction/<entry-id>:latest     one thin image per entry
+```
+
+The base is the upstream Perses toolchain image
+(`cnsun/perses:perses_part_54_name_clang_trunk`): it already ships every
+compiler these oracles call — clang 3.4.2 … 7.1.0, gcc 4.8.0 … 9.2.0, each
+with a wrapper in `/usr/bin` — and the CompCert reference compiler `ccomp`,
+which the oracle scripts of the gcc bugs call as their reference compiler.
+`docker/Dockerfile.base` adds `ccomp` to the image; the entry images are thin
+layers on top of it.
+
+`ccomp` is CompCert 3.5's C compiler in interpreter mode
+(<https://github.com/AbsInt/CompCert>); the upstream image already carries the
+prebuilt binary in its `coq-compcert` opam switch. CompCert is distributed in
+source form only and is licensed under the INRIA Non-Commercial License
+Agreement (research/evaluation use) — the same terms apply to the images
+built here.
+
+The image of an entry is `program-reduction/<entry-id>:latest`; its name and
+its image id are recorded in the entry's `metadata.json`.
+
+## Step 2 — use (user side)
 
 ```bash
 # Is this candidate still interesting?
-./predict.sh clang-22382 candidate.c
+datasets/clang/clang-22382/predict.sh candidate.c
 #   exit 0   the candidate still reproduces the defect
 #   exit 1   the candidate does not reproduce the defect
 #   exit 125 infrastructure failure (container or harness problem)
 
 # Judge a batch of candidates concurrently
-PREDICT_JOBS=16 ./predict.sh clang-22382 candidates/
+PREDICT_JOBS=16 datasets/clang/clang-22382/predict.sh candidates/
+
+# Keep the machine-readable records
+PREDICT_OUTPUT=/tmp/results.jsonl datasets/clang/clang-22382/predict.sh candidates/
+```
+
+The entry script can also be called directly:
+
+```bash
+cd datasets/clang/clang-22382
+./predict.sh input/small.c
 ```
 
 Results are printed to stdout as JSONL, one record per candidate:
@@ -70,13 +132,20 @@ Results are printed to stdout as JSONL, one record per candidate:
 `verdict` is one of `preserved`, `invalid_or_early_exit`, `timeout`,
 `infrastructure_failure`.
 
+### Check that an entry reproduces its own defect
+
+The seed program of an entry is a program that reproduces the defect, so the
+entry must judge it as interesting:
+
+```bash
+datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c   # expect exit 0
+```
+
 ### Environment variables
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PREDICT_JOBS` | 8 | how many candidates are judged concurrently |
-| `PREDICT_MODE` | `docker-run` | `docker-run`: one fresh container per candidate. `pool`: long-lived containers, one `docker exec` per candidate |
-| `PREDICT_ORACLE` | `oracle/r.sh` | oracle script, relative to the entry directory |
+| `PREDICT_JOBS` | 1 | how many candidates are judged concurrently |
 | `PREDICT_IMAGE` | from metadata | docker image to run |
 | `PREDICT_CPUS` | 2 | cpu limit per container |
 | `PREDICT_MEMORY` | 2g | memory limit per container |
@@ -84,49 +153,54 @@ Results are printed to stdout as JSONL, one record per candidate:
 | `PREDICT_WORKDIR` | a fresh temp dir | where attempt artifacts are written |
 | `PREDICT_OUTPUT` | — | also write the JSONL records to this file |
 
-Pick `PREDICT_MODE` by the concurrency of your caller: a reducer that asks the
-oracle one candidate at a time benefits from `pool`; one that evaluates many
-candidates at once is better served by `docker-run`.
+### Concurrency control
 
-## Reproducing the dataset
+Two knobs, at two levels:
 
-The helper scripts live in the separate **`reduction-dataset-tools`** repository
-so that this repository contains only data. They reach this repository through
-`DATASET_ROOT` (default: `~/Code/program-reduction-dataset`).
+* **Candidates** — `PREDICT_JOBS=N` judges N candidates at the same time.
+  Every candidate gets its own container, so the judgements stay isolated.
+* **Containers** — `docker-up.sh` pre-starts a pool of long-lived containers
+  that `predict.sh` then reuses with `docker exec`, instead of paying the
+  container start-up for every candidate:
 
-### Verify the dataset is intact
+  ```bash
+  cd datasets/clang/clang-22382
+  ./docker-up.sh 16        # 16 containers, sharing .docker-pool/
+  cd -
+  PREDICT_JOBS=16 datasets/clang/clang-22382/predict.sh candidates/
+  cd datasets/clang/clang-22382 && ./docker-down.sh
+  ```
 
-```bash
-cd reduction-dataset-tools
-python3 validate_dataset.py
-```
+  The pool containers share the host directory `.docker-pool/`, mounted at
+  `/results` inside the container; `predict.sh` copies each candidate there and
+  runs the oracle inside it.
 
-This re-hashes every tracked file and checks it against the entry metadata.
+Both levels are optional and independent: with no pool, `predict.sh` starts a
+fresh container per candidate.
 
-### Re-check the seed and the golden program
+## Using the dataset without breaking it
 
-```bash
-cd program-reduction-dataset
-./predict.sh clang-22382 datasets/clang/clang-22382/input/small.c           # expect exit 0
-./predict.sh clang-22382 datasets/clang/clang-22382/golden/golden_perses.c  # expect exit 0
-```
+The entries are a **frozen artifact**. Use them as they are:
 
-### Rebuild the labelled trajectory
+* do not edit an entry's `predict.sh`, `input/small.c`, `metadata.json` or
+  `docker-up.sh` / `docker-down.sh`;
+* do not edit the image recipes in `docker/` to make an experiment work.
 
-The recorded reduction trajectory (candidate program + oracle verdict per
-candidate) is the training data for veto predictors. It is large, so it is
-**not** kept in the repository; regenerate it from the recorded run:
+The only reason to change an entry is a **reproducibility problem** in the
+dataset itself, and it has to be backed by evidence:
 
-```bash
-cd reduction-dataset-tools
-python3 extract_trajectory.py \
-    --run <path-to-recorded-reduction-run>/<arm> \
-    --out /tmp/traj
-```
+1. the entry no longer reproduces its own defect
+   (`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/small.c`
+   no longer exits 0), or
+2. the entry's oracle disagrees with the upstream Perses oracle on the same
+   candidate, or
+3. the sha256 recorded in `metadata.json` no longer matches the file.
 
-This writes `candidates/*.c` and `labels.jsonl` (one verdict per candidate).
+Report such a problem with the failing command and its output; the fix belongs
+in the producer-side tools (`reduction-dataset-tools`), not in a hand edit of
+the entry.
 
-### Re-import an entry from its upstream source
+## Provenance
 
 Every entry records where it came from in `metadata.json`:
 
@@ -138,39 +212,20 @@ Every entry records where it came from in `metadata.json`:
 }
 ```
 
+The entry's `metadata.json` also records the sha256 of every file in the entry
+directory, so a user can check that the entry is the one the dataset shipped.
+
+## Rebuilding the dataset (producer side, not part of this repository)
+
+The helper scripts live in the separate **`reduction-dataset-tools`**
+repository, which reaches this repository through `DATASET_ROOT` (default:
+`~/Code/program-reduction-dataset`):
+
 ```bash
-git clone https://github.com/XYZboom/perses
 cd reduction-dataset-tools
-python3 import_target.py --compiler clang --bug 22382 \
-    --source-dir ../perses/benchmark/clang-22382 \
-    --image semashrink/lpr-clang-22382:role-correct \
-    --source-repo ../perses
+python3 generate_entries.py --base-image program-reduction/oracle-base:perses
 python3 update_entry.py --entry clang-22382
 python3 build_manifest.py
 python3 validate_dataset.py
+python3 check_entries.py --jobs 8      # every entry must reproduce its defect
 ```
-
-## Changing an oracle
-
-`oracle/r.sh` must stay byte-identical to the upstream benchmark: its sha256 is
-recorded in the entry metadata, and any experiment that changes the oracle stops
-being comparable to published results.
-
-To change how the checks are scheduled, add a **separate variant file** (for
-example `oracle/r_parallel.sh`) and prove it decides exactly like the canonical
-one, on real candidates:
-
-```bash
-python3 check_oracle_equivalence.py --entry clang-22382 \
-    --variant oracle/r_parallel.sh --labels /tmp/traj/labels.jsonl --jobs 24
-```
-
-The variant may only be used when the verdicts agree on every candidate. The
-result is stored next to the oracle as `oracle/<variant>-equivalence-report.json`
-and referenced from the entry metadata.
-
-## Current entries
-
-| Entry | Compiler | Language | Defect | Golden programs |
-|---|---|---|---|---|
-| `clang-22382` | clang | C | compiler ICE | 1 |

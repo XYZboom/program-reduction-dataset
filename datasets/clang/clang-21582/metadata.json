@@ -5,20 +5,16 @@
   "language": "c",
   "defect_class": "compiler-ice",
   "image": "program-reduction/clang-21582:latest",
-  "image_id": "sha256:PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD",
+  "image_id": "sha256:33418d0ff0be3bbeae7a261a2f73cc2dac7a3d0d9762957c198abb76149edff9",
   "image_build": {
-    "dockerfile": "Dockerfile",
-    "base_image": "program-reduction/oracle-base:14.04",
-    "base_dockerfile": "docker/Dockerfile.base",
-    "required_layers": [],
+    "dockerfile": "docker/Dockerfile.clang-21582",
+    "base_image": "program-reduction/oracle-base:perses",
     "build_script": "docker/build-all.sh",
-    "note": "Layer sharing: base image contains Ubuntu 14.04 + build tools; this image adds required compilers"
+    "note": "the base image already ships every compiler this entry's oracle calls"
   },
   "source": {
     "repo": "https://github.com/XYZboom/perses",
     "path": "benchmark/clang-21582",
-    "git_head": "1275732e73dee92807f966be269727f26a53a452",
-    "imported_at": "2026-12-13T06:25:28+00:00",
     "notes": "seed program and oracle imported from the upstream perses benchmark"
   },
   "entry_point": "predict.sh",
@@ -27,7 +23,10 @@
     "files": [
       "input/small.c"
     ],
-    "note": "the program(s) to be reduced; predict.sh judges a candidate against these"
+    "sha256": {
+      "input/small.c": "28f0d20618a3f4827c09a50782e226f20d81e3c84a047a6d7aa8d3e57b268edd"
+    },
+    "note": "the upstream seed program, byte for byte"
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
@@ -36,9 +35,12 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "30868615f43cd9336801741e0be4c5749e5bf2c83918d77de7440c37941a5fdd",
-    "upstream_sha256": "PLACEHOLDER",
-    "upstream_note": "predict.sh runs the same checks as the upstream benchmark oracle, with the independent compile stages scheduled concurrently",
+    "canonical_sha256": "5e10c86b3252c2970624053ec500be1a08068ec8603ce808cc0782407639f90e",
+    "scheduling": "parallel",
+    "source": "tools/oracles/clang-21582.oracle.sh",
+    "upstream_path": "benchmark/clang-21582/r.sh",
+    "upstream_sha256": "06c6f9cc71091c4a832027b63c29128571b2caf20bc34db9d5fc0a8fc1972c4f",
+    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
@@ -47,13 +49,9 @@
     "variants": []
   },
   "files": {
-    "clang-22382/docker-down.sh": "856de758e86020089bcc0207d73017ac36cbcb63cb9306db1710b44fc767b5ba",
-    "clang-22382/docker-up.sh": "a287e214f7a28e959100f668dc6b84e3f804e0c510375bcdd6c3190e7d6377db",
-    "clang-22382/input/small.c": "6df9ab9ad57f798beecd1554608849ca257175a0235e279e5e51bdffd2896d23",
-    "clang-22382/predict.sh": "30868615f43cd9336801741e0be4c5749e5bf2c83918d77de7440c37941a5fdd",
-    "docker-down.sh": "856de758e86020089bcc0207d73017ac36cbcb63cb9306db1710b44fc767b5ba",
-    "docker-up.sh": "a287e214f7a28e959100f668dc6b84e3f804e0c510375bcdd6c3190e7d6377db",
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "input/small.c": "28f0d20618a3f4827c09a50782e226f20d81e3c84a047a6d7aa8d3e57b268edd",
-    "predict.sh": "30868615f43cd9336801741e0be4c5749e5bf2c83918d77de7440c37941a5fdd"
+    "predict.sh": "5e10c86b3252c2970624053ec500be1a08068ec8603ce808cc0782407639f90e"
   }
 }
