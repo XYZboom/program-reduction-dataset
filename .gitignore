@@ -1,7 +1,6 @@
-# Python
-__pycache__/
-*.pyc
-
-# Scratch
-*.log
+# Local scratch produced by predict.sh
 results.jsonl
+
+# Editor / OS noise
+*.swp
+.DS_Store

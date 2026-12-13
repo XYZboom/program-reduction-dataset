@@ -119,13 +119,24 @@
     },
     "trajectory": {
       "type": "object",
-      "description": "Recorded oracle calls of a real reduction run; labelled data for veto predictors.",
+      "description": "Labelled oracle calls of a real reduction run; training data for veto predictors. Regenerated on demand, so it is usually absent from the repository.",
       "additionalProperties": false,
       "properties": {
-        "path": { "type": "string" },
-        "labels_path": { "type": "string" },
+        "archive": {
+          "type": "string",
+          "description": "Compressed archive of the candidate programs, relative to the entry directory."
+        },
+        "labels_path": {
+          "type": "string",
+          "description": "One JSON record per candidate with its oracle verdict, relative to the entry directory."
+        },
         "num_candidates": { "type": "integer" },
-        "origin_run": { "type": "string" }
+        "labels_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "archive_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "origin_run": {
+          "type": "string",
+          "description": "The recorded reduction run this trajectory was extracted from."
+        }
       }
     }
   }

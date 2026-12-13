@@ -1,129 +1,176 @@
 # program-reduction-dataset
 
-程序缩减（program reduction）数据集仓库。
+A dataset for **program reduction** research: seed programs, oracles that decide
+whether a candidate still reproduces a defect, and known-valid reduced programs.
 
-目标：构建一个**足够大、足够有用、可复现**的程序缩减数据集，用来
-1. 复现已有缩减实验（Perses / WDD / CDD / DRReduce / veto 等），
-2. 训练与评测「oracle 预拒绝（veto）」类的预测器，
-3. 支撑**并行**缩减实验：oracle 支持批量并发调用，机器多核能被真正用上。
+The dataset is **tool-agnostic**. `predict.sh` is the only interface, so any
+reduction engine — Perses, WDD, CDD, DRReduce, a veto predictor, or a plain shell
+loop — can drive it.
 
-本仓库**只放数据集**：数据 + oracle + 判定接口。导入、抽取、校验、测量等
-工具在独立的 `~/Code/reduction-dataset-tools` 仓库里。
+[中文版](README.zh-CN.md)
 
-## 一句话用法
-
-```bash
-# 判定一个候选程序是否仍然复现缺陷
-./predict.sh clang-22382 candidate.c          # exit 0 = 仍复现，exit 1 = 不复现
-
-# 批量并发判定（并发度由环境变量控制）
-PREDICT_JOBS=16 PREDICT_MODE=pool ./predict.sh clang-22382 candidates/
-```
-
-`predict.sh` 是数据集的**唯一接口**，与任何缩减工具解耦：Perses、WDD、CDD、
-DRReduce、veto 预测器或一个普通 shell 循环都能驱动它。
-
-## 目录布局
+## Layout
 
 ```
-predict.sh                     统一入口（批量 + 并发 + docker 执行模型）
+predict.sh                     the single entry point (batch + concurrent + docker)
 datasets/
-  manifest.json                全量条目索引（生成物，不要手改）
-  <compiler>/                  一级目录 = 编译器名称（clang / gcc / ecj / javac / rust / go ...）
-    <bug-id>/                  一个 bug = 一个数据集条目
-      metadata.json            元数据：编译器、bug id、镜像与镜像 ID、全部文件 sha256
-      input/
-        small.c                缩减起点（= 上游 benchmark 的种子输入）
-      oracle/
-        r.sh                   canonical oracle 脚本（与上游逐字节相同，sha256 钉死）
-        r_parallel.sh          可选：并发版 oracle（语义等价，有等价性报告背书）
-      golden/
-        golden_perses.c        已知合法终态，用来确认 oracle 语义仍然正确
-docs/CONCURRENCY.md           并发与执行模型的全部实测数字
+  manifest.json                index of every entry (generated; do not hand-edit)
+  <compiler>/                  first level is the compiler family (clang, gcc, ecj, javac, ...)
+    <bug-id>/                  one bug = one entry
+      metadata.json            compiler, bug id, image + image id, sha256 of every file
+      input/small.c            the seed program the reduction starts from
+      oracle/r.sh              canonical oracle, byte-identical to the upstream benchmark
+      oracle/r_parallel.sh     optional variant: same checks, scheduled concurrently
+      golden/golden_*.c        known-valid reduced programs
 schemas/dataset-entry.schema.json
 ```
 
-**分类原则**：一级目录是**编译器名称**，不是项目名。同一编译器的多个 bug
-共享同一套 oracle 镜像与编译器版本，因此可以并行跑。
+The first level is the **compiler family**, not the project name: several bugs of
+the same compiler share one toolchain and one docker image, so they can be run
+side by side.
 
-## 数据集条目契约
+An entry is self-contained and reproducible when it has all of:
 
-一个条目必须自洽可复现，缺一不可：
-
-| 项 | 要求 |
+| Part | Requirement |
 |---|---|
-| `metadata.json` | 编译器、bug id、语言、上游出处、镜像与镜像 ID、全部文件 sha256 |
-| `input/small.c` | 缩减起点，sha256 与 metadata 一致 |
-| `oracle/r.sh` | canonical oracle。**必须与上游 benchmark 逐字节相同** |
-| `golden/` | 至少一个已知合法终态，用来验证 oracle 语义 |
-| `image` + `image_id` | docker 镜像名与镜像 ID（ID 钉死，避免镜像漂移） |
+| `metadata.json` | compiler, bug id, language, provenance, image **and image id**, sha256 of every tracked file |
+| `input/small.c` | the seed program; its sha256 matches the metadata |
+| `oracle/r.sh` | canonical oracle, byte-identical to the upstream benchmark |
+| `golden/` | at least one known-valid reduced program |
 
-## 环境变量
+## Requirements
 
-| 变量 | 默认 | 作用 |
-|---|---|---|
-| `PREDICT_JOBS` | 8 | 同时判定的候选数 |
-| `PREDICT_MODE` | `docker-run` | `docker-run` = 每候选一个容器；`pool` = 常驻容器 + exec（更快） |
-| `PREDICT_ORACLE` | `oracle/r.sh` | 相对条目目录的 oracle 脚本路径 |
-| `PREDICT_IMAGE` | 取自 metadata | docker 镜像 |
-| `PREDICT_CPUS` | 2 | 每个容器的 CPU 上限 |
-| `PREDICT_MEMORY` | `2g` | 每个容器的内存上限 |
-| `PREDICT_TIMEOUT` | 90 | 单候选超时（秒） |
-| `PREDICT_WORKDIR` | 临时目录 | 落盘位置 |
-| `PREDICT_OUTPUT` | — | 额外把 JSONL 结果写到该文件 |
-
-## 当前条目
-
-| 条目 | 编译器 | 镜像 | golden |
-|---|---|---|---|
-| `clang-22382` | clang | `semashrink/lpr-clang-22382:role-correct` | `golden_perses.c` |
-
-### 缩减轨迹（按需生成，不入库）
-
-带标签的缩减轨迹（每个候选程序 + oracle 判决）是 veto 预测器的训练数据，
-但体积大（clang-22382：3558 个候选 = 81 MB），因此**不放在仓库里**。
-用工具仓库里的命令从一次真实 run 重新抽取：
+Docker, and the image pinned by the entry's metadata:
 
 ```bash
-python3 ~/Code/reduction-dataset-tools/extract_trajectory.py \
-    --run ~/Code/SemaShrink/reproductions/clang-22382-cdd-veto-20261212-233000/arm-t4-baseline \
+docker pull semashrink/lpr-clang-22382:role-correct
+docker image inspect semashrink/lpr-clang-22382:role-correct --format '{{.Id}}'
+# must equal the image_id in datasets/<compiler>/<bug-id>/metadata.json
+```
+
+## Using an entry
+
+```bash
+# Is this candidate still interesting?
+./predict.sh clang-22382 candidate.c
+#   exit 0   the candidate still reproduces the defect
+#   exit 1   the candidate does not reproduce the defect
+#   exit 125 infrastructure failure (container or harness problem)
+
+# Judge a batch of candidates concurrently
+PREDICT_JOBS=16 ./predict.sh clang-22382 candidates/
+```
+
+Results are printed to stdout as JSONL, one record per candidate:
+
+```json
+{"candidate":"candidate.c","candidate_sha256":"...","verdict":"preserved","harness_exit_code":"0","container_exit_code":0,"elapsed_seconds":0.352,"workdir":"..."}
+```
+
+`verdict` is one of `preserved`, `invalid_or_early_exit`, `timeout`,
+`infrastructure_failure`.
+
+### Environment variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PREDICT_JOBS` | 8 | how many candidates are judged concurrently |
+| `PREDICT_MODE` | `docker-run` | `docker-run`: one fresh container per candidate. `pool`: long-lived containers, one `docker exec` per candidate |
+| `PREDICT_ORACLE` | `oracle/r.sh` | oracle script, relative to the entry directory |
+| `PREDICT_IMAGE` | from metadata | docker image to run |
+| `PREDICT_CPUS` | 2 | cpu limit per container |
+| `PREDICT_MEMORY` | 2g | memory limit per container |
+| `PREDICT_TIMEOUT` | 90 | per-candidate timeout in seconds |
+| `PREDICT_WORKDIR` | a fresh temp dir | where attempt artifacts are written |
+| `PREDICT_OUTPUT` | — | also write the JSONL records to this file |
+
+Pick `PREDICT_MODE` by the concurrency of your caller: a reducer that asks the
+oracle one candidate at a time benefits from `pool`; one that evaluates many
+candidates at once is better served by `docker-run`.
+
+## Reproducing the dataset
+
+The helper scripts live in the separate **`reduction-dataset-tools`** repository
+so that this repository contains only data. They reach this repository through
+`DATASET_ROOT` (default: `~/Code/program-reduction-dataset`).
+
+### Verify the dataset is intact
+
+```bash
+cd reduction-dataset-tools
+python3 validate_dataset.py
+```
+
+This re-hashes every tracked file and checks it against the entry metadata.
+
+### Re-check the seed and the golden program
+
+```bash
+cd program-reduction-dataset
+./predict.sh clang-22382 datasets/clang/clang-22382/input/small.c           # expect exit 0
+./predict.sh clang-22382 datasets/clang/clang-22382/golden/golden_perses.c  # expect exit 0
+```
+
+### Rebuild the labelled trajectory
+
+The recorded reduction trajectory (candidate program + oracle verdict per
+candidate) is the training data for veto predictors. It is large, so it is
+**not** kept in the repository; regenerate it from the recorded run:
+
+```bash
+cd reduction-dataset-tools
+python3 extract_trajectory.py \
+    --run <path-to-recorded-reduction-run>/<arm> \
     --out /tmp/traj
 ```
 
-产出 `candidates/*.c`（候选程序）与 `labels.jsonl`（逐候选判决）。
+This writes `candidates/*.c` and `labels.jsonl` (one verdict per candidate).
 
-## 工具（独立仓库 `~/Code/reduction-dataset-tools`）
+### Re-import an entry from its upstream source
 
-```bash
-cd ~/Code/reduction-dataset-tools
+Every entry records where it came from in `metadata.json`:
 
-# 导入 / 刷新一个条目
-python3 import_target.py --compiler clang --bug 22382 \
-    --source-dir ~/Code/perses-semashrink/benchmark/clang-22382 \
-    --image semashrink/lpr-clang-22382:role-correct
-
-# 校验全库（sha256 一致性、契约完整性）
-python3 validate_dataset.py
-
-# 重建 manifest.json
-python3 build_manifest.py
-
-# oracle 等价性检查（canonical vs 并发版 vs 记录 label）
-python3 check_oracle_equivalence.py --entry clang-22382 \
-    --variant oracle/r_parallel.sh --labels /tmp/traj/labels.jsonl --jobs 24
-
-# 吞吐测量
-CAND_DIR=/tmp/traj/candidates bash sweep_throughput.sh 400 "docker-run pool" "2" "1 4 16 32"
+```json
+"source": {
+  "repo": "https://github.com/XYZboom/perses",
+  "path": "benchmark/clang-22382",
+  "git_head": "1275732e73dee92807f966be269727f26a53a452"
+}
 ```
 
-工具默认指向 `~/Code/program-reduction-dataset`，可用 `DATASET_ROOT` 覆盖。
+```bash
+git clone https://github.com/XYZboom/perses
+cd reduction-dataset-tools
+python3 import_target.py --compiler clang --bug 22382 \
+    --source-dir ../perses/benchmark/clang-22382 \
+    --image semashrink/lpr-clang-22382:role-correct \
+    --source-repo ../perses
+python3 update_entry.py --entry clang-22382
+python3 build_manifest.py
+python3 validate_dataset.py
+```
 
-## 并发
+## Changing an oracle
 
-见 `docs/CONCURRENCY.md`。要点：
+`oracle/r.sh` must stay byte-identical to the upstream benchmark: its sha256 is
+recorded in the entry metadata, and any experiment that changes the oracle stops
+being comparable to published results.
 
-- oracle 的**单次调用**内部是串行的（每个编译阶段都是单线程），给容器多分核无效；
-- 机器利用率来自**候选之间**的并发：`PREDICT_JOBS` 控制；
-- 实测 32 核机器上，批量并发判定可达 **80 cand/s**（串行 7.3 cand/s，约 11×）；
-- `PREDICT_MODE=pool`（常驻容器 + exec）省掉重复的容器创建：串行时 **105ms → 61ms**
-  每候选（1.7×），低并发下整体吞吐 1.5×。
+To change how the checks are scheduled, add a **separate variant file** (for
+example `oracle/r_parallel.sh`) and prove it decides exactly like the canonical
+one, on real candidates:
+
+```bash
+python3 check_oracle_equivalence.py --entry clang-22382 \
+    --variant oracle/r_parallel.sh --labels /tmp/traj/labels.jsonl --jobs 24
+```
+
+The variant may only be used when the verdicts agree on every candidate. The
+result is stored next to the oracle as `oracle/<variant>-equivalence-report.json`
+and referenced from the entry metadata.
+
+## Current entries
+
+| Entry | Compiler | Language | Defect | Golden programs |
+|---|---|---|---|---|
+| `clang-22382` | clang | C | compiler ICE | 1 |

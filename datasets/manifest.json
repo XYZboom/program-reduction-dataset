@@ -19,13 +19,12 @@
         "oracle/r_parallel.sh"
       ],
       "num_golden": 1,
-      "num_trajectory_candidates": null,
       "source": {
-        "repo": "/home/xyzboom/Code/perses-semashrink",
-        "path": "/home/xyzboom/Code/perses-semashrink/benchmark/clang-22382",
+        "repo": "https://github.com/XYZboom/perses",
+        "path": "benchmark/clang-22382",
         "git_head": "1275732e73dee92807f966be269727f26a53a452",
-        "imported_at": "2026-12-13T05:34:35+00:00",
-        "notes": "canonical oracle imported from upstream perses benchmark; SemaShrink provider pins a different harness hash (92f9f335...), see docs/ORACLE-HASHES.md"
+        "imported_at": "2026-12-13T06:25:28+00:00",
+        "notes": "canonical oracle imported verbatim from the upstream perses benchmark"
       }
     }
   ]

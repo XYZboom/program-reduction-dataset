@@ -1,10 +1,7 @@
 {
-  "entry": "clang-22382",
   "canonical": "oracle/r.sh",
   "variant": "oracle/r_parallel.sh",
   "num_candidates": 3558,
-  "canonical_preserved": 639,
-  "canonical_rejected": 2919,
   "num_disagreements": 0,
   "disagreements": [],
   "recorded_label_consistency": {
@@ -12,6 +9,5 @@
     "num_mismatched": 0,
     "num_unknown": 0,
     "mismatches": []
-  },
-  "wall_seconds": 95.46
+  }
 }
