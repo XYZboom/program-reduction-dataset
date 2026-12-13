@@ -185,27 +185,34 @@ clang-22382 的 canonical oracle 顺序执行 7 个阶段。容器内实测（`-
 
 ## 9. 复跑这些测量
 
+所有测量脚本都在独立的工具仓库 `~/Code/reduction-dataset-tools` 里
+（`DATASET_ROOT` 指向本数据集仓库，`CAND_DIR` 指向候选目录）：
+
 ```bash
+cd ~/Code/reduction-dataset-tools
+export DATASET_ROOT=~/Code/program-reduction-dataset
+export CAND_DIR=/tmp/traj/candidates      # 先用 extract_trajectory.py 生成
+
 # oracle 内部各阶段耗时
-bash tools/measure_stage_timings.sh
+bash measure_stage_timings.sh clang-22382
 
 # 吞吐 vs PREDICT_JOBS
-bash tools/measure_throughput.sh 300 "1 4 8 16 24 32"
+bash measure_throughput.sh 300 "1 4 8 16 24 32"
 
 # 执行模型对比（docker-run vs pool vs 原生）
-bash tools/measure_execution_models.sh 20
+bash measure_execution_models.sh 20
 
 # 两种 docker 执行模式的吞吐与判决一致性
-bash tools/compare_execution_modes.sh 300 "4 8 16 24 32"
+bash compare_execution_modes.sh 300 "4 8 16 24 32"
 
 # 全参数扫描（模式 × cpus × jobs）
-bash tools/sweep_throughput.sh 400 "docker-run pool" "2" "1 4 16 32"
+bash sweep_throughput.sh 400 "docker-run pool" "2" "1 4 16 32"
 
 # dockerd 侧成本（容器创建 vs exec 附加）
-bash tools/measure_daemon_cost.sh
+bash measure_daemon_cost.sh
 
-# oracle 等价性（需要先按 README 生成 trajectory/labels.jsonl）
-python3 tools/check_oracle_equivalence.py \
+# oracle 等价性
+python3 check_oracle_equivalence.py \
     --entry clang-22382 --variant oracle/r_parallel.sh \
-    --labels datasets/clang/clang-22382/trajectory/labels.jsonl --jobs 24
+    --labels /tmp/traj/labels.jsonl --jobs 24
 ```

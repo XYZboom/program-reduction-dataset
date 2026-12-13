@@ -7,6 +7,9 @@
 2. 训练与评测「oracle 预拒绝（veto）」类的预测器，
 3. 支撑**并行**缩减实验：oracle 支持批量并发调用，机器多核能被真正用上。
 
+本仓库**只放数据集**：数据 + oracle + 判定接口。导入、抽取、校验、测量等
+工具在独立的 `~/Code/reduction-dataset-tools` 仓库里。
+
 ## 一句话用法
 
 ```bash
@@ -36,29 +39,12 @@ datasets/
         r_parallel.sh          可选：并发版 oracle（语义等价，有等价性报告背书）
       golden/
         golden_perses.c        已知合法终态，用来确认 oracle 语义仍然正确
-tools/                         导入 / 校验 / 测量 / 等价性检查
 docs/CONCURRENCY.md           并发与执行模型的全部实测数字
 schemas/dataset-entry.schema.json
 ```
 
 **分类原则**：一级目录是**编译器名称**，不是项目名。同一编译器的多个 bug
 共享同一套 oracle 镜像与编译器版本，因此可以并行跑。
-
-### 缩减轨迹（按需生成，不入库）
-
-带标签的缩减轨迹（每个候选程序 + oracle 判决）是 veto 预测器的训练数据，
-但体积大（clang-22382：3558 个候选 = 81 MB），因此**不放在仓库里**。
-需要时从一次真实 run 重新抽取：
-
-```bash
-python3 tools/extract_trajectory.py \
-    --run ~/Code/SemaShrink/reproductions/clang-22382-cdd-veto-20261212-233000/arm-t4-baseline \
-    --out datasets/clang/clang-22382/trajectory
-```
-
-该命令产出 `trajectory/candidates/*.c`（候选程序）与 `trajectory/labels.jsonl`
-（逐候选判决：preserved / invalid）。`tools/check_oracle_equivalence.py` 的
-`--labels` 参数直接吃这个 `labels.jsonl`。
 
 ## 数据集条目契约
 
@@ -92,34 +78,45 @@ python3 tools/extract_trajectory.py \
 |---|---|---|---|
 | `clang-22382` | clang | `semashrink/lpr-clang-22382:role-correct` | `golden_perses.c` |
 
-轨迹来源：一次真实的 Perses CDD 缩减 run（`--threads 4`，3558 个候选，
-preserved 639 / rejected 2919），可用上面的命令随时重建。
+### 缩减轨迹（按需生成，不入库）
 
-## 工具
+带标签的缩减轨迹（每个候选程序 + oracle 判决）是 veto 预测器的训练数据，
+但体积大（clang-22382：3558 个候选 = 81 MB），因此**不放在仓库里**。
+用工具仓库里的命令从一次真实 run 重新抽取：
 
 ```bash
+python3 ~/Code/reduction-dataset-tools/extract_trajectory.py \
+    --run ~/Code/SemaShrink/reproductions/clang-22382-cdd-veto-20261212-233000/arm-t4-baseline \
+    --out /tmp/traj
+```
+
+产出 `candidates/*.c`（候选程序）与 `labels.jsonl`（逐候选判决）。
+
+## 工具（独立仓库 `~/Code/reduction-dataset-tools`）
+
+```bash
+cd ~/Code/reduction-dataset-tools
+
 # 导入 / 刷新一个条目
-python3 tools/import_target.py --compiler clang --bug 22382 \
+python3 import_target.py --compiler clang --bug 22382 \
     --source-dir ~/Code/perses-semashrink/benchmark/clang-22382 \
     --image semashrink/lpr-clang-22382:role-correct
 
-# 从一次真实 run 抽取带标签轨迹
-python3 tools/extract_trajectory.py --run <run dir> --out <entry>/trajectory
-
 # 校验全库（sha256 一致性、契约完整性）
-python3 tools/validate_dataset.py
+python3 validate_dataset.py
 
 # 重建 manifest.json
-python3 tools/build_manifest.py
+python3 build_manifest.py
 
 # oracle 等价性检查（canonical vs 并发版 vs 记录 label）
-python3 tools/check_oracle_equivalence.py --entry clang-22382 \
-    --variant oracle/r_parallel.sh \
-    --labels datasets/clang/clang-22382/trajectory/labels.jsonl --jobs 24
+python3 check_oracle_equivalence.py --entry clang-22382 \
+    --variant oracle/r_parallel.sh --labels /tmp/traj/labels.jsonl --jobs 24
 
 # 吞吐测量
-bash tools/sweep_throughput.sh 400 "docker-run pool" "2" "1 4 16 32"
+CAND_DIR=/tmp/traj/candidates bash sweep_throughput.sh 400 "docker-run pool" "2" "1 4 16 32"
 ```
+
+工具默认指向 `~/Code/program-reduction-dataset`，可用 `DATASET_ROOT` 覆盖。
 
 ## 并发
 

@@ -25,7 +25,8 @@
       {
         "path": "oracle/r_parallel.sh",
         "sha256": "8d917fb2dda56091fcd34b1259f5c06464ed6b714568394d14b2c020909f573a",
-        "purpose": "parallel scheduling of the same checks"
+        "purpose": "parallel scheduling of the same checks",
+        "equivalence_evidence": "datasets/clang/clang-22382/oracle/equivalence-report.json"
       }
     ]
   },
