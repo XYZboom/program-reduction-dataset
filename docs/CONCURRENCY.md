@@ -204,11 +204,8 @@ bash tools/sweep_throughput.sh 400 "docker-run pool" "2" "1 4 16 32"
 # dockerd 侧成本（容器创建 vs exec 附加）
 bash tools/measure_daemon_cost.sh
 
-# oracle 等价性
+# oracle 等价性（需要先按 README 生成 trajectory/labels.jsonl）
 python3 tools/check_oracle_equivalence.py \
     --entry clang-22382 --variant oracle/r_parallel.sh \
     --labels datasets/clang/clang-22382/trajectory/labels.jsonl --jobs 24
-
-# 判定结果与记录 label 对账
-python3 tools/check_labels.py --entry clang-22382 --results <results.jsonl>
 ```

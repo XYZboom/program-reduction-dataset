@@ -19,7 +19,7 @@
         "oracle/r_parallel.sh"
       ],
       "num_golden": 1,
-      "num_trajectory_candidates": 3558,
+      "num_trajectory_candidates": null,
       "source": {
         "repo": "/home/xyzboom/Code/perses-semashrink",
         "path": "/home/xyzboom/Code/perses-semashrink/benchmark/clang-22382",

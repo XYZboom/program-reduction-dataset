@@ -36,9 +36,6 @@ datasets/
         r_parallel.sh          可选：并发版 oracle（语义等价，有等价性报告背书）
       golden/
         golden_perses.c        已知合法终态，用来确认 oracle 语义仍然正确
-      trajectory/
-        candidates/*.c         真实缩减轨迹里的候选程序
-        labels.jsonl           每个候选的 oracle 判决（veto 预测器的训练数据）
 tools/                         导入 / 校验 / 测量 / 等价性检查
 docs/CONCURRENCY.md           并发与执行模型的全部实测数字
 schemas/dataset-entry.schema.json
@@ -46,6 +43,22 @@ schemas/dataset-entry.schema.json
 
 **分类原则**：一级目录是**编译器名称**，不是项目名。同一编译器的多个 bug
 共享同一套 oracle 镜像与编译器版本，因此可以并行跑。
+
+### 缩减轨迹（按需生成，不入库）
+
+带标签的缩减轨迹（每个候选程序 + oracle 判决）是 veto 预测器的训练数据，
+但体积大（clang-22382：3558 个候选 = 81 MB），因此**不放在仓库里**。
+需要时从一次真实 run 重新抽取：
+
+```bash
+python3 tools/extract_trajectory.py \
+    --run ~/Code/SemaShrink/reproductions/clang-22382-cdd-veto-20261212-233000/arm-t4-baseline \
+    --out datasets/clang/clang-22382/trajectory
+```
+
+该命令产出 `trajectory/candidates/*.c`（候选程序）与 `trajectory/labels.jsonl`
+（逐候选判决：preserved / invalid）。`tools/check_oracle_equivalence.py` 的
+`--labels` 参数直接吃这个 `labels.jsonl`。
 
 ## 数据集条目契约
 
@@ -75,12 +88,12 @@ schemas/dataset-entry.schema.json
 
 ## 当前条目
 
-| 条目 | 编译器 | 镜像 | 候选轨迹 |
+| 条目 | 编译器 | 镜像 | golden |
 |---|---|---|---|
-| `clang-22382` | clang | `semashrink/lpr-clang-22382:role-correct` | 3558 个候选（preserved 639 / rejected 2919） |
+| `clang-22382` | clang | `semashrink/lpr-clang-22382:role-correct` | `golden_perses.c` |
 
-轨迹来自一次真实的 Perses CDD 缩减 run（`--threads 4`），每个候选都带
-oracle 判决 —— 这正是 veto 预测器需要的带标签数据。
+轨迹来源：一次真实的 Perses CDD 缩减 run（`--threads 4`，3558 个候选，
+preserved 639 / rejected 2919），可用上面的命令随时重建。
 
 ## 工具
 

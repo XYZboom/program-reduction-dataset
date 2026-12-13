@@ -43,16 +43,6 @@
     "oracle/equivalence-report.json": "8ba8f9e17e8bfe1d76a9f3cfdc05bc19e7dcda9a708a3692b9da56e39dc6e41a",
     "oracle/native-equivalence-report.json": "8f585947b3f18a66b3e6e118601798f563038b8d188d6014fa0f9bd2508d58ed",
     "oracle/r.sh": "63669ff55601ef774e1483ba0c31749c35220abc337a9e95fc0de92e808ffd0f",
-    "oracle/r_parallel.sh": "8d917fb2dda56091fcd34b1259f5c06464ed6b714568394d14b2c020909f573a",
-    "trajectory/candidates.tar.gz": "672822469d7eed4988ec6c3be5126bbeea956363fa60c4e7d17ad58db946e742",
-    "trajectory/labels.jsonl": "99fc2450a617ce660d33e11f635324121204f6b708a5376d8d21fd6de9a16ec1"
-  },
-  "trajectory": {
-    "archive": "trajectory/candidates.tar.gz",
-    "labels_path": "trajectory/labels.jsonl",
-    "num_candidates": 3558,
-    "labels_sha256": "99fc2450a617ce660d33e11f635324121204f6b708a5376d8d21fd6de9a16ec1",
-    "origin_run": "/home/xyzboom/Code/perses-semashrink/benchmark/clang-22382",
-    "archive_sha256": "672822469d7eed4988ec6c3be5126bbeea956363fa60c4e7d17ad58db946e742"
+    "oracle/r_parallel.sh": "8d917fb2dda56091fcd34b1259f5c06464ed6b714568394d14b2c020909f573a"
   }
 }

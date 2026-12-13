@@ -71,9 +71,12 @@ def main() -> int:
     metadata["oracle"]["canonical_sha256"] = sha256_file(entry_dir / canonical)
 
     # Trajectory. The candidate programs live in a compressed archive: 3558
-    # candidates are 81 MB loose but 7.2 MB compressed.
+    # candidates are 81 MB loose but 7.2 MB compressed. The archive is not
+    # tracked in git by default; regenerate it with tools/extract_trajectory.py
+    # when the labelled data is needed.
     labels_path = entry_dir / "trajectory" / "labels.jsonl"
     archive_path = entry_dir / "trajectory" / "candidates.tar.gz"
+    metadata.pop("trajectory", None)
     if labels_path.is_file():
         count = sum(1 for line in labels_path.read_text(encoding="utf-8").splitlines() if line.strip())
         metadata["trajectory"] = {
