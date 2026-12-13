@@ -3,8 +3,8 @@
 # Build:
 #     docker build -t program-reduction/gcc-71626:latest -f docker/Dockerfile.gcc-71626 .
 #
-# The upstream toolchains this entry's oracle calls are already in the base
-# image: gcc-71626., gcc-4.9.0.
+# The toolchains this entry's oracle calls are already in the shared
+# toolchain image: gcc-71626., gcc-4.9.0.
 #
 FROM program-reduction/oracle-base:perses
 
