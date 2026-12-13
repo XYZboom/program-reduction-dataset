@@ -1,0 +1,134 @@
+# The CompCert reference compiler (ccomp), built from source.
+#
+# The Perses benchmark oracles call `ccomp -interp -fall <file>` as their
+# reference compiler.  CompCert 3.5 is the version the upstream toolchain
+# image carries, and it is the one the oracle semantics were validated
+# against.
+#
+# The chain is pinned by the sha256 of every archive:
+#
+#   OCaml 4.02.3     the compiler; 4.02 is the last release that still
+#                    ships ocamlbuild, which menhir needs to bootstrap
+#   menhir 20171222  the parser generator CompCert uses (>= 20161201, <= 20181113)
+#   findlib 1.8.1    gives us ocamlfind, which Coq needs
+#   camlp5 7.14      the parser generator Coq needs (>= 6.06); installed into
+#                    the OCaml tree so that ocamlfind sees the package
+#   Coq 8.9.0        the proof assistant CompCert's specifications live in
+#   CompCert 3.5     the compiler itself
+#
+# Licence: the INRIA Non-Commercial License Agreement (research and
+# evaluation use).
+#
+# Build:
+#   docker build -t program-reduction/compcert-3.5:latest \
+#       -f docker/Dockerfile.compcert .
+#
+FROM program-reduction/base:14.04
+
+ARG OCAML_VERSION=4.02.3
+ARG OCAML_SHA256
+ARG MENHIR_VERSION=20171222
+ARG MENHIR_SHA256
+ARG FINDLIB_VERSION=1.8.1
+ARG FINDLIB_SHA256
+ARG CAMLP5_TAG=rel714
+ARG CAMLP5_SHA256
+ARG COQ_VERSION=8.9.0
+ARG COQ_SHA256
+ARG COMPCERT_VERSION=3.5
+ARG COMPCERT_SHA256
+ARG BUILD_JOBS=8
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends m4; \
+    rm -rf /var/lib/apt/lists/*; \
+    cd /build; \
+    \
+    wget -q "https://github.com/ocaml/ocaml/archive/refs/tags/${OCAML_VERSION}.tar.gz" \
+      -O "ocaml-${OCAML_VERSION}.tar.gz"; \
+    echo "${OCAML_SHA256}  ocaml-${OCAML_VERSION}.tar.gz" | sha256sum -c -; \
+    tar xf "ocaml-${OCAML_VERSION}.tar.gz"; \
+    cd "ocaml-${OCAML_VERSION}"; \
+    ./configure --prefix "/opt/ocaml-${OCAML_VERSION}"; \
+    make world; \
+    make world.opt; \
+    make install; \
+    cd /build; \
+    rm -rf "ocaml-${OCAML_VERSION}" "ocaml-${OCAML_VERSION}.tar.gz"; \
+    \
+    export PATH="/opt/ocaml-${OCAML_VERSION}/bin:${PATH}"; \
+    export OCAMLPATH="/opt/ocaml-${OCAML_VERSION}/lib/ocaml"; \
+    wget -q "http://gallium.inria.fr/~fpottier/menhir/menhir-${MENHIR_VERSION}.tar.gz" \
+      -O "menhir-${MENHIR_VERSION}.tar.gz"; \
+    echo "${MENHIR_SHA256}  menhir-${MENHIR_VERSION}.tar.gz" | sha256sum -c -; \
+    tar xf "menhir-${MENHIR_VERSION}.tar.gz"; \
+    cd "menhir-${MENHIR_VERSION}"; \
+    make PREFIX="/opt/menhir-${MENHIR_VERSION}" MENHIR_OPTS="" -j "${BUILD_JOBS}"; \
+    make PREFIX="/opt/menhir-${MENHIR_VERSION}" MENHIR_OPTS="" install; \
+    cd /build; \
+    rm -rf "menhir-${MENHIR_VERSION}" "menhir-${MENHIR_VERSION}.tar.gz"; \
+    \
+    export PATH="/opt/ocaml-${OCAML_VERSION}/bin:/opt/menhir-${MENHIR_VERSION}/bin:${PATH}"; \
+    export OCAMLPATH="/opt/ocaml-${OCAML_VERSION}/lib/ocaml"; \
+    wget -q "http://download.camlcity.org/download/findlib-${FINDLIB_VERSION}.tar.gz" \
+      -O "findlib-${FINDLIB_VERSION}.tar.gz"; \
+    echo "${FINDLIB_SHA256}  findlib-${FINDLIB_VERSION}.tar.gz" | sha256sum -c -; \
+    tar xf "findlib-${FINDLIB_VERSION}.tar.gz"; \
+    cd "findlib-${FINDLIB_VERSION}"; \
+    ./configure; \
+    make; \
+    make install; \
+    cd /build; \
+    rm -rf "findlib-${FINDLIB_VERSION}" "findlib-${FINDLIB_VERSION}.tar.gz"; \
+    \
+    export PATH="/opt/ocaml-${OCAML_VERSION}/bin:/opt/menhir-${MENHIR_VERSION}/bin:${PATH}"; \
+    export OCAMLPATH="/opt/ocaml-${OCAML_VERSION}/lib/ocaml"; \
+    wget -q "https://github.com/camlp5/camlp5/archive/refs/tags/${CAMLP5_TAG}.tar.gz" \
+      -O "camlp5-${CAMLP5_TAG}.tar.gz"; \
+    echo "${CAMLP5_SHA256}  camlp5-${CAMLP5_TAG}.tar.gz" | sha256sum -c -; \
+    mkdir -p "camlp5-${CAMLP5_TAG}"; \
+    tar xf "camlp5-${CAMLP5_TAG}.tar.gz" -C "camlp5-${CAMLP5_TAG}" --strip-components=1; \
+    cd "camlp5-${CAMLP5_TAG}"; \
+    ./configure --prefix "/opt/ocaml-${OCAML_VERSION}"; \
+    make; \
+    make install; \
+    cd /build; \
+    rm -rf "camlp5-${CAMLP5_TAG}" "camlp5-${CAMLP5_TAG}.tar.gz"; \
+    \
+    export PATH="/opt/ocaml-${OCAML_VERSION}/bin:/opt/menhir-${MENHIR_VERSION}/bin:${PATH}"; \
+    export OCAMLPATH="/opt/ocaml-${OCAML_VERSION}/lib/ocaml"; \
+    wget -q "https://github.com/coq/coq/archive/refs/tags/V${COQ_VERSION}.tar.gz" \
+      -O "coq-${COQ_VERSION}.tar.gz"; \
+    echo "${COQ_SHA256}  coq-${COQ_VERSION}.tar.gz" | sha256sum -c -; \
+    mkdir -p "coq-src-${COQ_VERSION}"; \
+    tar xf "coq-${COQ_VERSION}.tar.gz" -C "coq-src-${COQ_VERSION}" --strip-components=1; \
+    cd "coq-src-${COQ_VERSION}"; \
+    ./configure -prefix "/opt/coq-${COQ_VERSION}"; \
+    make -j "${BUILD_JOBS}"; \
+    make install; \
+    cd /build; \
+    rm -rf "coq-src-${COQ_VERSION}" "coq-${COQ_VERSION}.tar.gz"; \
+    \
+    export PATH="/opt/ocaml-${OCAML_VERSION}/bin:/opt/menhir-${MENHIR_VERSION}/bin:/opt/coq-${COQ_VERSION}/bin:${PATH}"; \
+    export OCAMLPATH="/opt/ocaml-${OCAML_VERSION}/lib/ocaml"; \
+    wget -q "https://github.com/AbsInt/CompCert/archive/refs/tags/v${COMPCERT_VERSION}.tar.gz" \
+      -O "compcert-${COMPCERT_VERSION}.tar.gz"; \
+    echo "${COMPCERT_SHA256}  compcert-${COMPCERT_VERSION}.tar.gz" | sha256sum -c -; \
+    mkdir -p "compcert-src-${COMPCERT_VERSION}"; \
+    tar xf "compcert-${COMPCERT_VERSION}.tar.gz" -C "compcert-src-${COMPCERT_VERSION}" --strip-components=1; \
+    cd "compcert-src-${COMPCERT_VERSION}"; \
+    ./configure -prefix "/opt/compcert" x86_64-linux; \
+    make -j "${BUILD_JOBS}"; \
+    make install; \
+    cd /; \
+    rm -rf "/build/compcert-src-${COMPCERT_VERSION}" "/build/compcert-${COMPCERT_VERSION}.tar.gz"
+
+# The oracle scripts call it as `ccomp`; it also needs its ini file next to
+# the shared libraries.
+RUN set -eux; \
+    install -m 0755 "/opt/compcert/bin/ccomp" /usr/local/bin/ccomp; \
+    cp "/opt/compcert/share/compcert.ini" /usr/local/share/compcert.ini; \
+    ccomp -version 2>&1 | head -1
+
+LABEL program-reduction.toolchain="compcert-${COMPCERT_VERSION}"

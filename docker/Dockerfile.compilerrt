@@ -1,0 +1,77 @@
+# The sanitizer runtimes (compiler-rt) of a clang release.
+#
+# The oracle scripts compile with -fsanitize=undefined (and one with
+# -fsanitize=memory), and those flags link against the runtime libraries
+# that live next to the clang binary:
+#
+#   /opt/llvm-<version>/lib/clang/<version>/lib/linux/libclang_rt.*.a
+#
+# The 32-bit runtimes are needed as well: the oracle scripts compile with
+# -m32.  Building them needs the 32-bit kernel headers, which the
+# distribution does not ship any more, so they are generated from the
+# kernel sources.
+#
+# The runtimes are built here instead of in the llvm part, so that the
+# expensive compiler build is not repeated.
+#
+# Build:
+#   docker build -t program-reduction/compilerrt-3.6.0:latest \
+#       -f docker/Dockerfile.compilerrt \
+#       --build-arg LLVM_VERSION=3.6.0 \
+#       --build-arg LLVM_TAG=llvmorg-3.6.0 \
+#       --build-arg LLVM_SHA256=<sha256 of the archive> .
+#
+FROM program-reduction/toolchain-clang:latest
+
+ARG LLVM_VERSION=3.6.0
+ARG LLVM_TAG=llvmorg-3.6.0
+ARG LLVM_SHA256
+ARG KERNEL_VERSION=4.15.18
+ARG KERNEL_SHA256=3f89cd717e0d497ba4818e145a33002f4c15032e355c1ad6d3d7f31f122caf41
+ARG BUILD_JOBS=8
+
+# The 32-bit kernel headers, generated from the kernel sources.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends bc flex bison libelf-dev; \
+    rm -rf /var/lib/apt/lists/*; \
+    cd /build; \
+    wget -q "https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-${KERNEL_VERSION}.tar.xz" \
+      -O "linux-${KERNEL_VERSION}.tar.xz"; \
+    echo "${KERNEL_SHA256}  linux-${KERNEL_VERSION}.tar.xz" | sha256sum -c -; \
+    tar xf "linux-${KERNEL_VERSION}.tar.xz"; \
+    cd "linux-${KERNEL_VERSION}"; \
+    make ARCH=i386 defconfig; \
+    make ARCH=i386 headers_install INSTALL_HDR_PATH=/build/i386-headers; \
+    mkdir -p /usr/include/i386-linux-gnu; \
+    cp -a /build/i386-headers/include/. /usr/include/i386-linux-gnu/; \
+    ls /usr/include/i386-linux-gnu/asm/errno.h
+
+# The runtimes are built with the gcc that carries multilib, so that the
+# 32-bit runtimes can be built as well.
+RUN set -eux; \
+    cd /build; \
+    wget -q "https://github.com/llvm/llvm-project/archive/refs/tags/${LLVM_TAG}.tar.gz" \
+      -O "llvm-${LLVM_VERSION}.tar.gz"; \
+    echo "${LLVM_SHA256}  llvm-${LLVM_VERSION}.tar.gz" | sha256sum -c -; \
+    tar xf "llvm-${LLVM_VERSION}.tar.gz"; \
+    cd "llvm-project-${LLVM_TAG}/compiler-rt"; \
+    mkdir build; cd build; \
+    /opt/cmake-3.13.4/bin/cmake -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DLLVM_CONFIG_PATH="/opt/llvm-${LLVM_VERSION}/bin/llvm-config" \
+      -DCMAKE_C_COMPILER="/compilers/gcc/7.1.0/bin/gcc" \
+      -DCMAKE_CXX_COMPILER="/compilers/gcc/7.1.0/bin/g++" \
+      -DCOMPILER_RT_BUILD_BUILTINS=OFF \
+      -DCOMPILER_RT_DEFAULT_TARGET_ONLY=OFF \
+      -DCOMPILER_RT_INCLUDE_TESTS=OFF \
+      -DCOMPILER_RT_INSTALL_PATH="lib/linux" \
+      -DCMAKE_INSTALL_PREFIX="/opt/llvm-${LLVM_VERSION}/lib/clang/${LLVM_VERSION}" \
+      ..; \
+    ninja -j "${BUILD_JOBS}"; \
+    mkdir -p "/opt/llvm-${LLVM_VERSION}/lib/clang/${LLVM_VERSION}/lib/linux"; \
+    find . -name "libclang_rt.*.a" \
+      -exec cp -a {} "/opt/llvm-${LLVM_VERSION}/lib/clang/${LLVM_VERSION}/lib/linux/" \; ; \
+    ls -l "/opt/llvm-${LLVM_VERSION}/lib/clang/${LLVM_VERSION}/lib/linux"
+
+LABEL program-reduction.toolchain="compilerrt-${LLVM_VERSION}"

@@ -1,0 +1,61 @@
+# One GCC version, built from source.
+#
+# The source is the official GNU tarball; its digest is pinned.  Assertions are
+# enabled, because the oracle scripts expect the compiler to abort on the
+# defect, and 32-bit support is enabled, because several oracles compile with
+# -m32.
+#
+# Build:
+#   docker build -t program-reduction/gcc-7.1.0:latest \
+#       -f docker/Dockerfile.gcc \
+#       --build-arg GCC_VERSION=7.1.0 \
+#       --build-arg GCC_SHA256=... .
+#
+FROM program-reduction/base:14.04
+
+ARG GCC_VERSION=7.1.0
+ARG GCC_SHA256
+ARG BUILD_JOBS=16
+
+# Ubuntu's host gcc defaults to PIE; the freshly built gcc is therefore
+# configured with --disable-pie (see below), so that its own link tests work.
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends g++-multilib; \
+    rm -rf /var/lib/apt/lists/*; \
+    cd /build; \
+    wget -q "https://ftp.gnu.org/gnu/gcc/gcc-${GCC_VERSION}/gcc-${GCC_VERSION}.tar.gz" \
+      -O "gcc-${GCC_VERSION}.tar.gz"; \
+    echo "${GCC_SHA256}  gcc-${GCC_VERSION}.tar.gz" | sha256sum -c -; \
+    tar xf "gcc-${GCC_VERSION}.tar.gz"; \
+    cd "gcc-${GCC_VERSION}"; \
+    ./contrib/download_prerequisites; \
+    mkdir "../gcc-${GCC_VERSION}-build"; cd "../gcc-${GCC_VERSION}-build"; \
+    ../"gcc-${GCC_VERSION}"/configure \
+      --prefix="/compilers/gcc/${GCC_VERSION}" \
+      --enable-languages=c,c++ \
+      --enable-multilib \
+      --enable-assertions \
+      --disable-pie \
+      --with-system-zlib \
+      --disable-libsanitizer \
+      --disable-libquadmath \
+      --disable-libgomp \
+      --disable-libatomic \
+      --disable-libvtv \
+      --disable-libssp \
+      --disable-bootstrap; \
+    make -j"${BUILD_JOBS}"; \
+    make install; \
+    cd /; \
+    rm -rf "/build/gcc-${GCC_VERSION}.tar.gz" "/build/gcc-${GCC_VERSION}" \
+           "/build/gcc-${GCC_VERSION}-build"
+
+# The wrapper name the oracle scripts call (gcc-4.8.0, gcc-7.1.0, ...).
+RUN set -eux; \
+    ln -sf "/compilers/gcc/${GCC_VERSION}/bin/gcc" "/usr/bin/gcc-${GCC_VERSION}"; \
+    ln -sf "/compilers/gcc/${GCC_VERSION}/bin/g++" "/usr/bin/g++-${GCC_VERSION}"; \
+    "/usr/bin/gcc-${GCC_VERSION}" --version | head -1
+
+LABEL program-reduction.toolchain="gcc-${GCC_VERSION}"

@@ -3,10 +3,10 @@
 # Build:
 #     docker build -t program-reduction/clang-18556:latest -f docker/Dockerfile.clang-18556 .
 #
-# The upstream toolchains this entry's oracle calls are already in the base
-# image: clang-18556., clang-3.4.2, clang-3.6.0, clang-7.1.0, gcc-7.1.0.
+# The toolchains this entry's oracle calls are already in the shared
+# toolchain image: clang-18556., clang-3.4.2, clang-3.6.0, clang-7.1.0, gcc-7.1.0.
 #
-FROM program-reduction/oracle-base:perses
+FROM program-reduction/toolchain-clang:latest
 
 LABEL program-reduction.entry="clang-18556"
 

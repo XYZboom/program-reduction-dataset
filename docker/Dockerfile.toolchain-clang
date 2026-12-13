@@ -1,0 +1,88 @@
+# The clang toolchain image: every compiler the clang entries' oracles call.
+#
+# It is assembled from the per-toolchain part images, so the expensive build
+# layers are shared: the parts are built once, and every entry image is a
+# thin layer on top of this one.
+#
+# Toolchains:
+#   clang 3.4.2  3.5.0  3.6.0  3.7.0  3.8.0  7.1.0
+#   gcc   4.8.0  7.1.0
+#   ccomp (CompCert 3.5)  - the reference compiler the oracle scripts call
+#
+# Build:
+#   docker build -t program-reduction/toolchain-clang:latest \
+#       -f docker/Dockerfile.toolchain-clang .
+#
+FROM program-reduction/base:14.04
+
+COPY --from=program-reduction/llvm-3.4.2:latest /opt/llvm-3.4.2 /opt/llvm-3.4.2
+COPY --from=program-reduction/llvm-3.5.0:latest /opt/llvm-3.5.0 /opt/llvm-3.5.0
+COPY --from=program-reduction/llvm-3.6.0:latest /opt/llvm-3.6.0 /opt/llvm-3.6.0
+COPY --from=program-reduction/llvm-3.7.0:latest /opt/llvm-3.7.0 /opt/llvm-3.7.0
+COPY --from=program-reduction/llvm-3.8.0:latest /opt/llvm-3.8.0 /opt/llvm-3.8.0
+COPY --from=program-reduction/llvm-7.1.0:latest /opt/llvm-7.1.0 /opt/llvm-7.1.0
+COPY --from=program-reduction/gcc-4.8.0:latest /compilers/gcc/4.8.0 /compilers/gcc/4.8.0
+COPY --from=program-reduction/gcc-7.1.0:latest /compilers/gcc/7.1.0 /compilers/gcc/7.1.0
+COPY --from=program-reduction/compcert-3.5:latest /opt/compcert /opt/compcert
+
+# The sanitizer runtimes of clang 7.1.0: the oracle scripts compile with
+# -fsanitize=undefined and -fsanitize=memory.
+COPY --from=program-reduction/compilerrt-7.1.0:latest /opt/llvm-7.1.0/lib/clang/7.1.0/lib/linux /opt/llvm-7.1.0/lib/clang/7.1.0/lib/linux
+
+# The 32-bit runtime: the oracle scripts compile with -m32.  Two things are
+# needed for that to link:
+#
+#   * the driver: clang links through the gcc it was configured with, the
+#     absolute path /usr/bin/gcc, so that points at the gcc we built -- it
+#     has multilib;
+#   * the 32-bit runtime files: clang looks for crtbegin.o and libgcc under
+#     /usr/lib32, the place a distribution's multilib gcc puts them, so the
+#     32-bit objects of our gcc go there.
+RUN set -eux; \
+    ln -sf /compilers/gcc/7.1.0/bin/gcc /usr/bin/gcc; \
+    ln -sf /compilers/gcc/7.1.0/bin/g++ /usr/bin/g++; \
+    ln -sf /compilers/gcc/7.1.0/bin/gcc-ar /usr/bin/gcc-ar; \
+    ln -sf /compilers/gcc/7.1.0/bin/gcc-nm /usr/bin/gcc-nm; \
+    ln -sf /compilers/gcc/7.1.0/bin/gcc-ranlib /usr/bin/gcc-ranlib; \
+    gcc32=/compilers/gcc/7.1.0/lib/gcc/x86_64-pc-linux-gnu/7.1.0/32; \
+    cp -a "${gcc32}/crtbegin.o" "${gcc32}/crtend.o" "${gcc32}/libgcc.a" \
+          "${gcc32}/libgcc_eh.a" /usr/lib32/; \
+    cp -a /compilers/gcc/7.1.0/lib32/libgcc_s.so \
+          /compilers/gcc/7.1.0/lib32/libgcc_s.so.1 /usr/lib32/
+
+ENV PATH="/compilers/gcc/7.1.0/bin:/compilers/gcc/4.8.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# The wrapper names the oracle scripts call.
+RUN set -eux; \
+    for v in 3.4.2 3.5.0 3.6.0 3.7.0 3.8.0 7.1.0; do \
+      ln -sf "/opt/llvm-${v}/bin/clang" "/usr/bin/clang-${v}"; \
+      ln -sf "/opt/llvm-${v}/bin/clang++" "/usr/bin/clang++-${v}"; \
+    done; \
+    for v in 4.8.0 7.1.0; do \
+      ln -sf "/compilers/gcc/${v}/bin/gcc" "/usr/bin/gcc-${v}"; \
+      ln -sf "/compilers/gcc/${v}/bin/g++" "/usr/bin/g++-${v}"; \
+    done; \
+    ln -sf /opt/compcert/bin/ccomp /usr/local/bin/ccomp; \
+    ln -sf /opt/compcert/share/compcert.ini /usr/local/share/compcert.ini
+
+# Fail the build if a toolchain is not usable.  Every check aborts the build
+# when it fails: a check written as `a && b` would not stop the build when
+# `a` fails.
+RUN set -eux; \
+    for v in 3.4.2 3.5.0 3.6.0 3.7.0 3.8.0 7.1.0; do "/usr/bin/clang-${v}" --version | head -1; done; \
+    for v in 4.8.0 7.1.0; do "/usr/bin/gcc-${v}" --version | head -1; done; \
+    ccomp -version 2>&1 | head -1; \
+    printf 'int main(void){return 0;}\n' > /tmp/link32.c; \
+    for v in 3.4.2 3.5.0 3.6.0 3.7.0 3.8.0 7.1.0; do \
+      "/usr/bin/clang-${v}" -m32 -O1 /tmp/link32.c -o "/tmp/link32-${v}"; \
+      "/tmp/link32-${v}"; \
+    done; \
+    for v in 4.8.0 7.1.0; do \
+      "/usr/bin/gcc-${v}" -m32 -O1 /tmp/link32.c -o "/tmp/link32g-${v}"; \
+      "/tmp/link32g-${v}"; \
+    done
+
+LABEL program-reduction.toolchain-set="clang"
+
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

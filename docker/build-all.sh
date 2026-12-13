@@ -2,21 +2,26 @@
 #
 # build-all.sh -- build the oracle images of this dataset.
 #
-# The images are layered:
+# The images are self-owned: every compiler is built from pinned sources by
+# the recipes in this directory.  They are layered so that the expensive
+# layers are shared:
 #
-#   program-reduction/oracle-base:perses   the shared base (toolchains + ccomp)
-#   program-reduction/<entry-id>:latest    one thin image per entry
+#   program-reduction/base:14.04            the build base (OS + build tools)
+#   program-reduction/llvm-<version>        one LLVM/Clang per source build
+#   program-reduction/gcc-<version>         one GCC per source build
+#   program-reduction/compcert-3.5          the CompCert reference compiler
+#   program-reduction/toolchain-clang       the toolchain set of the clang entries
+#   program-reduction/<entry-id>:latest     one thin image per entry
 #
 # Usage:
-#     ./build-all.sh                    # base + every entry
-#     ./build-all.sh --base             # only the shared base image
-#     ./build-all.sh --no-base          # only the entry images
-#     ./build-all.sh clang-22382        # only the listed entries
+#     ./build-all.sh                    # the toolchains + every entry image
+#     ./build-all.sh --toolchain        # only the toolchain images
+#     ./build-all.sh --entries          # only the per-entry images
+#     ./build-all.sh --entry clang-22382
 #     ./build-all.sh --push             # push to the registry as well
 #
-# The base image is the upstream Perses toolchain image: it already ships every
-# compiler the benchmark oracles call (clang 3.4.2 .. 7.1.0, gcc 4.8.0 .. 9.2.0)
-# and the CompCert reference compiler `ccomp`.
+# The toolchain build is long (the compilers are built from source); the entry
+# images are thin layers on top of it and take seconds.
 #
 set -euo pipefail
 
@@ -24,65 +29,71 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 DATASET_ROOT=$(cd "${SCRIPT_DIR}/.." && pwd)
 
 REGISTRY="program-reduction"
-BASE_IMAGE="${REGISTRY}/oracle-base:perses"
-BASE_DOCKERFILE="${SCRIPT_DIR}/Dockerfile.base"
 
 push=false
-with_base=true
-only_base=false
-targets=()
+with_toolchain=true
+only_toolchain=false
+family=""
+entries=()
 
-for arg in "$@"; do
-  case "$arg" in
-    --push)    push=true ;;
-    --base)    only_base=true; with_base=true; targets=() ;;
-    --no-base) with_base=false ;;
-    *)         targets+=("$arg") ;;
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --push)      push=true ;;
+    --toolchain) only_toolchain=true; with_toolchain=true; entries=() ;;
+    --entries)   with_toolchain=false ;;
+    --family)    shift; family="$1" ;;
+    --entry)     shift; entries+=("$1") ;;
+    *)           entries+=("$1") ;;
   esac
+  shift
 done
 
-build_base() {
-  echo "=== Building base image: ${BASE_IMAGE} ==="
-  docker build -t "${BASE_IMAGE}" -f "${BASE_DOCKERFILE}" "${DATASET_ROOT}"
+build_toolchains() {
+  "${SCRIPT_DIR}/build-toolchain.sh" base
+  "${SCRIPT_DIR}/build-toolchain.sh" llvm
+  "${SCRIPT_DIR}/build-toolchain.sh" gcc
+  "${SCRIPT_DIR}/build-toolchain.sh" compcert
+  "${SCRIPT_DIR}/build-toolchain.sh" toolchain
 }
 
-build_entry() {
-  local entry="$1"
-  local dockerfile="${SCRIPT_DIR}/Dockerfile.${entry}"
-  local image="${REGISTRY}/${entry}:latest"
-
-  if [ ! -f "$dockerfile" ]; then
-    echo "No Dockerfile for ${entry} at $dockerfile"
-    return 1
-  fi
-
-  echo "=== Building ${entry}: ${image} ==="
-  docker build -t "${image}" -f "$dockerfile" "${DATASET_ROOT}"
-}
-
-all_entries() {
-  local dockerfile
+build_entries() {
+  local dockerfile entry want wanted
   for dockerfile in "${SCRIPT_DIR}"/Dockerfile.*; do
     [ -e "$dockerfile" ] || continue
-    local name
-    name=$(basename "$dockerfile")
-    name=${name#Dockerfile.}
-    [ "$name" = "base" ] && continue
-    echo "$name"
+    entry=$(basename "$dockerfile")
+    case "$entry" in
+      Dockerfile.base|Dockerfile.llvm|Dockerfile.gcc|Dockerfile.compcert|Dockerfile.toolchain-*) continue ;;
+    esac
+    entry=${entry#Dockerfile.}
+    if [ -n "$family" ]; then
+      case "$entry" in
+        "$family"-*) ;;
+        *) continue ;;
+      esac
+    fi
+    if [ "${#entries[@]}" -gt 0 ]; then
+      wanted=0
+      for want in "${entries[@]}"; do
+        [ "$want" = "$entry" ] && wanted=1
+      done
+      [ "$wanted" -eq 1 ] || continue
+    fi
+    echo "=== Building ${REGISTRY}/${entry}:latest ==="
+    docker build -t "${REGISTRY}/${entry}:latest" -f "$dockerfile" "${DATASET_ROOT}"
+    if [ "$push" = "true" ]; then
+      docker push "${REGISTRY}/${entry}:latest"
+    fi
   done
 }
 
-if [ "$with_base" = "true" ]; then
-  build_base
-  if [ "$push" = "true" ]; then docker push "${BASE_IMAGE}"; fi
+if [ "$with_toolchain" = "true" ]; then
+  build_toolchains
+  if [ "$push" = "true" ]; then
+    docker push "${REGISTRY}/base:14.04"
+    docker push "${REGISTRY}/toolchain-clang:latest"
+  fi
 fi
 
-if [ "$only_base" = "false" ]; then
-  if [ "${#targets[@]}" -eq 0 ]; then
-    mapfile -t targets < <(all_entries)
-  fi
-  for entry in "${targets[@]+"${targets[@]}"}"; do
-    build_entry "$entry"
-    if [ "$push" = "true" ]; then docker push "${REGISTRY}/${entry}:latest"; fi
-  done
+if [ "$only_toolchain" = "false" ]; then
+  build_entries
 fi

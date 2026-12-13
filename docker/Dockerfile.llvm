@@ -1,0 +1,83 @@
+# One LLVM/Clang version, built from source.
+#
+# The source is the git tag of the release, fetched from the llvm-project
+# mirror on GitHub (the historical llvm.org svn repository is gone).  The
+# archive digest is pinned so that a build always uses the same bytes.
+#
+# The llvm-project repository is a monorepo, so the compiler is built in two
+# steps: first llvm/ (the libraries), then clang/ (the compiler) against the
+# installed libraries.
+#
+# Assertions are enabled: the oracle scripts expect the compiler to abort on
+# the defect, not only to print a diagnostic.
+#
+# Build:
+#   docker build -t program-reduction/llvm-3.6.0:latest \
+#       -f docker/Dockerfile.llvm \
+#       --build-arg LLVM_VERSION=3.6.0 \
+#       --build-arg LLVM_SHA256=... .
+#
+FROM program-reduction/base:14.04
+
+ARG LLVM_VERSION=3.6.0
+ARG LLVM_SHA256
+ARG LLVM_TAG=llvmorg-3.6.0
+ARG BUILD_JOBS=16
+ARG CMAKE_BIN=/usr/bin/cmake
+
+# --- step 1: the llvm libraries ------------------------------------------------
+RUN set -eux; \
+    cd /build; \
+    wget -q "https://github.com/llvm/llvm-project/archive/refs/tags/${LLVM_TAG}.tar.gz" \
+      -O "llvm-${LLVM_VERSION}.tar.gz"; \
+    echo "${LLVM_SHA256}  llvm-${LLVM_VERSION}.tar.gz" | sha256sum -c -; \
+    tar xf "llvm-${LLVM_VERSION}.tar.gz"; \
+    cd "llvm-project-${LLVM_TAG}/llvm"; \
+    mkdir build; cd build; \
+    "${CMAKE_BIN}" -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DLLVM_ENABLE_ASSERTIONS=ON \
+      -DCMAKE_INSTALL_PREFIX="/opt/llvm-${LLVM_VERSION}" \
+      -DLLVM_TARGETS_TO_BUILD=X86 \
+      -DLLVM_ENABLE_OCAMLDOC=OFF \
+      -DLLVM_INCLUDE_TESTS=OFF \
+      -DLLVM_INCLUDE_EXAMPLES=OFF \
+      -DLLVM_INCLUDE_BENCHMARKS=OFF \
+      -DLLVM_ENABLE_TERMINFO=OFF \
+      -DLLVM_ENABLE_ZLIB=ON \
+      -DLLVM_ENABLE_LIBEDIT=ON \
+      ..; \
+    ninja -j "${BUILD_JOBS}"; \
+    ninja install; \
+    cd /; \
+    rm -rf "/build/llvm-${LLVM_VERSION}.tar.gz"
+
+# --- step 2: the clang compiler ------------------------------------------------
+RUN set -eux; \
+    cd "/build/llvm-project-${LLVM_TAG}/clang"; \
+    mkdir build; cd build; \
+    "${CMAKE_BIN}" -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DLLVM_ENABLE_ASSERTIONS=ON \
+      -DCMAKE_INSTALL_PREFIX="/opt/llvm-${LLVM_VERSION}" \
+      -DLLVM_DIR="/opt/llvm-${LLVM_VERSION}/lib/cmake/llvm" \
+      -DCLANG_PATH_TO_LLVM_BUILD="/opt/llvm-${LLVM_VERSION}" \
+      -DCLANG_PATH_TO_LLVM_SOURCE="/build/llvm-project-${LLVM_TAG}/llvm" \
+      -DCLANG_INCLUDE_TESTS=OFF \
+      -DCLANG_INCLUDE_DOCS=OFF \
+      -DLLVM_INCLUDE_TESTS=OFF \
+      -DLLVM_INCLUDE_EXAMPLES=OFF \
+      -DLLVM_INCLUDE_BENCHMARKS=OFF \
+      ..; \
+    ninja -j "${BUILD_JOBS}"; \
+    ninja install; \
+    cd /; \
+    rm -rf "/build/llvm-project-${LLVM_TAG}"
+
+# The wrapper name the oracle scripts call (clang-3.6.0, clang-7.1.0, ...).
+RUN set -eux; \
+    ln -sf "/opt/llvm-${LLVM_VERSION}/bin/clang" "/usr/bin/clang-${LLVM_VERSION}"; \
+    ln -sf "/opt/llvm-${LLVM_VERSION}/bin/clang++" "/usr/bin/clang++-${LLVM_VERSION}"; \
+    "/usr/bin/clang-${LLVM_VERSION}" --version | head -2
+
+LABEL program-reduction.toolchain="llvm-${LLVM_VERSION}"

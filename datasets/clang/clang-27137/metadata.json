@@ -5,10 +5,10 @@
   "language": "c",
   "defect_class": "compiler-ice",
   "image": "program-reduction/clang-27137:latest",
-  "image_id": "sha256:bde9db77e05cf94ec6ffc8b7973de0396fb42223205cd77a342f1c0e11e3de92",
+  "image_id": "sha256:ec7c237f76b771b37a8d76aedd731a056adb98e20a1301236c6e433a1c5b8801",
   "image_build": {
     "dockerfile": "docker/Dockerfile.clang-27137",
-    "base_image": "cnsun/perses:perses_part_54_name_clang_trunk",
+    "base_image": "program-reduction/toolchain-clang:latest",
     "build_script": "docker/build-all.sh",
     "note": "the toolchain image already ships every compiler this entry's oracle calls"
   },

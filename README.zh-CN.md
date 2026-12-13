@@ -60,30 +60,47 @@ datasets/
 
 ```bash
 cd docker
-./build-all.sh                  # 共享 base 镜像 + 全部条目镜像
-./build-all.sh --base           # 只构建 base
-./build-all.sh --no-base        # 只构建条目镜像
-./build-all.sh clang-22382      # 只构建一个条目
-./build-all.sh --push           # 构建并推送到镜像仓库
+./build-all.sh --toolchain         # 构建工具链镜像（各编译器）
+./build-all.sh --entries           # 构建条目镜像
+./build-all.sh --entries --family clang   # 只构建 clang 类条目
+./build-all.sh --entry clang-22382 # 只构建一个条目
+./build-all.sh --push              # 构建并推送到镜像仓库
 ```
 
-镜像分两层：
+镜像是**自持**的：所有编译器都由本目录里的配方从固定 sha256 的源码自行编译，
+并按层组织，让昂贵的层可以共享：
 
 ```
-program-reduction/oracle-base:perses    共享基础镜像
+program-reduction/base:14.04            构建基础镜像（系统 + 构建工具）
+program-reduction/llvm-<version>        每个 LLVM/Clang 版本一个零件
+program-reduction/gcc-<version>         每个 GCC 版本一个零件
+program-reduction/compcert-3.5          CompCert 参考编译器
+program-reduction/compilerrt-<version>  clang 的 sanitizer 运行时
+program-reduction/toolchain-clang       clang 类条目的工具链集合
+program-reduction/toolchain-gcc         gcc 类条目的工具链集合
 program-reduction/<entry-id>:latest     每个条目一个薄镜像
 ```
 
-基础镜像是上游 Perses 的工具链镜像（`cnsun/perses:perses_part_54_name_clang_trunk`）：
-它已经带了这些 oracle 会调用的全部编译器——clang 3.4.2 … 7.1.0、gcc 4.8.0 … 9.2.0，
-每个版本在 `/usr/bin` 下有对应的包装脚本——以及 CompCert 的参考编译器 `ccomp`
-（gcc 类 bug 的 oracle 用它当参考编译器）。`docker/Dockerfile.base` 负责把 `ccomp`
-装进镜像，条目镜像只是叠在它上面的薄层。
+工具链构建很慢（编译器都要从源码编译，整套下来几个小时），条目镜像只是叠在
+工具链之上的薄层，几秒就完成。所有源码包的 sha256 都钉死，记录在
+`docker/build-toolchain.sh` 里。
+
+镜像里的编译器就是 oracle 会调用的那些：clang 3.4.2 … 7.1.0、gcc 4.8.0 … 7.1.0，
+每个版本在 `/usr/bin` 下有对应的包装脚本，以及 CompCert 的参考编译器 `ccomp`
+（gcc 类 bug 的 oracle 用它当参考编译器）。全部开启断言编译，因为 oracle 期望
+编译器在缺陷处直接 abort。
 
 `ccomp` 是 CompCert 3.5 的 C 编译器（解释模式，<https://github.com/AbsInt/CompCert>），
-上游镜像的 `coq-compcert` opam switch 里已经带了预编译好的二进制。CompCert 只以源码形式
-发布，许可证是 INRIA Non-Commercial License Agreement（研究/评测用途），据此构建的镜像
-同样受其约束。
+连同它需要的 OCaml 编译器、menhir、findlib、camlp5 和 Coq 一起从源码编译。
+CompCert 只以源码形式发布，许可证是 INRIA Non-Commercial License Agreement
+（研究/评测用途），据此构建的镜像同样受其约束。
+
+镜像里有两个细节值得注意，因为 oracle 依赖它们：
+
+* oracle 会用 `-m32` 编译，所以镜像里带了 32 位运行时（自建 gcc 的 32 位
+  libgcc 与 crt 对象），并且 `clang` 通过 `/usr/bin/gcc` 链接，那个路径指向自建的 gcc；
+* oracle 会用 `-fsanitize=undefined`（还有一个用 `-fsanitize=memory`）编译，
+  所以 clang 镜像里带了对应的 sanitizer 运行时，64 位与 32 位都有。
 
 条目的镜像是 `program-reduction/<entry-id>:latest`，镜像名与镜像 ID 都记在条目的
 `metadata.json` 里。

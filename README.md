@@ -68,34 +68,55 @@ on a set of mutations of it (see *Rebuilding the dataset* below).
 
 ```bash
 cd docker
-./build-all.sh                  # the shared base image + every entry image
-./build-all.sh --base           # only the shared base image
-./build-all.sh --no-base        # only the entry images
-./build-all.sh clang-22382      # one entry
-./build-all.sh --push           # and push to the registry
+./build-all.sh --toolchain         # the toolchain images (the compilers)
+./build-all.sh --entries           # the entry images
+./build-all.sh --entries --family clang   # only the clang entries
+./build-all.sh --entry clang-22382 # one entry
+./build-all.sh --push              # and push to the registry
 ```
 
-The images are layered:
+The images are **self-owned**: every compiler is built from pinned sources by
+the recipes in this directory, and they are layered so that the expensive
+layers are shared:
 
 ```
-program-reduction/oracle-base:perses    the shared base
+program-reduction/base:14.04            the build base (OS + build tools)
+program-reduction/llvm-<version>        one LLVM/Clang per source build
+program-reduction/gcc-<version>         one GCC per source build
+program-reduction/compcert-3.5          the CompCert reference compiler
+program-reduction/compilerrt-<version>  the sanitizer runtimes of a clang
+program-reduction/toolchain-clang       the toolchain set of the clang entries
+program-reduction/toolchain-gcc         the toolchain set of the gcc entries
 program-reduction/<entry-id>:latest     one thin image per entry
 ```
 
-The base is the upstream Perses toolchain image
-(`cnsun/perses:perses_part_54_name_clang_trunk`): it already ships every
-compiler these oracles call — clang 3.4.2 … 7.1.0, gcc 4.8.0 … 9.2.0, each
-with a wrapper in `/usr/bin` — and the CompCert reference compiler `ccomp`,
-which the oracle scripts of the gcc bugs call as their reference compiler.
-`docker/Dockerfile.base` adds `ccomp` to the image; the entry images are thin
-layers on top of it.
+The toolchain build is long — the compilers are built from source, so expect
+a few hours for the whole set — while the entry images are thin layers on top
+of it and take seconds. Every source archive is pinned by its sha256; the
+digests live in `docker/build-toolchain.sh`.
+
+The compilers are the ones the oracle scripts call: clang 3.4.2 … 7.1.0, gcc
+4.8.0 … 7.1.0, each with a wrapper in `/usr/bin`, and the CompCert reference
+compiler `ccomp`, which the oracle scripts of the gcc bugs call as their
+reference compiler. All of them are built with assertions enabled, because
+the oracle expects the compiler to abort on the defect.
 
 `ccomp` is CompCert 3.5's C compiler in interpreter mode
-(<https://github.com/AbsInt/CompCert>); the upstream image already carries the
-prebuilt binary in its `coq-compcert` opam switch. CompCert is distributed in
-source form only and is licensed under the INRIA Non-Commercial License
-Agreement (research/evaluation use) — the same terms apply to the images
-built here.
+(<https://github.com/AbsInt/CompCert>); it is built from source together with
+the OCaml compiler, menhir, findlib, camlp5 and Coq it needs. CompCert is
+distributed in source form only and is licensed under the INRIA Non-Commercial
+License Agreement (research/evaluation use) — the same terms apply to the
+images built here.
+
+Two details of the image are worth knowing, because the oracle scripts depend
+on them:
+
+* the oracle scripts compile with `-m32`, so the images carry the 32-bit
+  runtime (the 32-bit libgcc and crt objects of the gcc we built), and the
+  `clang` binaries link through `/usr/bin/gcc`, which points at that gcc;
+* the oracle scripts compile with `-fsanitize=undefined` (and one with
+  `-fsanitize=memory`), so the clang images carry the matching sanitizer
+  runtimes, for 64-bit and for 32-bit.
 
 The image of an entry is `program-reduction/<entry-id>:latest`; its name and
 its image id are recorded in the entry's `metadata.json`.

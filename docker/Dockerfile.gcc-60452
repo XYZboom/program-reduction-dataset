@@ -3,10 +3,10 @@
 # Build:
 #     docker build -t program-reduction/gcc-60452:latest -f docker/Dockerfile.gcc-60452 .
 #
-# The upstream toolchains this entry's oracle calls are already in the base
-# image: gcc-60452., gcc-5.1.0, gcc-4.8.0, clang-7.1.0, gcc-7.1.0.
+# The toolchains this entry's oracle calls are already in the shared
+# toolchain image: gcc-60452., gcc-5.1.0, gcc-4.8.0, clang-7.1.0, gcc-7.1.0.
 #
-FROM program-reduction/oracle-base:perses
+FROM program-reduction/toolchain-gcc:latest
 
 LABEL program-reduction.entry="gcc-60452"
 
