@@ -4,8 +4,15 @@
   "bug_id": "22382",
   "language": "c",
   "defect_class": "compiler-ice",
-  "image": "semashrink/lpr-clang-22382:role-correct",
-  "image_id": "sha256:5e56a833fe8d27f33e09df001d4434fed587cad4af74ec5f095e7d197792eca7",
+  "image": "program-reduction/clang-22382:latest",
+  "image_id": "sha256:PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.clang-22382",
+    "base_image": "program-reduction/oracle-base:14.04",
+    "base_dockerfile": "docker/Dockerfile.base",
+    "build_script": "docker/build-all.sh",
+    "note": "Layer sharing: base image contains Ubuntu 14.04 + build tools; this image adds clang-3.6.0 debug, clang-7.1.0, gcc-7.1.0"
+  },
   "source": {
     "repo": "https://github.com/XYZboom/perses",
     "path": "benchmark/clang-22382",

@@ -1,0 +1,105 @@
+# Oracle Dockerfile for clang-22382
+#
+# Build: docker build -t program-reduction/clang-22382:latest -f docker/Dockerfile.clang-22382 .
+# Run:   docker run --rm program-reduction/clang-22382:latest
+#
+# This image contains the exact toolchain needed to reproduce clang-22382:
+#   - clang-3.6.0 debug build (triggers ICE) at /opt/llvm-3.6.0-debug/bin/clang
+#   - clang-7.1.0 at /opt/clang-7.1.0/bin/clang (reference compiler)
+#   - gcc-7.1.0 at /compilers/gcc/7.1.0/bin/gcc (reference compiler)
+#
+# The debug clang-3.6.0 is required to trigger the ICE; release build does not crash.
+#
+# Layer sharing: builds on program-reduction/oracle-base:14.04
+#   - Shared: Ubuntu 14.04, build tools, common dependencies
+#   - Unique: clang-3.6.0 debug, clang-7.1.0, gcc-7.1.0
+
+FROM program-reduction/oracle-base:14.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /build
+
+# ------------------------------------------------------------
+# Build clang-3.6.0 debug (the defect compiler that triggers ICE)
+# ------------------------------------------------------------
+ENV LLVM_VERSION=3.6.0
+RUN svn co --quiet http://llvm.org/svn/llvm-project/llvm/tags/RELEASE_360/final /build/llvm-${LLVM_VERSION}.src && \
+    svn co --quiet http://llvm.org/svn/llvm-project/cfe/tags/RELEASE_360/final /build/llvm-${LLVM_VERSION}.src/tools/clang && \
+    svn co --quiet http://llvm.org/svn/llvm-project/compiler-rt/tags/RELEASE_360/final /build/llvm-${LLVM_VERSION}.src/projects/compiler-rt && \
+    mkdir -p /build/llvm-${LLVM_VERSION}.build && cd /build/llvm-${LLVM_VERSION}.build && \
+    cmake -G Ninja \
+        -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_INSTALL_PREFIX=/opt/llvm-3.6.0-debug \
+        -DLLVM_TARGETS_TO_BUILD="X86" \
+        -DLLVM_ENABLE_ASSERTIONS=ON \
+        -DLLVM_ENABLE_EH=ON \
+        -DLLVM_ENABLE_RTTI=ON \
+        -DLLVM_ENABLE_THREADS=OFF \
+        -DLLVM_BUILD_DOCS=OFF \
+        -DLLVM_BUILD_EXAMPLES=OFF \
+        -DLLVM_INCLUDE_TESTS=OFF \
+        /build/llvm-${LLVM_VERSION}.src && \
+    ninja && ninja install && \
+    cd / && rm -rf /build/llvm-${LLVM_VERSION}.src /build/llvm-${LLVM_VERSION}.build
+
+# ------------------------------------------------------------
+# Build clang-7.1.0 (reference compiler)
+# ------------------------------------------------------------
+ENV LLVM_VERSION=7.1.0
+RUN svn co --quiet http://llvm.org/svn/llvm-project/llvm/tags/RELEASE_710/final /build/llvm-${LLVM_VERSION}.src && \
+    svn co --quiet http://llvm.org/svn/llvm-project/cfe/tags/RELEASE_710/final /build/llvm-${LLVM_VERSION}.src/tools/clang && \
+    svn co --quiet http://llvm.org/svn/llvm-project/compiler-rt/tags/RELEASE_710/final /build/llvm-${LLVM_VERSION}.src/projects/compiler-rt && \
+    mkdir -p /build/llvm-${LLVM_VERSION}.build && cd /build/llvm-${LLVM_VERSION}.build && \
+    cmake -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/opt/clang-7.1.0 \
+        -DLLVM_TARGETS_TO_BUILD="X86" \
+        -DLLVM_BUILD_DOCS=OFF \
+        -DLLVM_BUILD_EXAMPLES=OFF \
+        -DLLVM_INCLUDE_TESTS=OFF \
+        /build/llvm-${LLVM_VERSION}.src && \
+    ninja && ninja install && \
+    cd / && rm -rf /build/llvm-${LLVM_VERSION}.src /build/llvm-${LLVM_VERSION}.build
+
+# ------------------------------------------------------------
+# Build gcc-7.1.0 (reference compiler)
+# ------------------------------------------------------------
+ENV GCC_VERSION=7.1.0
+RUN wget -q https://ftp.gnu.org/gnu/gcc/gcc-${GCC_VERSION}/gcc-${GCC_VERSION}.tar.gz && \
+    tar xf gcc-${GCC_VERSION}.tar.gz && \
+    cd gcc-${GCC_VERSION} && \
+    ./contrib/download_prerequisites && \
+    mkdir -p ../gcc-${GCC_VERSION}-build && cd ../gcc-${GCC_VERSION}-build && \
+    ../gcc-${GCC_VERSION}/configure \
+        --prefix=/compilers/gcc/7.1.0 \
+        --enable-languages=c,c++ \
+        --disable-multilib \
+        --disable-bootstrap \
+        --disable-libsanitizer \
+        --disable-libquadmath \
+        --disable-libgomp \
+        --disable-libatomic \
+        --disable-libvtv \
+        --disable-libssp && \
+    make -j$(nproc) && make install && \
+    cd / && rm -rf gcc-${GCC_VERSION} gcc-${GCC_VERSION}.tar.gz gcc-${GCC_VERSION}-build
+
+# ------------------------------------------------------------
+# Final setup
+# ------------------------------------------------------------
+# The oracle scripts expect these exact paths:
+#   /opt/llvm-3.6.0-debug/bin/clang (debug clang-3.6.0)
+#   /opt/clang-7.1.0/bin/clang
+#   /compilers/gcc/7.1.0/bin/gcc
+
+# Clean up build tools to reduce image size
+RUN apt-get remove -y cmake ninja-build python3-pip wget git subversion \
+    libxml2-dev libedit-dev libncurses5-dev libffi-dev zlib1g-dev libssl-dev && \
+    apt-get autoremove -y && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Default entrypoint for oracle execution
+ENV PATH="/tmp/semashrink-source-compiler:/opt/clang-7.1.0/bin:/compilers/gcc/7.1.0/bin:/usr/local/bin:/usr/bin:/bin"
+
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]
