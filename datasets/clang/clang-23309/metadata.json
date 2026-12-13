@@ -8,9 +8,9 @@
   "image_id": "sha256:33ccc53de39dd705935d41adb6a1b4a0d6520f574d2dc591e4fb97469cfcabe1",
   "image_build": {
     "dockerfile": "docker/Dockerfile.clang-23309",
-    "base_image": "program-reduction/oracle-base:perses",
+    "base_image": "cnsun/perses:perses_part_54_name_clang_trunk",
     "build_script": "docker/build-all.sh",
-    "note": "the base image already ships every compiler this entry's oracle calls"
+    "note": "the toolchain image already ships every compiler this entry's oracle calls"
   },
   "source": {
     "repo": "https://github.com/XYZboom/perses",
@@ -35,7 +35,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "26b51c03eae8348d10de216083bc4d3dca9ef8b8eaf7ee9c741924ea5048da4c",
+    "canonical_sha256": "d9042feb83b0e8fad8136494fedd9a84b0e60e86e0b54a2254042b377ce71190",
     "scheduling": "parallel",
     "source": "tools/oracles/clang-23309.oracle.sh",
     "upstream_path": "benchmark/clang-23309/r.sh",
