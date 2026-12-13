@@ -26,7 +26,7 @@
         "path": "oracle/r_parallel.sh",
         "sha256": "8d917fb2dda56091fcd34b1259f5c06464ed6b714568394d14b2c020909f573a",
         "purpose": "parallel scheduling of the same checks",
-        "equivalence_evidence": "datasets/clang/clang-22382/oracle/equivalence-report.json"
+        "equivalence_evidence": "oracle/r_parallel-equivalence-report.json"
       }
     ]
   },
@@ -41,9 +41,8 @@
   "files": {
     "golden/golden_perses.c": "b18112d8d9fd4e127dec22cd8d045358dda802a19c0e5756becd022149e35609",
     "input/small.c": "6df9ab9ad57f798beecd1554608849ca257175a0235e279e5e51bdffd2896d23",
-    "oracle/equivalence-report.json": "8ba8f9e17e8bfe1d76a9f3cfdc05bc19e7dcda9a708a3692b9da56e39dc6e41a",
-    "oracle/native-equivalence-report.json": "8f585947b3f18a66b3e6e118601798f563038b8d188d6014fa0f9bd2508d58ed",
     "oracle/r.sh": "63669ff55601ef774e1483ba0c31749c35220abc337a9e95fc0de92e808ffd0f",
+    "oracle/r_parallel-equivalence-report.json": "8ba8f9e17e8bfe1d76a9f3cfdc05bc19e7dcda9a708a3692b9da56e39dc6e41a",
     "oracle/r_parallel.sh": "8d917fb2dda56091fcd34b1259f5c06464ed6b714568394d14b2c020909f573a"
   }
 }
