@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/XYZboom/program-reduction-dataset/schemas/dataset-entry.schema.json",
+  "title": "Program reduction dataset entry",
+  "type": "object",
+  "required": [
+    "compiler",
+    "bug_id",
+    "language",
+    "entry_id",
+    "image",
+    "image_id",
+    "source",
+    "files"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "entry_id": {
+      "type": "string",
+      "description": "Unique id, '<compiler>-<bug_id>'.",
+      "pattern": "^[a-z0-9_]+-[0-9]+$"
+    },
+    "compiler": {
+      "type": "string",
+      "description": "Compiler family; also the first level of the dataset directory tree.",
+      "examples": ["clang", "gcc", "ecj", "javac", "rust", "go"]
+    },
+    "bug_id": {
+      "type": "string",
+      "description": "Upstream bug identifier, kept verbatim from the source project.",
+      "examples": ["22382", "59903"]
+    },
+    "language": {
+      "type": "string",
+      "examples": ["c", "java", "rust"]
+    },
+    "defect_class": {
+      "type": "string",
+      "description": "What the oracle asserts. 'compiler-ice' means the defect compiler must crash.",
+      "enum": ["compiler-ice", "miscompilation", "wrong-result", "crash", "hang"]
+    },
+    "image": {
+      "type": "string",
+      "description": "Docker image that provides the exact compiler toolchain."
+    },
+    "image_id": {
+      "type": "string",
+      "description": "Immutable docker image id (sha256:...). Must be pinned.",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "description": "Provenance of the upstream copy this entry was imported from.",
+      "additionalProperties": false,
+      "properties": {
+        "repo": { "type": "string" },
+        "path": { "type": "string" },
+        "git_head": { "type": ["string", "null"] },
+        "imported_at": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "description": "Oracle contract of this entry.",
+      "additionalProperties": false,
+      "properties": {
+        "canonical": {
+          "type": "string",
+          "description": "Path of the canonical oracle script, relative to the entry directory."
+        },
+        "canonical_sha256": { "type": "string" },
+        "exit_codes": {
+          "type": "object",
+          "description": "Meaning of the oracle exit code.",
+          "properties": {
+            "0": { "type": "string" },
+            "1": { "type": "string" },
+            "125": { "type": "string" }
+          }
+        },
+        "variants": {
+          "type": "array",
+          "description": "Alternative oracle scripts that must stay semantically equivalent.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string" },
+              "sha256": { "type": "string" },
+              "purpose": { "type": "string" },
+              "equivalence_evidence": {
+                "type": "string",
+                "description": "Path to the report proving identical verdicts against the canonical oracle."
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "description": "sha256 of every tracked file of this entry, keyed by path relative to the entry directory.",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    },
+    "golden": {
+      "type": "array",
+      "description": "Known-valid reduced programs used to sanity-check the oracle.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string" },
+          "sha256": { "type": "string" },
+          "origin": { "type": "string" },
+          "expected_verdict": { "type": "string" }
+        }
+      }
+    },
+    "trajectory": {
+      "type": "object",
+      "description": "Recorded oracle calls of a real reduction run; labelled data for veto predictors.",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "labels_path": { "type": "string" },
+        "num_candidates": { "type": "integer" },
+        "origin_run": { "type": "string" }
+      }
+    }
+  }
+}

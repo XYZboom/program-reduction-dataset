@@ -1,0 +1,742 @@
+{
+  "entry": "clang-22382",
+  "toolchain_dir": "/home/xyzboom/toolchains/lpr-clang-22382",
+  "num_candidates": 800,
+  "docker_preserved": 146,
+  "docker_rejected": 654,
+  "native_preserved": 0,
+  "num_disagreements": 146,
+  "disagreements": [
+    {
+      "candidate": "02b855c365764e434513bfd1f8025a57c0b4981494beec9a2641f7a0722f6e0c.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "02c0d813995cdedfa20980f43a041d7870658d93836aef916e2a2776ed756aaf.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0304d463899efbad0c96e417dd7d6011ecee5d4497cc899d788062af6e0d0420.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "034b3ca35a382325b59c32b705c6f7ad5f866f5191f81485def3eec483f1d014.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "04f8593402c6dcfb37669977bbcf18378098cbf865dfa30c324701d9285f82d8.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "056c0e98c0b8e5d9b259fc15ca7324ea8df32b29bea13fdec9ab55bf80596d7f.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "05837d857c8c3f075593be13e1f05d9fdb50050a70b1b9327469b5ac7f109189.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "059aba4d412b06be76585cfa53ada9b595ab35206248b924a1ef0bcba3641c38.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "05fc3380e6a0b50d3b4a7ad2d2d36675fb4beb642cf02a538a5549a55e87028a.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0619c832ac93f15c74b15f20fbc7c9de495f82ae430cda55c0b5a65e56c73139.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "06acc25bf173ede5bb37a97631108bde1d6771c7437d264a1da594d9e7c6d391.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0750bf9e18931286eb0864c10da2fdcd5388540f28f2865c8134ca3499ce9c94.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "078141fcb58d879fd6e931d79baf1bbead7b5d575b885583510a1d12f24127bb.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "07f08284817bbc1dbc70a82985d4eaf7ddedeaa468bd78f1e3b249b4dd488526.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "085eae3532fbafedc8d6b1faca9be76f3022a227f8fe7d27acf0c1268612aa83.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "086f82a21db6a1579d10d40e8fefd9bfc6d0ab5341706874827f96b2781a0de7.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "08cbe8862b6a128626f1ddadb2a87b0301f033a05ab83850d4d715b1cb48f9c1.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "092aefc26ab026a9224376978abee68b67cff22ccf22925d1c0af909457de8b8.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "094fc0e040839443df4a121414128d61767a9738e70734d84bdd8554a70b8ba4.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0980baae3421e53d1d468803099427bf75843d7cfcd1ac70ee2905326bc0c1d3.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "09858439c9a0ca8b469aa11f514f95c77c9ba37f776c0fe23f6555e763e1ab2d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "09eca67de047b16f25e4ac865959319b8eec7a7cf43481fcd354e62f69c9ef22.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0ad245cfa8765fa6d4e463fcc2caa1dfb31b47c295eddb3fa2b93267fc8e74ab.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0b950d3217b30dd59a3b3fb7925400e33ddbbc5ca7fb1d3e9e7702742ee50099.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0c7959585d7d2e07bace55e355c89dcd1ef12ff1c5630c6e61d36a74052fbba6.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0cc8ddd5d3b6d662f534f84d65a585790db1266b9396b545779180dd7ae8c54a.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0d38e9d1daefc01c428a7458dccbd13efac41395a9a1d4c778788298e3a4ae1e.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0d4ed7016858787e53a01f082b55a960574986aa3b9899f4ee8f444e3817f45b.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0da7a3a92997c652bd35a9c542a0753fc81a28dd4bcba811ceaea1f4e0aef770.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0dc8bedc195cac1cf3e75babac15949a2a9b3f851d7bf4910a58318aafd5bc58.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0e3b24640a6592d39d72dcfef59475ae4206c3d16f49ccb3405b0d6630002ca6.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0e6836d41c43acfc41677f25f42ea47ae78974123e6cd4b62d881a4eec948409.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0ea26f96ad82372e2577642e9d3f7df43b69af228831487a7ce53ef9a521518d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0eac01d5d047240783ffb1ba0660ed04603a0b9f1c6fca9978deb5be186341fd.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0ede8e33349c753a7b82e6db2603aafed10793a68aaa178a577f0caa0fdf9a30.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0ef2c38ac474f77426b694c445831ae6e9abae8d91de019cfa4b943a851842e9.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0f25e2d4d76831ab4e9f0ae1fc53d3a134651ea3b1de960adb1209d332e05f6f.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0f280b3cd47668783f4903344949eac5cf3c0b602979eb65de7ebacb129bc36d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "0ffcfc201096faff7d3366a63f9b023ade834f1b94ac44ae32540634c25e5427.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "105b0ebd4d159350b89ea826f1e9ae825faf7305bef532f2b65606e4a5a6de20.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "10c6ab69731778d2cc01a16d48952103ddafa1d903760165fdb9108ce0cdd8c3.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1159d619017577f91f41fe00fc388f169dc9863b1c7961daa81285d27f1b0f37.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1273045b8138fcc6e794dcacd37946bdeab51addfe977e1af4389db6cb6484db.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "12d238980b079d6080186eca9eb91de7ce1fe1428f756d4011593f32f4f07314.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "12ea09f438cd6fdb8189349e88a52ff9c34436d9716ab832f81115d901906006.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "13df213c3e40490d5ff0518cec823afa866a908b9a0c312045f6cd53877f8039.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1431e3bac5cf231f6b8355bbd263eb36a8a1c1ac66e8884ed100d8c016860601.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "14cdfe1d6ddf00f1da27e90dbd827b3e79c4630cef0d3f9c72b3cda9d4305889.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "154692ecd6d9d205366eb57d3fe282d31ebfdd06563e22d515ed95008299ae19.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1606b37dcba9db5a01de5298137b0a55c59d808fbe56b00300e0bfd58a720b02.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "172645bb0a8fe2b1bda0a95b9af7c3a798682bedc81b2644b6cd02d19be7768b.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "178da5f5cc15cff1c70b5758a36424e677d4d2915315eb1cb16248cccfdec22d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "17ba2bf1334206e708a94282aedaebec059d98a049dbdd8789660056d529ac2a.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "182adcd4c48dcb3678f95dc2477b67d0260965eaaf7b4cdb2cc073f93ad8722e.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "18767f955d4585877a7bcccfc797be81170453a5419fd6e3d44108b6ffebe646.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "18a66500b42e3ad5b14796d07508af94ee86471a83979951ce04278577432b27.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19470854ece02a090deba15b462f2f0227e6002757f2f0da3b71925003006344.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19af41df7faf6a19ba387dbb933eacdfeace681d0d5f720507f410f41cc696d4.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19af466ff5c17ea75d627c274ac1567123aa695b35985643c0e830977471b7cb.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19d1fb79dd75a21613a609c530130b1e4c8f90be9757460453bd359976ae73bb.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19d95ae2c8b247ca8b61d094d4399d375774690656c61da236543ed549f5568d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19e6956a18a7161298cc88ba781c6a74be366b50c9bfe251a00f296baa658316.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19e9e949374a0da547805cfcd7a99dc47832b98d6943cab4b22d0e4362996490.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "19f8d75f9342ed1a6151707d351f32718909bf8728e6d407da5c70835bfd50fb.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1a1d622d197691921af52bf2491babd2a943b612e10535802111858d0c778e70.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1a65cf2c25ae9effeaa0093514882742a64dc30270941d070069c1f79073fddc.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1afdff429d31e9ad32df29633e5564d996d8b1a90e148d1b72e778cfb42c68fb.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1b2e7ef3e1c4a833e049db47c19f3a14e4b78e4d55977aa3b4c9cead85210bad.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1b379eb3e6d7bbb877080c1b3b8093ebe788b662715838c1c2bc9441bbba3498.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1be3f42031b4a07badecfd616a163cbd53e43bc57d32c2d4f27391c47b7f2c19.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1cbd9cfc34be8e9cc5da69e5af730f1914b58ed6951c95d76212b5edcbcda689.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1ccb40af45c045e8c13343b963899e3b447ffd5ea4d4eb2a355aee576faa5cb5.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1dfff28409dae058c5b25e56ee49d082ea71d5c26eaf46333b8d0b2818762ce6.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1e05a6fef93d836bc11a321164e6a33ed5dcd3c4c6749b6c505d394613534d29.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "1e29aa55befdc651a8bf554db5e4e021da3c3f2242f5197097539133a20e1b79.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2016fc8699336ddf4a4d9e0fb03366f609c513b1a46c5666fcb861e4230307b0.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2031c3555b875ce5f39b71acf414dde98e4485c4e3b45ff145e517ebfda7a6b3.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "206558d4d9459ef436ede0e89c05d622515ba78a70a6cae887d2f157aec6432e.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "207e6a1561d3359ea73e66fe87a9708fcac468bb320a419acb4dfee6dca6e1cf.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "20c75cdb26f1b493e73e1823f1e93ca25d3f36c69baa0b599d7484d13f419a07.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "21cb2732f2bd3b2a95a1ef6c8e53b627bcc25b842163915bda918a92abce9eff.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "228d46e673bdc488b54a0986a3479d93a8e6eaf26701423db05966aa0c09fcd6.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2291b345cff6555d39cea1a8203ad0dfdfdb2a7cdfc49346a2e072268ad8b8d0.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "22b5330415940c19ab1cd6f2218e59cae6d51eade832887332ab13cbce9f2c29.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "22dd37d5a50086be97ece30452ea997cab0c028c65e529d2bfda2203f8af117e.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "22dda54d46ce28ac7f6710ba27d003c50598226650780382f6d0a130c8029516.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "22fef049eb6129111de1c5a7d8b47ad0177b3b1ad9945a37ed6028aea57ff1ee.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "239679c9d26d5ab92e53d588a01c12ec9942792a0f405e82c0de912258ae3b4d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "23a65e4f809eaba93626894c2628f957eb76233be63ee4b96341379b9db4d491.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "23c07596369d616c25a385fbd297d42f4188e08ad65492271e87b2d0d6efa51c.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "23c9165a0b9f264930fca8727add3e397ecf032571e29e2fb34877caf639c04d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "241b299a90e3862afcfeb4a69b67acab0b95355fd74f989dbccd94833b708a3c.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "243788df84d6d9ecafcc5f85b243303bb8433b890c8f02d40a7e96db9c188709.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "246041185cfa2c6023f82a871331eef815143fc1f3ab9b32901ea018c0d96a22.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "24cc21384d72a7d5f8264b793436168484c896a4baf8867a61c859453d10ddc4.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2501543ec53ee4b7c32ded6eb6f0954cfe9b60fb3ec934d324e3e85ec9dd5f0d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "250cbbef39ddd0e68ef95e558ef0843e44ffed41766a8f3eaaf55208bca439d4.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "27112f5aa352ba7dae97bc07403671be577436ce1f6e4f8a5470d7aea9849d96.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2750c2ffe50f26b71fc2a5e975e57a29189c63df31a4a4a0ee12c683e9f5f06c.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2761bd6ddccde223babf02727080247ec7ef381a22706389d98ac74ecd8fb236.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "27a0217389fd6dd3a952a732e4afbf633505ecd1eebc415943c17725c218bc6e.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "27d23b8f816a03a69cd78bac5366a1da67c719a98f717f91125d482fe7847ff5.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "27fa032ce458a15048a5c3acadc02b24289ac5d3061414212496be728a811dad.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "28e989c979a9527315f185bb5910e134b52bea80507eae6e9ecbf804690e2737.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "292795af6ba8c66c9084abd2d283aeafcb80c29a328c30ad8455e5d43761301b.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2a3dc3b89f015d4f010332b19cbc8be72b5ea04c9f209f93d1736b02d0842d5d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2b83eaf7438553528d2e4c753607d8d8eca56ec2209d3471b32abf1b7647bca0.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2bc8f218e3d69bbe4c11328e0021ec35d94652d9c0e8be1c10ed8d085a973527.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2d2d7164933997ed4fc6f62a6947ac65db7bef879e40a78a88faa42a57233070.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2d493b23abae62c15bf75205ec96dd3ea8cdfcd3045fd1f83a9135355dce8d61.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2daf07f67251feb329074db586a4aebf96adc105b0f8f977af03ec618e8e19de.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2eb4d8844794051bd22ee97c90f91d5eb3a027ee56233df2c4e9fe12b7bac593.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2ee6e02b713cc4d3ca92c07431ffb1f2dbd8939db3c0a761fbc420a1b2eed66d.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2f0588a45a4bff00f96efc801df0df953188165945889aa25e6a6224fa7852da.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2f2c96108e2c3ddd74064c7a56a86089b68241873e2704ab008a47dec7686515.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2f77be93c4ac2a0b01178dc33fe34ad959ee603dc84c8d1c2dc480d4a8e0e281.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2fbc6e076ad255a1ae5bda0170e1af4294b246005296a4b56caf2ea445facdbc.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "2fec99ebacec918342c8106ad4db39b05e57460615435b78df95e23fbd8b0f87.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "30c32f0fd4df055683693f998ac1fa9622b4651ef45b0893d05d585a6120dd6f.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "30fd43c7df52e0c59bce95878ddd72c87790359f63647913f583f3b4a019e35e.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "31b32749c4847a2d24808ecce1acf7f0e6d584a6fbb1aa9194b4c6008fa6a246.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "31ecc5ba59ecfc7040d3d0f847f0985e3260bab667a572bf882bad22d817e9ae.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "3219f606ce69de2e395dd8bb25b8e31f01fe3b5542aaa476fc2525f69f26eede.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "322c1b5912eec69eed89702c6fdfc8e8dd425c6b2f8f2dca2f943f6eb3af9ca1.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "324c95b10b0f3bacd56d61e11e41cf4e1ed88d4a0aa8a7123c956aca57140519.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "329657a4ed1b3546f144ce317c2f56dd6080fef4842fd11527af42dac1804369.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "32b6d93bb583fbc9d5a82eea63cc80faf17277357de13cf31759839d9ed94072.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "330967550cc29e246f39af0407b696b7994de7f1b2f2d17bf9544eff2b642f46.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "34ca540ef312ce17e42086a570e19248136d88e8ea48892f9ef5770bddfac5d5.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "355dfbac47f8d9073c3c27aa3031f4b9369cde3424947b092e764b27cec8e831.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "35ebcbd1bfdae255c8c8ee60c7871c3f43902c7200638a37306cdf1bf8c05632.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "3631edd68fd5ed8ab8f826ba704bfb35c242f18b12b48961cba79b87dabc88f8.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "3686db0a96c49211f2d4c34d2b154faf558dfa0c4c035fdbd955ba47d4554d0a.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "36a9fcfd73efacfe66847781d16f59db0cf212d7d11faa922a1afcccdacd1c4c.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "36ac035504349d11f30fa6e2a99e56b6e8aacaaf038e0285d84d748436934c67.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "36c3a2d157144d197aaedb231900fec2d6670048dea755d9010b74aa2ec8a710.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "36f31302f4ac775172af84cbe888eebea1bb6617db82adfd1d1886ec08392cc6.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "374aaff14b081d0f4757dd6a2970689ce108411fe8d7326eed9471018dac94ef.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "377b90cd4d5062a3dad74636aec956846f9ab24f1e02a3563e862fe6031896e9.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "38356f1d4e08e3540585dba7ed62a6618302d41d2f2e567e97eed5c723e653c5.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "38b93b030076f6916e443c6e81b220c191fc8d003522d2e941cbc08040079732.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "38c1af2db1b514068e3b14c94f2500ba0f957c07911f0f3e41b941be086773e3.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "38c284d1dc2d7105399ae0387e19e70da52c362cc72e9101be0aa4edf69981ba.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "3a308f55ee7f2e801f93ba371352f951f3200370e016bc1735809c3d2be67f63.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "3a64d80f6e1a0a4d8a20ca8b14822954e9acb086da10ea84a84746cc259d4849.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    },
+    {
+      "candidate": "3a68cdb917383ba3568c6c2f3fe93c8e45ea424a51cfe7a361e77cd0679ca0f6.c",
+      "docker": "preserved",
+      "native": "invalid_or_early_exit"
+    }
+  ],
+  "wall_seconds": 80.24
+}
