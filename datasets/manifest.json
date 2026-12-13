@@ -14,17 +14,15 @@
       "path": "datasets/clang/clang-22382",
       "image": "semashrink/lpr-clang-22382:role-correct",
       "image_id": "sha256:5e56a833fe8d27f33e09df001d4434fed587cad4af74ec5f095e7d197792eca7",
-      "canonical_oracle_sha256": "63669ff55601ef774e1483ba0c31749c35220abc337a9e95fc0de92e808ffd0f",
-      "oracle_variants": [
-        "oracle/r_parallel.sh"
-      ],
-      "num_golden": 1,
+      "canonical_oracle_sha256": "e74dea55dcf138465ecd1c076a98cf0423eb149f487707e2fff21a782d2e220b",
+      "oracle_variants": [],
+      "num_golden": 0,
       "source": {
         "repo": "https://github.com/XYZboom/perses",
         "path": "benchmark/clang-22382",
         "git_head": "1275732e73dee92807f966be269727f26a53a452",
         "imported_at": "2026-12-13T06:25:28+00:00",
-        "notes": "canonical oracle imported verbatim from the upstream perses benchmark"
+        "notes": "seed program and oracle imported from the upstream perses benchmark"
       }
     }
   ]
