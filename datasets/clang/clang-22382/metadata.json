@@ -35,19 +35,20 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "e74dea55dcf138465ecd1c076a98cf0423eb149f487707e2fff21a782d2e220b",
+    "canonical_sha256": "30868615f43cd9336801741e0be4c5749e5bf2c83918d77de7440c37941a5fdd",
     "upstream_sha256": "63669ff55601ef774e1483ba0c31749c35220abc337a9e95fc0de92e808ffd0f",
     "upstream_note": "predict.sh runs the same checks as the upstream benchmark oracle, with the independent compile stages scheduled concurrently",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
-    }
+    },
+    "variants": []
   },
   "files": {
     "docker-down.sh": "856de758e86020089bcc0207d73017ac36cbcb63cb9306db1710b44fc767b5ba",
     "docker-up.sh": "a287e214f7a28e959100f668dc6b84e3f804e0c510375bcdd6c3190e7d6377db",
     "input/small.c": "6df9ab9ad57f798beecd1554608849ca257175a0235e279e5e51bdffd2896d23",
-    "predict.sh": "e74dea55dcf138465ecd1c076a98cf0423eb149f487707e2fff21a782d2e220b"
+    "predict.sh": "30868615f43cd9336801741e0be4c5749e5bf2c83918d77de7440c37941a5fdd"
   }
 }
