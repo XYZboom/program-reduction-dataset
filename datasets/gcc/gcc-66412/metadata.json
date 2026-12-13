@@ -49,9 +49,9 @@
     "variants": []
   },
   "files": {
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "faada113cddc0231c870d54238dee42194615ae31ff29561bd0f04e1fe9a8254",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "input/small.c": "2337fbfc19062d54e40d2e8b260791effe46a84021e7773489fc43a1bd93cd7d",
-    "predict.sh": "03ecc95cc3ddc9a865ad2858cb69ce137d09ab94f9430857302e0a513ecc072d"
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "input/small.c": "2337fbfc19062d54e40d2e8b260791effe46a84021e7773489fc43a1bd93cd7d"
   }
 }
