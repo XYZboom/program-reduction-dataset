@@ -62,6 +62,11 @@ build_base() {
   docker build "${BUILD_NETWORK_ARGS[@]}" -t "${REGISTRY}/base:14.04" -f "${SCRIPT_DIR}/Dockerfile.base" "${DATASET_ROOT}"
 }
 
+build_runtime() {
+  echo "=== Building ${REGISTRY}/runtime:14.04 ==="
+  docker build "${BUILD_NETWORK_ARGS[@]}" -t "${REGISTRY}/runtime:14.04" -f "${SCRIPT_DIR}/Dockerfile.runtime" "${DATASET_ROOT}"
+}
+
 build_llvm() {
   local version="$1" digest="$2"
   local cmake_bin=/usr/bin/cmake
@@ -173,6 +178,7 @@ case "${1:-all}" in
       *) echo "unknown gcc version: $2" >&2; exit 2 ;;
     esac ;;
   base)      build_base ;;
+  runtime)   build_runtime ;;
   llvm)      build_all_llvm ;;
   gcc)       build_all_gcc ;;
   compcert)  build_compcert ;;

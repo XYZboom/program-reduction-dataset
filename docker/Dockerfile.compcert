@@ -122,7 +122,11 @@ RUN set -eux; \
     make -j "${BUILD_JOBS}"; \
     make install; \
     cd /; \
-    rm -rf "/build/compcert-src-${COMPCERT_VERSION}" "/build/compcert-${COMPCERT_VERSION}.tar.gz"
+    rm -rf "/build/compcert-src-${COMPCERT_VERSION}" "/build/compcert-${COMPCERT_VERSION}.tar.gz"; \
+    rm -rf "/opt/ocaml-${OCAML_VERSION}" "/opt/menhir-${MENHIR_VERSION}" \
+           "/opt/coq-${COQ_VERSION}"; \
+    strip --strip-unneeded "/opt/compcert/bin/"* 2>/dev/null || true; \
+    du -sh /opt/compcert
 
 # The oracle scripts call it as `ccomp`; it also needs its ini file next to
 # the shared libraries.

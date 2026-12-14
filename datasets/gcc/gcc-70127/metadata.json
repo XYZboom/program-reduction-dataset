@@ -5,7 +5,7 @@
   "language": "c",
   "defect_class": "compiler-ice",
   "image": "program-reduction/gcc-70127:latest",
-  "image_id": "sha256:663ec957ad3eb1f0ee21eb31a6e725a36d2361a5b5b7dacbb17e5f1d7186a69e",
+  "image_id": "sha256:4cfec6d4513123f7fae2f41797095054ef1f403891827283b4f66fe1ebc27fb8",
   "image_build": {
     "dockerfile": "docker/Dockerfile.gcc-70127",
     "base_image": "program-reduction/toolchain-gcc:latest",

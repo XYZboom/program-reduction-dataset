@@ -13,7 +13,7 @@
 #   docker build -t program-reduction/toolchain-clang:latest \
 #       -f docker/Dockerfile.toolchain-clang .
 #
-FROM program-reduction/base:14.04
+FROM program-reduction/runtime:14.04
 
 COPY --from=program-reduction/llvm-3.4.2:latest /opt/llvm-3.4.2 /opt/llvm-3.4.2
 COPY --from=program-reduction/llvm-3.5.0:latest /opt/llvm-3.5.0 /opt/llvm-3.5.0
@@ -28,6 +28,25 @@ COPY --from=program-reduction/compcert-3.5:latest /opt/compcert /opt/compcert
 # The sanitizer runtimes of clang 7.1.0: the oracle scripts compile with
 # -fsanitize=undefined and -fsanitize=memory.
 COPY --from=program-reduction/compilerrt-7.1.0:latest /opt/llvm-7.1.0/lib/clang/7.1.0/lib/linux /opt/llvm-7.1.0/lib/clang/7.1.0/lib/linux
+
+# The parts carry what a build needs (the static libraries of LLVM, the cmake
+# files, the build tools of LLVM); this drops all of it, so that the image
+# the oracle runs in holds only what the oracle scripts use.
+RUN set -eux; \
+    for d in /opt/llvm-*; do \
+      find "$d/lib" -maxdepth 1 -name '*.a' -delete; \
+      rm -f "$d"/lib/*.so "$d"/lib/*.so.*; \
+      rm -rf "$d/lib/cmake" "$d/share/man" "$d/share/doc" "$d/include"; \
+      find "$d/bin" -maxdepth 1 -type f ! -name 'clang*' -delete; \
+    done; \
+    rm -rf /compilers/gcc/*/share/man /compilers/gcc/*/share/info; \
+    find /compilers/gcc -name '*.spec' -delete; \
+    du -sh /opt /compilers
+
+# The link driver of clang is the gcc it was configured with; the linker has to
+# find the crt objects and the libgcc of that gcc, so its directories are on
+# the library search path.
+ENV LIBRARY_PATH="/compilers/gcc/4.8.0/lib/gcc/x86_64-linux-gnu/4.8.0:/compilers/gcc/4.8.0/lib/gcc/x86_64-linux-gnu/4.8.0/32:/compilers/gcc/4.8.2/lib/gcc/x86_64-linux-gnu/4.8.2:/compilers/gcc/4.8.2/lib/gcc/x86_64-linux-gnu/4.8.2/32:/compilers/gcc/4.9.0/lib/gcc/x86_64-linux-gnu/4.9.0:/compilers/gcc/4.9.0/lib/gcc/x86_64-linux-gnu/4.9.0/32:/compilers/gcc/5.1.0/lib/gcc/x86_64-linux-gnu/5.1.0:/compilers/gcc/5.1.0/lib/gcc/x86_64-linux-gnu/5.1.0/32:/compilers/gcc/7.1.0/lib/gcc/x86_64-pc-linux-gnu/7.1.0:/compilers/gcc/7.1.0/lib/gcc/x86_64-pc-linux-gnu/7.1.0/32:/usr/lib/x86_64-linux-gnu:/usr/lib32"
 
 # The 32-bit runtime: the oracle scripts compile with -m32.  Two things are
 # needed for that to link:
@@ -48,7 +67,10 @@ RUN set -eux; \
     cp -a "${gcc32}/crtbegin.o" "${gcc32}/crtend.o" "${gcc32}/libgcc.a" \
           "${gcc32}/libgcc_eh.a" /usr/lib32/; \
     cp -a /compilers/gcc/7.1.0/lib32/libgcc_s.so \
-          /compilers/gcc/7.1.0/lib32/libgcc_s.so.1 /usr/lib32/
+          /compilers/gcc/7.1.0/lib32/libgcc_s.so.1 /usr/lib32/; \
+    cp -a /compilers/gcc/7.1.0/lib/gcc/x86_64-pc-linux-gnu/7.1.0/crtbegin.o \
+          /compilers/gcc/7.1.0/lib/gcc/x86_64-pc-linux-gnu/7.1.0/crtend.o \
+          /usr/lib/x86_64-linux-gnu/
 
 ENV PATH="/compilers/gcc/7.1.0/bin:/compilers/gcc/4.8.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 

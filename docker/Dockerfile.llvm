@@ -11,6 +11,13 @@
 # Assertions are enabled: the oracle scripts expect the compiler to abort on
 # the defect, not only to print a diagnostic.
 #
+# The whole build is one layer, and the layer is cleaned before it is
+# committed: the source tree and the build tree are removed, and the
+# binaries are stripped.  The static libraries stay, because the cmake files
+# of the installation refer to them and the sanitizer runtimes are configured
+# against this installation; the toolchain image that the oracle images
+# inherit drops them again.
+#
 # Build:
 #   docker build -t program-reduction/llvm-3.6.0:latest \
 #       -f docker/Dockerfile.llvm \
@@ -25,13 +32,13 @@ ARG LLVM_TAG=llvmorg-3.6.0
 ARG BUILD_JOBS=16
 ARG CMAKE_BIN=/usr/bin/cmake
 
-# --- step 1: the llvm libraries ------------------------------------------------
 RUN set -eux; \
     cd /build; \
     wget -q "https://github.com/llvm/llvm-project/archive/refs/tags/${LLVM_TAG}.tar.gz" \
       -O "llvm-${LLVM_VERSION}.tar.gz"; \
     echo "${LLVM_SHA256}  llvm-${LLVM_VERSION}.tar.gz" | sha256sum -c -; \
     tar xf "llvm-${LLVM_VERSION}.tar.gz"; \
+    \
     cd "llvm-project-${LLVM_TAG}/llvm"; \
     mkdir build; cd build; \
     "${CMAKE_BIN}" -G Ninja \
@@ -49,11 +56,7 @@ RUN set -eux; \
       ..; \
     ninja -j "${BUILD_JOBS}"; \
     ninja install; \
-    cd /; \
-    rm -rf "/build/llvm-${LLVM_VERSION}.tar.gz"
-
-# --- step 2: the clang compiler ------------------------------------------------
-RUN set -eux; \
+    \
     cd "/build/llvm-project-${LLVM_TAG}/clang"; \
     mkdir build; cd build; \
     "${CMAKE_BIN}" -G Ninja \
@@ -71,8 +74,14 @@ RUN set -eux; \
       ..; \
     ninja -j "${BUILD_JOBS}"; \
     ninja install; \
+    \
     cd /; \
-    rm -rf "/build/llvm-project-${LLVM_TAG}"
+    rm -rf "/build/llvm-project-${LLVM_TAG}" "/build/llvm-${LLVM_VERSION}.tar.gz"; \
+    strip --strip-unneeded "/opt/llvm-${LLVM_VERSION}/bin/"* 2>/dev/null || true; \
+    rm -rf "/opt/llvm-${LLVM_VERSION}/include" \
+           "/opt/llvm-${LLVM_VERSION}/share/man" \
+           "/opt/llvm-${LLVM_VERSION}/share/doc"; \
+    du -sh "/opt/llvm-${LLVM_VERSION}"
 
 # The wrapper name the oracle scripts call (clang-3.6.0, clang-7.1.0, ...).
 RUN set -eux; \

@@ -1,0 +1,17 @@
+# The runtime base of the oracle images.
+#
+# It carries only what a candidate program needs at run time: the C library
+# and, because the oracle scripts compile with -m32, the 32-bit C library.
+# The compilers are not here: they are copied into the toolchain images from
+# the part images, so that the expensive build layers are shared.
+#
+FROM ubuntu:14.04
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends libc6-dev-i386 binutils; \
+    rm -rf /var/lib/apt/lists/*; \
+    rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*; \
+    dpkg -l | grep -c "^ii"
+
+LABEL program-reduction.base="runtime"

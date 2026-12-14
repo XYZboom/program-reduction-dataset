@@ -4,7 +4,7 @@
 「候选是否仍复现缺陷」的 oracle。
 
 数据集**与缩减工具无关**。`predict.sh` 是唯一接口，任何缩减引擎——Perses、WDD、CDD、
-DRReduce、veto 预测器，或一个普通 shell 循环——都能直接驱动它。
+DRReduce，或一个普通 shell 循环——都能直接驱动它。
 
 [English version](README.md)
 
@@ -23,9 +23,16 @@ DRReduce、veto 预测器，或一个普通 shell 循环——都能直接驱动
 
 ```
 docker/                        oracle 镜像的构建配方
-  Dockerfile.base              共享基础镜像（工具链 + ccomp）
+  Dockerfile.base              工具链的构建基础镜像
+  Dockerfile.runtime           oracle 镜像的运行时基础镜像
+  Dockerfile.llvm              单个 LLVM/Clang 版本，从源码构建
+  Dockerfile.gcc               单个 GCC 版本，从源码构建
+  Dockerfile.compcert          CompCert 参考编译器，从源码构建
+  Dockerfile.compilerrt         clang 的 sanitizer 运行时
+  Dockerfile.toolchain-<set>   某个编译器家族的工具链集合
   Dockerfile.<entry-id>        单个条目的镜像
-  build-all.sh                 构建 base 和/或指定条目镜像
+  build-toolchain.sh           构建工具链镜像
+  build-all.sh                 构建工具链和/或条目镜像
 datasets/
   <compiler>/                  一级目录 = 编译器家族（clang / gcc）
     <bug-id>/                  一个 bug = 一个条目
@@ -213,11 +220,12 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 ## 重建数据集（生产者侧，不在本仓库）
 
 辅助脚本放在独立的 **`reduction-dataset-tools`** 仓库，通过 `DATASET_ROOT` 指向本仓库
-（默认 `~/Code/program-reduction-dataset`）：
+（指向本仓库的检出目录）：
 
 ```bash
 cd reduction-dataset-tools
-python3 generate_entries.py --base-image program-reduction/oracle-base:perses
+python3 generate_entries.py \
+    --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
 python3 update_entry.py --entry clang-22382
 python3 build_manifest.py
 python3 validate_dataset.py

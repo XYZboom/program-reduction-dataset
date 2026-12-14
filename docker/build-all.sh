@@ -62,7 +62,7 @@ build_entries() {
     [ -e "$dockerfile" ] || continue
     entry=$(basename "$dockerfile")
     case "$entry" in
-      Dockerfile.base|Dockerfile.llvm|Dockerfile.gcc|Dockerfile.compcert|Dockerfile.toolchain-*) continue ;;
+      Dockerfile.base|Dockerfile.llvm|Dockerfile.gcc|Dockerfile.compcert|Dockerfile.compilerrt|Dockerfile.runtime|Dockerfile.toolchain-*) continue ;;
     esac
     entry=${entry#Dockerfile.}
     if [ -n "$family" ]; then

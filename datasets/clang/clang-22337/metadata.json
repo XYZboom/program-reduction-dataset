@@ -5,7 +5,7 @@
   "language": "c",
   "defect_class": "compiler-ice",
   "image": "program-reduction/clang-22337:latest",
-  "image_id": "sha256:6f3e9a96ae4331e37d5f59a2044db90026442147e8b2da03192a7bbe1f1e34ce",
+  "image_id": "sha256:6ebefe15e9235ce24a72e7272ccf77579e3eeccf16bad8235f1ecbbd98dd45df",
   "image_build": {
     "dockerfile": "docker/Dockerfile.clang-22337",
     "base_image": "program-reduction/toolchain-clang:latest",

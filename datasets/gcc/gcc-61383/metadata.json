@@ -5,7 +5,7 @@
   "language": "c",
   "defect_class": "compiler-ice",
   "image": "program-reduction/gcc-61383:latest",
-  "image_id": "sha256:1fd7b0e8f077bc64abafac4f757eb55176f8bc671c14637781557b87a3e35cc3",
+  "image_id": "sha256:97d771a6c5361d6ecc3d37a781da29c5fde68532792fc720097cc529db9f23a8",
   "image_build": {
     "dockerfile": "docker/Dockerfile.gcc-61383",
     "base_image": "program-reduction/toolchain-gcc:latest",
@@ -35,7 +35,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "70e4ccea05d8be01a1a6946adf0fff8ba782ad744ddec257f25f76324eaad1f2",
+    "canonical_sha256": "f1940056b8f98c05b4f594693e229c8b3e5274011da772bb49926aafe2d8e8fd",
     "scheduling": "parallel",
     "source": "tools/oracles/gcc-61383.oracle.sh",
     "upstream_path": "benchmark/gcc-61383/r.sh",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "70e4ccea05d8be01a1a6946adf0fff8ba782ad744ddec257f25f76324eaad1f2",
+    "predict.sh": "f1940056b8f98c05b4f594693e229c8b3e5274011da772bb49926aafe2d8e8fd",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/small.c": "735bcacd6344610dfc60cac10dac22c9d1d45b4377848b1b084dc873cc5c26f4"

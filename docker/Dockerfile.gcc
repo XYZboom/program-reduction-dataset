@@ -50,7 +50,16 @@ RUN set -eux; \
     make install; \
     cd /; \
     rm -rf "/build/gcc-${GCC_VERSION}.tar.gz" "/build/gcc-${GCC_VERSION}" \
-           "/build/gcc-${GCC_VERSION}-build"
+           "/build/gcc-${GCC_VERSION}-build"; \
+    strip --strip-unneeded "/compilers/gcc/${GCC_VERSION}/bin/"* 2>/dev/null || true; \
+    rm -f /compilers/gcc/${GCC_VERSION}/lib/libstdc++.a \
+          /compilers/gcc/${GCC_VERSION}/lib64/libstdc++.a \
+          /compilers/gcc/${GCC_VERSION}/lib32/libstdc++.a \
+          /compilers/gcc/${GCC_VERSION}/lib/libsupc++.a; \
+    rm -rf "/compilers/gcc/${GCC_VERSION}/share/man" \
+           "/compilers/gcc/${GCC_VERSION}/share/info"; \
+    find "/compilers/gcc/${GCC_VERSION}" -name '*.spec' -delete; \
+    du -sh "/compilers/gcc/${GCC_VERSION}"
 
 # The wrapper name the oracle scripts call (gcc-4.8.0, gcc-7.1.0, ...).
 RUN set -eux; \

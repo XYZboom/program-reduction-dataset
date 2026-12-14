@@ -4,8 +4,8 @@ A dataset for **program reduction** research: seed programs and oracles that
 decide whether a candidate still reproduces a defect.
 
 The dataset is **tool-agnostic**. `predict.sh` is the only interface, so any
-reduction engine — Perses, WDD, CDD, DRReduce, a veto predictor, or a plain
-shell loop — can drive it.
+reduction engine — Perses, WDD, CDD, DRReduce, or a plain shell loop — can
+drive it.
 
 [中文版](README.zh-CN.md)
 
@@ -26,9 +26,16 @@ therefore exactly what a user needs, with no build-time leftovers.
 
 ```
 docker/                        build recipes for the oracle images
-  Dockerfile.base              the shared base image (toolchains + ccomp)
+  Dockerfile.base              the shared build base of the toolchains
+  Dockerfile.runtime           the run-time base of the oracle images
+  Dockerfile.llvm              one LLVM/Clang version, from source
+  Dockerfile.gcc               one GCC version, from source
+  Dockerfile.compcert          the CompCert reference compiler, from source
+  Dockerfile.compilerrt         the sanitizer runtimes of a clang
+  Dockerfile.toolchain-<set>   the toolchain set of a compiler family
   Dockerfile.<entry-id>        the image of one entry
-  build-all.sh                 builds the base and/or selected entry images
+  build-toolchain.sh           builds the toolchain images
+  build-all.sh                 builds the toolchain and/or entry images
 datasets/
   <compiler>/                  first level is the compiler family (clang, gcc)
     <bug-id>/                  one bug = one entry
@@ -239,12 +246,13 @@ directory, so a user can check that the entry is the one the dataset shipped.
 ## Rebuilding the dataset (producer side, not part of this repository)
 
 The helper scripts live in the separate **`reduction-dataset-tools`**
-repository, which reaches this repository through `DATASET_ROOT` (default:
-`~/Code/program-reduction-dataset`):
+repository, which reaches this repository through the `DATASET_ROOT`
+environment variable (a checkout of this repository):
 
 ```bash
 cd reduction-dataset-tools
-python3 generate_entries.py --base-image program-reduction/oracle-base:perses
+python3 generate_entries.py \
+    --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
 python3 update_entry.py --entry clang-22382
 python3 build_manifest.py
 python3 validate_dataset.py
