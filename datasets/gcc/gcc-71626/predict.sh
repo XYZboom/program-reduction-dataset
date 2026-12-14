@@ -27,7 +27,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is the upstream benchmark script of this bug
-# (benchmark/gcc-71626/r.sh, sha256 5ab41d258a1d5744b95cfd74dc8d3d1b47d8713c374b0fb84f9de814e96d2df3), embedded verbatim below
+# (benchmark/gcc-71626/r.sh, sha256 ef8a3bb42657ddf03f8aab9c44c1477744dcc0e2e6b933c9cc8ec6a27324cec4), embedded verbatim below
 # and written to r.sh inside the container.  Its exit-code meaning is
 # unchanged: 0 = interesting, 1 = rejected.
 #
@@ -65,7 +65,7 @@ run_oracle() {
 #!/bin/bash
 
 # Parallel-scheduled oracle for gcc-71626.
-# Upstream source: perses-semashrink/benchmark/gcc-71626/r.sh
+# Upstream source: benchmark/gcc-71626/r.sh
 # This bug has no reference build and no sanity stage: the GOODCC and
 # BADCC compile stages are independent, so they run concurrently.
 # Every upstream check and rejection condition is kept verbatim

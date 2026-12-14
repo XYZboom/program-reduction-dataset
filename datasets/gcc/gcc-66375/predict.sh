@@ -27,7 +27,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is the upstream benchmark script of this bug
-# (benchmark/gcc-66375/r.sh, sha256 00fa9ee5f3d2344d51cb450781a040452573f05ea7965870ad57c5cf6a0e17f3), embedded verbatim below
+# (benchmark/gcc-66375/r.sh, sha256 4176e463e1e837aef8b16721893788f0f2f0679f5b293a90ac240dcd9753cf90), embedded verbatim below
 # and written to r.sh inside the container.  Its exit-code meaning is
 # unchanged: 0 = interesting, 1 = rejected.
 #
@@ -65,7 +65,7 @@ run_oracle() {
 #!/bin/bash
 
 # Parallel-scheduled oracle for gcc-66375.
-# Upstream source: perses-semashrink/benchmark/gcc-66375/r.sh
+# Upstream source: benchmark/gcc-66375/r.sh
 # Every upstream check and rejection condition is kept verbatim;
 # only the scheduling of the independent compile stages changed.
 
