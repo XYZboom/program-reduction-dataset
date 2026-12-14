@@ -315,12 +315,15 @@ directory, so a user can check that the entry is the one the dataset shipped.
 
 ## Rebuilding the dataset (producer side, not part of this repository)
 
-The helper scripts live in the separate **`reduction-dataset-tools`**
+The helper scripts live in the separate
+**[`reduction-dataset-tools`](https://github.com/XYZboom/reduction-dataset-tools)**
 repository, which reaches this repository through the `DATASET_ROOT`
 environment variable (a checkout of this repository):
 
 ```bash
+git clone https://github.com/XYZboom/reduction-dataset-tools.git
 cd reduction-dataset-tools
+export DATASET_ROOT=/path/to/program-reduction-dataset
 python3 generate_entries.py \
     --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
 python3 scripts/gen_rust_xml_oracles.py   # the parallel oracles of the two families

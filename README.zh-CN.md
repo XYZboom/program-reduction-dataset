@@ -285,11 +285,14 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 
 ## 重建数据集（生产者侧，不在本仓库）
 
-辅助脚本放在独立的 **`reduction-dataset-tools`** 仓库，通过 `DATASET_ROOT` 指向本仓库
-（指向本仓库的检出目录）：
+辅助脚本放在独立的
+**[`reduction-dataset-tools`](https://github.com/XYZboom/reduction-dataset-tools)** 仓库，
+通过 `DATASET_ROOT` 指向本仓库（指向本仓库的检出目录）：
 
 ```bash
+git clone https://github.com/XYZboom/reduction-dataset-tools.git
 cd reduction-dataset-tools
+export DATASET_ROOT=/path/to/program-reduction-dataset
 python3 generate_entries.py \
     --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
 python3 scripts/gen_rust_xml_oracles.py   # 两族的并发版 oracle
