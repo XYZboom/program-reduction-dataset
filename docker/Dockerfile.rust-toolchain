@@ -1,0 +1,45 @@
+# One rustc version, built from the official component tarballs.
+#
+# The rustc versions the oracles need are old (1.20 to 1.47 and a few
+# nightlies from 2019 and 2020), so they are installed from the component
+# tarballs the project publishes: the rustc component and the rust-std
+# component for the target, nothing else.  Cargo, the documentation and the
+# source are not needed by any oracle and are not downloaded.
+#
+# The tarballs are pinned by their sha256, and the archives are removed in the
+# same layer that unpacks them, so the layer holds the toolchain and nothing
+# else.
+#
+# Build:
+#   docker build -t program-reduction/rust-1.47.0:latest \
+#       -f docker/Dockerfile.rust-toolchain \
+#       --build-arg TOOLCHAIN=1.47.0 \
+#       --build-arg RUSTC_URL=... --build-arg RUSTC_SHA256=... \
+#       --build-arg RUST_STD_URL=... --build-arg RUST_STD_SHA256=... .
+#
+FROM program-reduction/rust-base:22.04
+
+ARG TOOLCHAIN
+ARG RUSTC_URL
+ARG RUSTC_SHA256
+ARG RUST_STD_URL
+ARG RUST_STD_SHA256
+
+RUN set -eux; \
+    mkdir -p /build; \
+    cd /build; \
+    wget -q "${RUSTC_URL}" -O rustc.tar.gz; \
+    echo "${RUSTC_SHA256}  rustc.tar.gz" | sha256sum -c -; \
+    wget -q "${RUST_STD_URL}" -O rust-std.tar.gz; \
+    echo "${RUST_STD_SHA256}  rust-std.tar.gz" | sha256sum -c -; \
+    tar xf rustc.tar.gz; \
+    tar xf rust-std.tar.gz; \
+    mkdir -p "${RUSTC_ROOT}/${TOOLCHAIN}"; \
+    ./rustc-*/install.sh --prefix="${RUSTC_ROOT}/${TOOLCHAIN}" --disable-ldconfig; \
+    ./rust-std-*/install.sh --prefix="${RUSTC_ROOT}/${TOOLCHAIN}" --disable-ldconfig; \
+    cd /; \
+    rm -rf /build; \
+    rm -rf "${RUSTC_ROOT}/${TOOLCHAIN}/share"; \
+    "${RUSTC_ROOT}/${TOOLCHAIN}/bin/rustc" --version
+
+LABEL program-reduction.toolchain="rust-${TOOLCHAIN}"

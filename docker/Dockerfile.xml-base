@@ -1,0 +1,45 @@
+# The runtime base of the XML oracles.
+#
+# The XML oracles run a Java program (BaseX, the XML database, and Saxon, the
+# XSLT/XPath processor) and compare their answers.  They need a Java runtime,
+# nothing else: the jars themselves are a separate layer, and the toolchain
+# image combines the two.
+#
+# The jars are compiled for Java 8 and Java 11, so a Java 17 runtime runs all
+# of them.  The runtime is the headless JRE of the Ubuntu archive, pinned to
+# one package version; the archive's signed release index is what verifies it.
+#
+# Build:
+#   docker build -t program-reduction/xml-base:22.04 -f docker/Dockerfile.xml-base .
+#
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8
+
+# The pinned version of the Java runtime.
+ARG JRE_PACKAGE=openjdk-17-jre-headless=17.0.21.1+2-1~22.04.1
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      wget \
+      coreutils \
+      diffutils \
+      findutils \
+      grep \
+      sed \
+      gawk \
+      procps \
+      file \
+      "${JRE_PACKAGE}"; \
+    rm -rf /var/lib/apt/lists/*
+
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV PATH="/usr/lib/jvm/java-17-openjdk-amd64/bin:${PATH}"
+
+WORKDIR /results
+CMD ["/bin/bash"]

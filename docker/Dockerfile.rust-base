@@ -1,0 +1,39 @@
+# The runtime base of the Rust oracles.
+#
+# The Rust oracles compile a program with an old rustc and then run it, some
+# of them under valgrind.  They need a C toolchain (rustc links through the
+# system linker), valgrind, and the coreutils.  The rustc versions themselves
+# are separate layers, one per version, so that the entries share them.
+#
+# Build:
+#   docker build -t program-reduction/rust-base:22.04 -f docker/Dockerfile.rust-base .
+#
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      ca-certificates \
+      curl \
+      wget \
+      coreutils \
+      diffutils \
+      findutils \
+      grep \
+      sed \
+      gawk \
+      procps \
+      file \
+      valgrind; \
+    rm -rf /var/lib/apt/lists/*
+
+# The rustc versions are unpacked into this root, one directory per version.
+ENV RUSTC_ROOT=/opt/rust
+
+WORKDIR /build
+CMD ["/bin/bash"]

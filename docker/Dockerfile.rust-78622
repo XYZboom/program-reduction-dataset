@@ -1,0 +1,19 @@
+# Oracle image for rust-78622
+#
+# Build:
+#     docker build -t program-reduction/rust-78622:latest -f docker/Dockerfile.rust-78622 .
+#
+# The toolchain this entry's oracle calls is already in the shared toolchain
+# image: the Rust toolchains
+#
+FROM program-reduction/toolchain-rust:latest
+
+LABEL program-reduction.entry="rust-78622"
+
+# The nightly the oracle of this bug calls as the bare `rustc`.
+ENV PATH="/opt/rust/nightly-2020-10-24/bin:${PATH}"
+
+# The oracle script is copied into the container at run time; nothing else is
+# needed inside the image.
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

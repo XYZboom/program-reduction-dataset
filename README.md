@@ -32,15 +32,23 @@ docker/                        build recipes for the oracle images
   Dockerfile.gcc               one GCC version, from source
   Dockerfile.compcert          the CompCert reference compiler, from source
   Dockerfile.compilerrt         the sanitizer runtimes of a clang
+  Dockerfile.rust-base         the run-time base of the Rust oracles
+  Dockerfile.rust-toolchain    one rustc version, from the component tarballs
+  Dockerfile.xml-base          the run-time base of the XML oracles
+  Dockerfile.xml-jars          the BaseX, Saxon and resolver jars
   Dockerfile.toolchain-<set>   the toolchain set of a compiler family
   Dockerfile.<entry-id>        the image of one entry
   build-toolchain.sh           builds the toolchain images
   build-all.sh                 builds the toolchain and/or entry images
+  build-rust-xml.sh            builds the Rust and XML toolchain images
+  build-rust-xml-entries.sh    builds the Rust and XML entry images
 datasets/
-  <compiler>/                  first level is the compiler family (clang, gcc)
+  <compiler>/                  first level is the compiler family
+                               (clang, gcc, rust, xml)
     <bug-id>/                  one bug = one entry
       predict.sh               the entry's own entry point (self-contained)
-      input/small.c            the seed program the reduction starts from
+      input/<seed>             the seed program the reduction starts from
+                               (small.c, mutant.rs or input.xml)
       metadata.json            image name + id, provenance, sha256 of every file
       docker-up.sh             optional: pre-start a container pool
       docker-down.sh           optional: stop that pool
@@ -92,10 +100,40 @@ program-reduction/llvm-<version>        one LLVM/Clang per source build
 program-reduction/gcc-<version>         one GCC per source build
 program-reduction/compcert-3.5          the CompCert reference compiler
 program-reduction/compilerrt-<version>  the sanitizer runtimes of a clang
+program-reduction/rust-base:22.04       the run-time base of the Rust oracles
+program-reduction/rust-<version>        one rustc version
+program-reduction/toolchain-rust        the toolchain set of the rust entries
+program-reduction/xml-base:22.04        the run-time base of the XML oracles
+program-reduction/xml-jars              the BaseX, Saxon and resolver jars
+program-reduction/toolchain-xml         the toolchain set of the xml entries
 program-reduction/toolchain-clang       the toolchain set of the clang entries
 program-reduction/toolchain-gcc         the toolchain set of the gcc entries
 program-reduction/<entry-id>:latest     one thin image per entry
 ```
+
+The Rust and XML families are built by their own script:
+
+```bash
+cd docker
+./build-rust-xml.sh rust-base       # the run-time base of the Rust oracles
+./build-rust-xml.sh rust-versions   # every rustc version
+./build-rust-xml.sh toolchain-rust  # the toolchain set of the rust entries
+./build-rust-xml.sh xml-base        # the run-time base of the XML oracles
+./build-rust-xml.sh xml-jars        # the jars
+./build-rust-xml.sh toolchain-xml   # the toolchain set of the xml entries
+./build-rust-xml-entries.sh         # the entry images of both families
+```
+
+The Rust oracles call `rustup`, the way the upstream scripts do. The oracle
+containers have no network, so the toolchains are baked into the image and the
+`rustup` of the image resolves them from there; the versions are the ones the
+upstream scripts ask for, and the archives are pinned by their sha256. The
+oracles that call the bare `rustc` get the exact nightly their bug report
+names as the default toolchain of their entry image.
+
+The XML oracles run a Java program and compare its answer with the answer of
+a reference implementation. The image carries the Java runtime and the jars;
+`$XML_JAR_DIR` points at the jars, as the upstream scripts expect.
 
 The toolchain build is long — the compilers are built from source, so expect
 a few hours for the whole set — while the entry images are thin layers on top
@@ -167,7 +205,12 @@ entry must judge it as interesting:
 
 ```bash
 datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c   # expect exit 0
+datasets/rust/rust-44800/predict.sh datasets/rust/rust-44800/input/mutant.rs   # expect exit 0
+datasets/xml/xml-071d221-1/predict.sh datasets/xml/xml-071d221-1/input/input.xml # expect exit 0
 ```
+
+Several `predict.sh` processes of the same entry may run at the same time: the
+candidate directories are unique across processes, not only within one call.
 
 ### Environment variables
 
@@ -210,7 +253,7 @@ fresh container per candidate.
 
 The entries are a **frozen artifact**. Use them as they are:
 
-* do not edit an entry's `predict.sh`, `input/small.c`, `metadata.json` or
+* do not edit an entry's `predict.sh`, its seed program, `metadata.json` or
   `docker-up.sh` / `docker-down.sh`;
 * do not edit the image recipes in `docker/` to make an experiment work.
 
@@ -218,7 +261,7 @@ The only reason to change an entry is a **reproducibility problem** in the
 dataset itself, and it has to be backed by evidence:
 
 1. the entry no longer reproduces its own defect
-   (`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/small.c`
+   (`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/<seed>`
    no longer exits 0), or
 2. the entry's oracle disagrees with the upstream Perses oracle on the same
    candidate, or
@@ -253,8 +296,12 @@ environment variable (a checkout of this repository):
 cd reduction-dataset-tools
 python3 generate_entries.py \
     --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
+python3 scripts/gen_rust_xml_oracles.py   # the parallel oracles of the two families
+python3 scripts/gen_rust_xml_entries.py --family rust
+python3 scripts/gen_rust_xml_entries.py --family xml
 python3 update_entry.py --entry clang-22382
 python3 build_manifest.py
 python3 validate_dataset.py
 python3 check_entries.py --jobs 8      # every entry must reproduce its defect
+python3 check_equivalence.py --jobs 8  # every parallel oracle must decide like the upstream one
 ```

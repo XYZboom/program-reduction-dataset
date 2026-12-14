@@ -29,15 +29,23 @@ docker/                        oracle 镜像的构建配方
   Dockerfile.gcc               单个 GCC 版本，从源码构建
   Dockerfile.compcert          CompCert 参考编译器，从源码构建
   Dockerfile.compilerrt         clang 的 sanitizer 运行时
+  Dockerfile.rust-base         Rust 类 oracle 的运行时基础镜像
+  Dockerfile.rust-toolchain    单个 rustc 版本，从官方组件压缩包构建
+  Dockerfile.xml-base          XML 类 oracle 的运行时基础镜像
+  Dockerfile.xml-jars          BaseX、Saxon 与 resolver 的 jar
   Dockerfile.toolchain-<set>   某个编译器家族的工具链集合
   Dockerfile.<entry-id>        单个条目的镜像
   build-toolchain.sh           构建工具链镜像
   build-all.sh                 构建工具链和/或条目镜像
+  build-rust-xml.sh            构建 Rust 与 XML 的工具链镜像
+  build-rust-xml-entries.sh    构建 Rust 与 XML 的条目镜像
 datasets/
-  <compiler>/                  一级目录 = 编译器家族（clang / gcc）
+  <compiler>/                  一级目录 = 编译器家族
+                               （clang / gcc / rust / xml）
     <bug-id>/                  一个 bug = 一个条目
       predict.sh               条目自己的入口（自包含）
-      input/small.c            缩减起点程序
+      input/<seed>             缩减起点程序
+                               （small.c / mutant.rs / input.xml）
       metadata.json            镜像名与镜像 ID、出处、全部文件 sha256
       docker-up.sh             可选：预热容器池
       docker-down.sh           可选：停掉该容器池
@@ -83,10 +91,37 @@ program-reduction/llvm-<version>        每个 LLVM/Clang 版本一个零件
 program-reduction/gcc-<version>         每个 GCC 版本一个零件
 program-reduction/compcert-3.5          CompCert 参考编译器
 program-reduction/compilerrt-<version>  clang 的 sanitizer 运行时
+program-reduction/rust-base:22.04       Rust 类 oracle 的运行时基础镜像
+program-reduction/rust-<version>        每个 rustc 版本一个零件
+program-reduction/toolchain-rust        rust 类条目的工具链集合
+program-reduction/xml-base:22.04        XML 类 oracle 的运行时基础镜像
+program-reduction/xml-jars              BaseX、Saxon 与 resolver 的 jar
+program-reduction/toolchain-xml         xml 类条目的工具链集合
 program-reduction/toolchain-clang       clang 类条目的工具链集合
 program-reduction/toolchain-gcc         gcc 类条目的工具链集合
 program-reduction/<entry-id>:latest     每个条目一个薄镜像
 ```
+
+Rust 与 XML 两族由自己的脚本构建：
+
+```bash
+cd docker
+./build-rust-xml.sh rust-base       # Rust 类 oracle 的运行时基础镜像
+./build-rust-xml.sh rust-versions   # 全部 rustc 版本
+./build-rust-xml.sh toolchain-rust  # rust 类条目的工具链集合
+./build-rust-xml.sh xml-base        # XML 类 oracle 的运行时基础镜像
+./build-rust-xml.sh xml-jars        # jar
+./build-rust-xml.sh toolchain-xml   # xml 类条目的工具链集合
+./build-rust-xml-entries.sh         # 两族的条目镜像
+```
+
+Rust 类的 oracle 与上游脚本一样调用 `rustup`。oracle 容器没有网络，所以工具链
+直接烘进镜像，镜像里的 `rustup` 从本地解析；版本就是上游脚本要的那些，压缩包
+的 sha256 全部钉死。调用裸 `rustc` 的那些条目，其条目镜像把 bug 报告里写明的
+那个 nightly 设为默认工具链。
+
+XML 类的 oracle 跑一个 Java 程序，把它的答案与参考实现的答案比对。镜像带 Java
+运行时与 jar；`$XML_JAR_DIR` 指向 jar 所在目录，与上游脚本的预期一致。
 
 工具链构建很慢（编译器都要从源码编译，整套下来几个小时），条目镜像只是叠在
 工具链之上的薄层，几秒就完成。所有源码包的 sha256 都钉死，记录在
@@ -133,7 +168,16 @@ PREDICT_OUTPUT=/tmp/results.jsonl datasets/clang/clang-22382/predict.sh candidat
 ```bash
 cd datasets/clang/clang-22382
 ./predict.sh input/small.c
+
+cd datasets/rust/rust-44800
+./predict.sh input/mutant.rs
+
+cd datasets/xml/xml-071d221-1
+./predict.sh input/input.xml
 ```
+
+同一个条目的多个 `predict.sh` 进程可以同时跑：候选目录的命名在进程之间也唯一，
+不只是单次调用之内唯一。
 
 结果以 JSONL 打到 stdout，每个候选一行：
 
@@ -188,13 +232,13 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 
 条目是**冻结的制品**，按原样使用：
 
-* 不要改动条目的 `predict.sh`、`input/small.c`、`metadata.json`、`docker-up.sh` / `docker-down.sh`；
+* 不要改动条目的 `predict.sh`、起点程序、`metadata.json`、`docker-up.sh` / `docker-down.sh`；
 * 不要为了让某个实验跑通而改动 `docker/` 里的镜像配方。
 
 唯一可以改动条目的理由是**数据集本身的可复现性问题**，且必须有证据：
 
 1. 条目在自己的种子上不再复现缺陷
-   （`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/small.c`
+   （`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/<seed>`
    不再返回 exit 0）；
 2. 条目的 oracle 与上游 Perses oracle 在同一候选上判决不一致；
 3. `metadata.json` 里记录的 sha256 与实际文件不再相符。
@@ -226,8 +270,12 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 cd reduction-dataset-tools
 python3 generate_entries.py \
     --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
+python3 scripts/gen_rust_xml_oracles.py   # 两族的并发版 oracle
+python3 scripts/gen_rust_xml_entries.py --family rust
+python3 scripts/gen_rust_xml_entries.py --family xml
 python3 update_entry.py --entry clang-22382
 python3 build_manifest.py
 python3 validate_dataset.py
 python3 check_entries.py --jobs 8      # 每个条目都必须复现它自己的缺陷
+python3 check_equivalence.py --jobs 8  # 并发版 oracle 必须与上游判决一致
 ```

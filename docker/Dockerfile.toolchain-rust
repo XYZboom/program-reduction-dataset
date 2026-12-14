@@ -1,0 +1,42 @@
+# The toolchain image of the Rust family.
+#
+# It is the runtime base (the C toolchain and valgrind) with one layer per
+# rustc version on top, so that the entries that need the same version share
+# it.  The rustup shim resolves a toolchain from these directories.
+#
+# The version each entry's oracle calls is named in the upstream script; the
+# version the bare `rustc` is (the default toolchain) is named in the bug
+# report and is set by the entry image, which is a thin layer on this one.
+#
+# Build:
+#   docker build -t program-reduction/toolchain-rust:latest \
+#       -f docker/Dockerfile.toolchain-rust .
+#
+FROM program-reduction/rust-base:22.04
+
+COPY --from=program-reduction/rust-1.20.0:latest /opt/rust/1.20.0 /opt/rust/1.20.0
+COPY --from=program-reduction/rust-1.33.0:latest /opt/rust/1.33.0 /opt/rust/1.33.0
+COPY --from=program-reduction/rust-1.34.0:latest /opt/rust/1.34.0 /opt/rust/1.34.0
+COPY --from=program-reduction/rust-1.42.0:latest /opt/rust/1.42.0 /opt/rust/1.42.0
+COPY --from=program-reduction/rust-1.47.0:latest /opt/rust/1.47.0 /opt/rust/1.47.0
+COPY --from=program-reduction/rust-nightly-2019-10-30:latest /opt/rust/nightly-2019-10-30 /opt/rust/nightly-2019-10-30
+COPY --from=program-reduction/rust-nightly-2020-02-10:latest /opt/rust/nightly-2020-02-10 /opt/rust/nightly-2020-02-10
+COPY --from=program-reduction/rust-nightly-2020-09-22:latest /opt/rust/nightly-2020-09-22 /opt/rust/nightly-2020-09-22
+COPY --from=program-reduction/rust-nightly-2020-10-20:latest /opt/rust/nightly-2020-10-20 /opt/rust/nightly-2020-10-20
+COPY --from=program-reduction/rust-nightly-2020-10-21:latest /opt/rust/nightly-2020-10-21 /opt/rust/nightly-2020-10-21
+COPY --from=program-reduction/rust-nightly-2020-10-24:latest /opt/rust/nightly-2020-10-24 /opt/rust/nightly-2020-10-24
+COPY --from=program-reduction/rust-nightly-2020-11-05:latest /opt/rust/nightly-2020-11-05 /opt/rust/nightly-2020-11-05
+
+# The rustup shim: the oracles call rustup, but they run without a network,
+# so the toolchains are resolved from the local installation.
+COPY docker/rustup-shim.sh /usr/local/bin/rustup
+RUN set -eux; \
+    chmod +x /usr/local/bin/rustup; \
+    rustup toolchain list; \
+    rustup toolchain install 1.47.0; \
+    rustup run 1.47.0 rustc --version
+
+LABEL program-reduction.toolchain="rust"
+
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

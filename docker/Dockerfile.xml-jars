@@ -1,0 +1,37 @@
+# The XML jars the oracles run, in one layer.
+#
+# The oracles compare three answers about the same XML document: the answer of
+# Saxon (the reference), the answer of the BaseX version the bug was reported
+# against (the wrong answer), and the answer of the fixed BaseX version (the
+# right answer).  The jars are published in the upstream benchmark repository;
+# they are fetched from a pinned commit and each one is checked against its
+# own sha256.
+#
+# The layer holds the jars and nothing else; the archives are removed in the
+# same step that unpacks them.
+#
+# Build:
+#   docker build -t program-reduction/xml-jars:latest -f docker/Dockerfile.xml-jars .
+#
+FROM program-reduction/xml-base:22.04
+
+ARG JARS_COMMIT=95f0e16f7
+ARG JARS_URL_BASE=https://raw.githubusercontent.com/uw-pluverse/perses/${JARS_COMMIT}/benchmark/xml/lib
+
+# The jar, its sha256, one pair per line.
+COPY docker/xml-jars.sha256 /tmp/xml-jars.sha256
+
+RUN set -eux; \
+    mkdir -p /opt/xml/lib; \
+    cd /opt/xml/lib; \
+    while read -r file sha; do \
+      case "$file" in ''|\#*) continue ;; esac; \
+      curl -fsSL --retry 5 --retry-delay 2 "${JARS_URL_BASE}/${file}" -o "${file}"; \
+      echo "${sha}  ${file}" | sha256sum -c -; \
+    done < /tmp/xml-jars.sha256; \
+    cd /; \
+    rm -f /tmp/xml-jars.sha256; \
+    ls /opt/xml/lib | wc -l
+
+# The oracles read the jars from this directory.
+ENV XML_JAR_DIR=/opt/xml/lib

@@ -1,0 +1,19 @@
+# The toolchain image of the XML family.
+#
+# It is the runtime base (the Java runtime) with the jar layer on top.  The
+# jars are the ones the upstream oracles call: BaseX in the version the bug
+# was reported against and in the fixed version, Saxon as the reference, and
+# the XML resolver Saxon needs.
+#
+# The oracles find the jars through $XML_JAR_DIR, which the jar layer sets.
+#
+# Build:
+#   docker build -t program-reduction/toolchain-xml:latest \
+#       -f docker/Dockerfile.toolchain-xml .
+#
+FROM program-reduction/xml-jars:latest
+
+LABEL program-reduction.toolchain="xml"
+
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

@@ -1,0 +1,56 @@
+{
+  "entry_id": "rust-70746",
+  "compiler": "rust",
+  "bug_id": "70746",
+  "language": "rust",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/rust-70746:latest",
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "49a0744f1bcdaf3acc2892a327b8a6044b0a73fabbf0aa74a3cfab54877c6b19",
+    "scheduling": "parallel",
+    "source": "tools/oracles/rust-70746.oracle.sh",
+    "upstream_path": "benchmark/rust/rust-70746/r.sh",
+    "upstream_sha256": "b6c0cb453db2f3ef3860d74ae84632978be1ee9cb03226ee131b67929ca6e37f",
+    "upstream_note": "the upstream oracle script of this bug, with its independent stages scheduled concurrently; the checks and their meaning are unchanged",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces the defect",
+      "1": "rejected: candidate does not reproduce the defect",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "variants": []
+  },
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/mutant.rs"
+    ],
+    "sha256": {
+      "input/mutant.rs": "2a1973329e2a294a20aa8c4928d913ef762f287771c6f4735665a7c64948412b"
+    },
+    "note": "the upstream seed program, byte for byte"
+  },
+  "source": {
+    "repo": "https://github.com/XYZboom/perses",
+    "path": "benchmark/rust/rust-70746",
+    "notes": "seed program and oracle imported from the upstream perses benchmark"
+  },
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.rust-70746",
+    "base_image": "program-reduction/toolchain-rust:latest",
+    "build_script": "docker/build-rust-xml.sh",
+    "note": "the toolchain image already ships every toolchain this entry's oracle calls"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
+    "docker-up.sh": "pre-start the containers predict.sh reuses",
+    "docker-down.sh": "stop those containers again"
+  },
+  "files": {
+    "predict.sh": "49a0744f1bcdaf3acc2892a327b8a6044b0a73fabbf0aa74a3cfab54877c6b19",
+    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "input/mutant.rs": "2a1973329e2a294a20aa8c4928d913ef762f287771c6f4735665a7c64948412b"
+  },
+  "image_id": "sha256:f2d6a4f508cc3f377e6381287b5ab6ec8bbfba6fe6907fe45f05bb1eab278557"
+}

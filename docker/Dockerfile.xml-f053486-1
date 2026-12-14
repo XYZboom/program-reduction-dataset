@@ -1,0 +1,16 @@
+# Oracle image for xml-f053486-1
+#
+# Build:
+#     docker build -t program-reduction/xml-f053486-1:latest -f docker/Dockerfile.xml-f053486-1 .
+#
+# The toolchain this entry's oracle calls is already in the shared toolchain
+# image: the Java runtime and the XML jars
+#
+FROM program-reduction/toolchain-xml:latest
+
+LABEL program-reduction.entry="xml-f053486-1"
+
+# The oracle script is copied into the container at run time; nothing else is
+# needed inside the image.
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]
