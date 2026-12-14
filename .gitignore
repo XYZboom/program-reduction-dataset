@@ -1,5 +1,6 @@
 # Local scratch produced by predict.sh
 results.jsonl
+platform.info
 
 # Container pool state (docker-up.sh / docker-down.sh)
 .docker-pool/
