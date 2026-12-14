@@ -147,6 +147,28 @@ CompCert 只以源码形式发布，许可证是 INRIA Non-Commercial License Ag
 条目的镜像是 `program-reduction/<entry-id>:latest`，镜像名与镜像 ID 都记在条目的
 `metadata.json` 里。
 
+### 已发布的镜像
+
+镜像也发布在 Docker Hub 上，一个仓库、每个镜像一个 tag —— 与上游 benchmark
+镜像的布局一致：
+
+```bash
+docker pull xyzboom123/program-reduction:toolchain-rust
+docker pull xyzboom123/program-reduction:rust-44800
+```
+
+tag 就是本地镜像名去掉 `program-reduction/` 前缀。条目镜像只是家族镜像之上的
+薄层，注册表只存一份家族层、每个条目镜像引用它们，所以拉一个条目镜像传的是
+家族层加一个薄层。
+
+拉整套之前有两点要知道：
+
+* **Docker Hub 按镜像计拉取次数。** 匿名客户端每 6 小时 100 次，已登录的个人
+  账号 200 次，所以一次性拉全部 88 个条目可能把一个客户端的额度用光。拉家族
+  镜像和自己要用的条目即可；层是共享的，第二个条目镜像几乎不占带宽。
+* **已发布的镜像只是便利，不是契约。** 镜像由 `docker/` 里的配方从钉死的
+  源码重建，`metadata.json` 里的镜像名与镜像 ID 才是构建要复现的东西。
+
 ## 第二步：用户使用（判定候选）
 
 ```bash

@@ -166,6 +166,33 @@ on them:
 The image of an entry is `program-reduction/<entry-id>:latest`; its name and
 its image id are recorded in the entry's `metadata.json`.
 
+### Published images
+
+The images are also published on Docker Hub, one repository with one tag per
+image — the same layout the upstream benchmark images use:
+
+```bash
+docker pull xyzboom123/program-reduction:toolchain-rust
+docker pull xyzboom123/program-reduction:rust-44800
+```
+
+The tag of an image is the name of the local image without the `program-reduction/`
+prefix. The entry images are thin layers on the family image of their family,
+so the registry stores the family layers once and every entry image refers to
+them; pulling one entry image therefore transfers the family layers and one
+thin layer.
+
+Two things to know before pulling a whole set:
+
+* **Docker Hub counts a pull per image.** An anonymous client may pull 100
+  images per six hours and an authenticated personal account 200, so pulling
+  all 88 entries at once can exhaust the budget of one client. Pull the
+  family image and the entries you need; the layers are shared, so the second
+  entry image costs almost nothing.
+* **The published images are a convenience, not the contract.** The images are
+  rebuilt from the pinned sources by the recipes in `docker/`, and the entry
+  names and image ids in `metadata.json` are what a build must reproduce.
+
 ## Step 2 — use (user side)
 
 ```bash
