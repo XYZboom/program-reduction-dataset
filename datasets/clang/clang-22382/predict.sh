@@ -55,7 +55,7 @@ POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
 RUN_ID="$$-$(date +%s%N)"
 
 #################################################################################
-# The oracle half. Runs inside the container, on ./small.c.
+# The oracle half. Runs inside the container, on the candidate file.
 #
 # The body below is the upstream oracle script of clang-22382, byte for byte.
 #################################################################################
@@ -385,11 +385,21 @@ if [ -f "$POOL_STATE" ]; then
   done < "$POOL_STATE"
 fi
 
-# The PATH the image declares.  `docker exec` has to see the same environment
-# as a fresh container, otherwise the compilers can be missing from the PATH
-# and the oracle fails with exit code 254.
-IMAGE_PATH=$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' \
-  "$PREDICT_IMAGE" 2>/dev/null | sed -n 's/^PATH=//p' | head -1)
+# The environment the image declares.  `docker exec` has to see the same
+# environment as a fresh container, otherwise the compilers can be missing
+# from the PATH and the oracle fails with exit code 254, and the variables the
+# oracle reads (XML_JAR_DIR for the XML oracles) can be missing too.
+#
+# Each variable of the image is passed on explicitly; PREDICT_IN_CONTAINER is
+# added on top of them.
+IMAGE_ENV=()
+while IFS= read -r line; do
+  case "$line" in
+    ''|PREDICT_IN_CONTAINER=*) continue ;;
+    *=*) IMAGE_ENV+=(-e "$line") ;;
+  esac
+done < <(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' \
+  "$PREDICT_IMAGE" 2>/dev/null)
 
 judge_in_pool() {
   local candidate="$1"
@@ -406,7 +416,7 @@ judge_in_pool() {
   code=125
   if timeout "$PREDICT_TIMEOUT" docker exec --workdir "/results/$label" \
       -e "PREDICT_IN_CONTAINER=1" \
-      ${IMAGE_PATH:+-e "PATH=$IMAGE_PATH"} \
+      "${IMAGE_ENV[@]}" \
       "$container" \
       bash -c "cd /results/$label && bash ./predict.sh" \
       >"$dir/stdout.log" 2>"$dir/stderr.log"; then
@@ -417,6 +427,10 @@ judge_in_pool() {
   end=$(date +%s%N)
   report "$candidate" "$code" $(( (end - start) / 1000000000 )) \
     $(( ((end - start) / 1000000) % 1000 )) "$dir"
+  # The candidate's directory in the pool's host directory is of no use any
+  # more, and the per-process id in its name would otherwise leave one
+  # directory behind per call.
+  rm -rf "$pool_dir"
 }
 
 judge_in_fresh_container() {

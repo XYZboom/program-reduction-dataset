@@ -7,7 +7,7 @@
   "image": "program-reduction/rust-77993:latest",
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "69a107c7f9234f95421a56b040a5c95c1b998dc8f1dab01f8245ac9ade4e4b88",
+    "canonical_sha256": "6d78ed07df13f73877bd0399c8a2b7d9b8c40118c63d469079b11d3c9bac4bf5",
     "scheduling": "parallel",
     "source": "tools/oracles/rust-77993.oracle.sh",
     "upstream_path": "benchmark/rust/rust-77993/r.sh",
@@ -47,7 +47,7 @@
     "docker-down.sh": "stop those containers again"
   },
   "files": {
-    "predict.sh": "69a107c7f9234f95421a56b040a5c95c1b998dc8f1dab01f8245ac9ade4e4b88",
+    "predict.sh": "6d78ed07df13f73877bd0399c8a2b7d9b8c40118c63d469079b11d3c9bac4bf5",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/mutant.rs": "ed345af9ddea72280c06210f208a56995787cd6df0fbaa7ec11cc96368993b56"

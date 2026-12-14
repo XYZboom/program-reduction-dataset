@@ -35,7 +35,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "26dd8b05153e950c2a0a2c945d94ef70330ebed5e0dc470ea05e121215feb760",
+    "canonical_sha256": "679e33d456c509206272514ba2713a754f7159ef0b12addb15af7aeed421478a",
     "scheduling": "parallel",
     "source": "tools/oracles/gcc-66691.oracle.sh",
     "upstream_path": "benchmark/gcc-66691/r.sh",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "26dd8b05153e950c2a0a2c945d94ef70330ebed5e0dc470ea05e121215feb760",
+    "predict.sh": "679e33d456c509206272514ba2713a754f7159ef0b12addb15af7aeed421478a",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/small.c": "234ca6bc17548421a2710a0dc0cefaac4c8f497f92866491dcafc6d63141e523"

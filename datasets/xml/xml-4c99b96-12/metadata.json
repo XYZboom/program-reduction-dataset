@@ -7,7 +7,7 @@
   "image": "program-reduction/xml-4c99b96-12:latest",
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "eb559f5a90435c1b59e0fd1677ebc753e0ac28363e887e11ca4e532b32f2a020",
+    "canonical_sha256": "2c216b2aec47ed23f155229446bbb9cd46aae866b3152d65930a714b5cacdb28",
     "scheduling": "parallel",
     "source": "tools/oracles/xml-4c99b96-12.oracle.sh",
     "upstream_path": "benchmark/xml/xml-4c99b96-12/r.sh",
@@ -47,7 +47,7 @@
     "docker-down.sh": "stop those containers again"
   },
   "files": {
-    "predict.sh": "eb559f5a90435c1b59e0fd1677ebc753e0ac28363e887e11ca4e532b32f2a020",
+    "predict.sh": "2c216b2aec47ed23f155229446bbb9cd46aae866b3152d65930a714b5cacdb28",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/input.xml": "ebf64e4e4273c0d56304873b8a93a6965e0642912d5adf077dff8037b1c09532"

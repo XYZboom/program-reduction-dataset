@@ -306,6 +306,10 @@ judge_in_pool() {
   end=$(date +%s%N)
   report "$candidate" "$code" $(( (end - start) / 1000000000 )) \
     $(( ((end - start) / 1000000) % 1000 )) "$dir"
+  # The candidate's directory in the pool's host directory is of no use any
+  # more, and the per-process id in its name would otherwise leave one
+  # directory behind per call.
+  rm -rf "$pool_dir"
 }
 
 judge_in_fresh_container() {
