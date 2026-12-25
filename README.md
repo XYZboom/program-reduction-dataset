@@ -59,6 +59,10 @@ datasets/
 An entry directory is self-contained: copy `datasets/<compiler>/<bug-id>/`
 anywhere and its `predict.sh` still works.
 
+A few bug ids whose upstream tracker entry is marked `RESOLVED DUPLICATE` of
+another bug in this dataset carry only a `DUPLICATE.md` note pointing at the
+canonical entry directory; they have no seed, oracle or metadata of their own.
+
 ## The oracle
 
 Every entry carries the **oracle of that bug**. It is derived from the upstream
@@ -66,7 +70,10 @@ oracle of that bug (for Perses benchmark entries, `benchmark/<bug-id>/r.sh`);
 independent compile stages are **scheduled concurrently**. Where the bug has an
 observable compiler diagnostic, the oracle additionally requires a
 **bug-specific diagnostic signature** (literal diagnostic substrings, recorded
-in `metadata.json` under `oracle.defect_signature`). The exit-code meaning is:
+in `metadata.json` under `oracle.defect_signature`). Where the defect has no
+diagnostic text, a few entries instead enforce **bug-specific control checks**
+(compiler configurations under which a candidate of *another* bug is already
+wrong; recorded under `oracle.control_checks`). The exit-code meaning is:
 
 | oracle exit | meaning |
 |---|---|
@@ -76,7 +83,8 @@ in `metadata.json` under `oracle.defect_signature`). The exit-code meaning is:
 `metadata.json` records the sha256 of the upstream script
 (`oracle.upstream_sha256`), the scheduling of the oracle
 (`oracle.scheduling`) and, when present, the diagnostic signature
-(`oracle.defect_signature`). The upstream script is kept as provenance; an
+(`oracle.defect_signature`) or the control checks
+(`oracle.control_checks`). The upstream script is kept as provenance; an
 entry's oracle may add checks beyond the upstream script.
 
 For the **CLF-IR entries** (`kotlin`, `groovy`, `scala3`, `javac`) the oracle is

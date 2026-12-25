@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "fcb9547b2f5a301649ecb0d04b667481e8e4ea8c3f6936e82124557055c97e70",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/gcc-70127/r.sh (producer-side)",
+    "canonical_sha256": "46f16227231bb067d3d20e0cb0f8c9c6bfcdae6c8495ec46406a03f11b15e766",
+    "scheduling": "parallel+control",
+    "source": "parallel-scheduled rewrite of benchmark/gcc-70127/r.sh with bug-specific control checks (producer-side)",
     "upstream_path": "benchmark/gcc-70127/r.sh",
     "upstream_sha256": "e14c83b640bc3e7a8a0e4fc3095236256262e0961f8e8ddeb4eafb44ab0545e0",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and bug-specific control checks are additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "control_checks": [
+      "gcc-4.9.0 -m64 -O3 must produce the reference output (the defect is specific to gcc-4.8.0/4.8.2)"
+    ],
+    "control_evidence": "all 15 reduced variants in LPR benchmark_suites/c/gcc-70127 satisfy this control check, while the gcc-66375 seed (also miscompiled by gcc-4.9.0 -O3) is rejected by it"
   },
   "files": {
-    "predict.sh": "fcb9547b2f5a301649ecb0d04b667481e8e4ea8c3f6936e82124557055c97e70",
+    "predict.sh": "46f16227231bb067d3d20e0cb0f8c9c6bfcdae6c8495ec46406a03f11b15e766",
     "input/small.c": "852098ecbcb597950aadd53dd6f42c95326d4ecdee1377f861210bdd84570b72"
   }
 }

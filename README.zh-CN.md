@@ -57,12 +57,18 @@ datasets/
 条目目录是自洽的：把 `datasets/<compiler>/<bug-id>/` 复制到任何地方，
 其中的 `predict.sh` 依然可用。
 
+少数 bug id 在上游 tracker 中被标为 `RESOLVED DUPLICATE`（重复于本数据集里的
+另一个 bug），这些目录只保留一份 `DUPLICATE.md` 指向规范条目目录，自身不再
+带种子、oracle 或 metadata。
+
 ## oracle 是什么
 
 每个条目都内嵌了**该 bug 的 oracle**：它以上游该 bug 的 oracle 为基础
 （Perses benchmark 条目即 `benchmark/<bug-id>/r.sh`），把其中**互相独立的编译阶段改成并发调度**。
 对于有可观察编译器诊断的 bug，oracle 还会额外要求 **bug 专属的诊断签名**
 （字面诊断子串，记录在 `metadata.json` 的 `oracle.defect_signature` 中）。
+对没有诊断文本的缺陷，少数条目改为强制 **bug 专属的控制检查**
+（候选在若干编译器配置下仍须与参考输出一致；记录在 `oracle.control_checks` 中）。
 退出码含义：
 
 | oracle 退出码 | 含义 |
@@ -71,7 +77,8 @@ datasets/
 | 1 | 候选不再复现缺陷（rejected） |
 
 `metadata.json` 记有上游脚本的 sha256（`oracle.upstream_sha256`）、oracle 的调度方式
-（`oracle.scheduling`）以及存在时的诊断签名（`oracle.defect_signature`）。上游脚本作为
+（`oracle.scheduling`）以及存在时的诊断签名（`oracle.defect_signature`）或控制检查
+（`oracle.control_checks`）。上游脚本作为
 出处保留；条目 oracle 可能在上游脚本之外追加检查。
 
 对 **CLF-IR 条目**（`kotlin`、`groovy`、`scala3`、`javac`），oracle 不是上游
