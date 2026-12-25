@@ -1,12 +1,9 @@
-# Oracle image for javac-8361835
+# Base environment image shared by the CLF entries.
 #
-# Build:
-#     docker build -t program-reduction/javac-8361835:latest \
-#         -f docker/Dockerfile.javac-8361835 .
+# Metadata.image of this entry points at program-reduction/toolchain-clf:latest.
 #
-# The CLF toolchain image already ships the IR printer and the compilers this
-# entry's oracle calls.
-#
+# The CLF toolchain image ships the pinned IR printer and the compilers this
+# entry's checker calls.
 FROM program-reduction/toolchain-clf:latest
 
 LABEL program-reduction.entry="javac-8361835"

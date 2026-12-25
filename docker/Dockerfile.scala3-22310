@@ -1,12 +1,9 @@
-# Oracle image for scala3-22310
+# Base environment image shared by the CLF entries.
 #
-# Build:
-#     docker build -t program-reduction/scala3-22310:latest \
-#         -f docker/Dockerfile.scala3-22310 .
+# Metadata.image of this entry points at program-reduction/toolchain-clf:latest.
 #
-# The CLF toolchain image already ships the IR printer and the compilers this
-# entry's oracle calls.
-#
+# The CLF toolchain image ships the pinned IR printer and the compilers this
+# entry's checker calls.
 FROM program-reduction/toolchain-clf:latest
 
 LABEL program-reduction.entry="scala3-22310"

@@ -4,30 +4,134 @@
   "bug_id": "74160",
   "language": "ir",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/kotlin-74160:latest",
-  "image_id": "sha256:f1977a1ddabfef766ba869d196115c8ddc76593c2dcfce2d474339629e5bf6ae",
+  "image": "program-reduction/toolchain-clf:latest",
+  "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
     "dockerfile": "docker/Dockerfile.kotlin-74160",
     "base_image": "program-reduction/toolchain-clf:latest",
     "build_script": "docker/build-all.sh",
-    "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries"
+    "note": "one shared base environment image for all reduced programs of this bug"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
-    "path": "CLF-IR/KT-74160/ori/main-min.json",
+    "path": "CLF-IR",
     "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
-    "notes": "the CLF-IR trigger program of KT-74160 (CLF v0.2.0)"
+    "notes": "13 reduced programs of KT-74160 (CLF v0.2.0); source dirs: KT-74160/mutated, KT-74160/ori"
   },
   "entry_point": "predict.sh",
   "input": {
     "directory": "input",
     "files": [
-      "input/program.json"
+      "input/program.json",
+      "input/program_002.json",
+      "input/program_003.json",
+      "input/program_004.json",
+      "input/program_005.json",
+      "input/program_006.json",
+      "input/program_007.json",
+      "input/program_008.json",
+      "input/program_009.json",
+      "input/program_010.json",
+      "input/program_011.json",
+      "input/program_012.json",
+      "input/program_013.json"
     ],
     "sha256": {
-      "input/program.json": "eb73dd885bfffecd7ef227dfe6821f6ff2059e3fcc58ab2fc0f924c80a6739c5"
+      "input/program.json": "b42283f8200a83ec5ec1b63ed91c567fcf9d515f6a8f3b33ac152a0df8191f01",
+      "input/program_002.json": "b5c5d417149bdd096e097c53af3a7d01b1e476ec3bc648f68b6b699d0c873d82",
+      "input/program_003.json": "a8f96b021d116293811fbe99a31255667612fdf7a2acb63227f07987f6eb3527",
+      "input/program_004.json": "7a152bb5c85640d6d9ad6f78abedf1ae05edb5cc6f42cc36476109d83e1b849c",
+      "input/program_005.json": "cdf819a32c9abfbad77f0fc76de6ed54bc73c669cb2aa29234499f6035ab7280",
+      "input/program_006.json": "cd99a74ea8e4109b02f644b20f0d11172b2f95e53212852b4c7168f7c5826b9e",
+      "input/program_007.json": "193a939baa1b3e0275596d747ff574715d4ba406eb72bf59a3e777c5bce7618e",
+      "input/program_008.json": "b2bdc642f0845ed5debe40de523c56854fe7ed168be49ceabc9ee2ad011b1944",
+      "input/program_009.json": "d47a5fc01c0e8969d6a63cd0089b0933bac893ea16e40373f03c58ce66f3d1db",
+      "input/program_010.json": "efdf15819b9e66f4474a54d122850ed0f8ac9fc7d6b8106c990d7f154d11f20d",
+      "input/program_011.json": "ba923f7c5089feb5e3c6ac479a429c681058ef5b3c4a89f2b23bf3528e52f1f0",
+      "input/program_012.json": "4b942050c7926cc3ff9f1047f66e9d220bc49628e4c41faf05d832dd81f667db",
+      "input/program_013.json": "eb73dd885bfffecd7ef227dfe6821f6ff2059e3fcc58ab2fc0f924c80a6739c5"
     },
-    "note": "the CLF IR trigger program (JSON), byte for byte from the source path"
+    "programs": [
+      {
+        "file": "input/program.json",
+        "source_path": "CLF-IR/KT-74160/mutated/heighten_no_extra_func1.json",
+        "clf_ir_class": "C06",
+        "sha256": "b42283f8200a83ec5ec1b63ed91c567fcf9d515f6a8f3b33ac152a0df8191f01"
+      },
+      {
+        "file": "input/program_002.json",
+        "source_path": "CLF-IR/KT-74160/mutated/heighten_widen_no_extra_func1.json",
+        "clf_ir_class": "C06",
+        "sha256": "b5c5d417149bdd096e097c53af3a7d01b1e476ec3bc648f68b6b699d0c873d82"
+      },
+      {
+        "file": "input/program_003.json",
+        "source_path": "CLF-IR/KT-74160/mutated/heighten_widen_no_extra_func2.json",
+        "clf_ir_class": "C06",
+        "sha256": "a8f96b021d116293811fbe99a31255667612fdf7a2acb63227f07987f6eb3527"
+      },
+      {
+        "file": "input/program_004.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_extra_func1.json",
+        "clf_ir_class": "C06",
+        "sha256": "7a152bb5c85640d6d9ad6f78abedf1ae05edb5cc6f42cc36476109d83e1b849c"
+      },
+      {
+        "file": "input/program_005.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_extra_func2.json",
+        "clf_ir_class": "C06",
+        "sha256": "cdf819a32c9abfbad77f0fc76de6ed54bc73c669cb2aa29234499f6035ab7280"
+      },
+      {
+        "file": "input/program_006.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_extra_func3.json",
+        "clf_ir_class": "C06",
+        "sha256": "cd99a74ea8e4109b02f644b20f0d11172b2f95e53212852b4c7168f7c5826b9e"
+      },
+      {
+        "file": "input/program_007.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func1.json",
+        "clf_ir_class": "C06",
+        "sha256": "193a939baa1b3e0275596d747ff574715d4ba406eb72bf59a3e777c5bce7618e"
+      },
+      {
+        "file": "input/program_008.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func2.json",
+        "clf_ir_class": "C06",
+        "sha256": "b2bdc642f0845ed5debe40de523c56854fe7ed168be49ceabc9ee2ad011b1944"
+      },
+      {
+        "file": "input/program_009.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func3.json",
+        "clf_ir_class": "C06",
+        "sha256": "d47a5fc01c0e8969d6a63cd0089b0933bac893ea16e40373f03c58ce66f3d1db"
+      },
+      {
+        "file": "input/program_010.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func4.json",
+        "clf_ir_class": "C06",
+        "sha256": "efdf15819b9e66f4474a54d122850ed0f8ac9fc7d6b8106c990d7f154d11f20d"
+      },
+      {
+        "file": "input/program_011.json",
+        "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func5.json",
+        "clf_ir_class": "C06",
+        "sha256": "ba923f7c5089feb5e3c6ac479a429c681058ef5b3c4a89f2b23bf3528e52f1f0"
+      },
+      {
+        "file": "input/program_012.json",
+        "source_path": "CLF-IR/KT-74160/ori/main-manual.json",
+        "clf_ir_class": "C06",
+        "sha256": "4b942050c7926cc3ff9f1047f66e9d220bc49628e4c41faf05d832dd81f667db"
+      },
+      {
+        "file": "input/program_013.json",
+        "source_path": "CLF-IR/KT-74160/ori/main-min.json",
+        "clf_ir_class": "C06",
+        "sha256": "eb73dd885bfffecd7ef227dfe6821f6ff2059e3fcc58ab2fc0f924c80a6739c5"
+      }
+    ],
+    "note": "all reduced programs of this bug share the property checker and the base image"
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
@@ -36,7 +140,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "5d65787778ea7ed0a4ae32ed5a679b9756755946f8a2e3105577fb2d54719c0b",
+    "canonical_sha256": "eb357af042f5ba9bfb1314016217041e43c118c8adbb5389d2c21dfbf645b12a",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -52,15 +156,43 @@
     "target": "K1Jdk8Compiler",
     "print_language": "kotlin",
     "kotlin_language_version": "1.9",
+    "other_kotlin_language_version": "2.0",
     "upstream_bug": "KT-74160",
     "defect_signature": [
       "must override public final fun "
-    ]
+    ],
+    "checker": {
+      "kind": "kotlin-differential",
+      "primary": {
+        "kotlin_language_version": "1.9",
+        "signature_any": [
+          [
+            "must override public final fun "
+          ]
+        ]
+      },
+      "other": {
+        "kotlin_language_version": "2.0",
+        "expect": "clean"
+      }
+    }
   },
   "files": {
-    "predict.sh": "5d65787778ea7ed0a4ae32ed5a679b9756755946f8a2e3105577fb2d54719c0b",
+    "predict.sh": "eb357af042f5ba9bfb1314016217041e43c118c8adbb5389d2c21dfbf645b12a",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
-    "input/program.json": "eb73dd885bfffecd7ef227dfe6821f6ff2059e3fcc58ab2fc0f924c80a6739c5"
+    "input/program.json": "b42283f8200a83ec5ec1b63ed91c567fcf9d515f6a8f3b33ac152a0df8191f01",
+    "input/program_002.json": "b5c5d417149bdd096e097c53af3a7d01b1e476ec3bc648f68b6b699d0c873d82",
+    "input/program_003.json": "a8f96b021d116293811fbe99a31255667612fdf7a2acb63227f07987f6eb3527",
+    "input/program_004.json": "7a152bb5c85640d6d9ad6f78abedf1ae05edb5cc6f42cc36476109d83e1b849c",
+    "input/program_005.json": "cdf819a32c9abfbad77f0fc76de6ed54bc73c669cb2aa29234499f6035ab7280",
+    "input/program_006.json": "cd99a74ea8e4109b02f644b20f0d11172b2f95e53212852b4c7168f7c5826b9e",
+    "input/program_007.json": "193a939baa1b3e0275596d747ff574715d4ba406eb72bf59a3e777c5bce7618e",
+    "input/program_008.json": "b2bdc642f0845ed5debe40de523c56854fe7ed168be49ceabc9ee2ad011b1944",
+    "input/program_009.json": "d47a5fc01c0e8969d6a63cd0089b0933bac893ea16e40373f03c58ce66f3d1db",
+    "input/program_010.json": "efdf15819b9e66f4474a54d122850ed0f8ac9fc7d6b8106c990d7f154d11f20d",
+    "input/program_011.json": "ba923f7c5089feb5e3c6ac479a429c681058ef5b3c4a89f2b23bf3528e52f1f0",
+    "input/program_012.json": "4b942050c7926cc3ff9f1047f66e9d220bc49628e4c41faf05d832dd81f667db",
+    "input/program_013.json": "eb73dd885bfffecd7ef227dfe6821f6ff2059e3fcc58ab2fc0f924c80a6739c5"
   }
 }

@@ -48,7 +48,10 @@ datasets/
     <bug-id>/                  one bug = one entry
       predict.sh               the entry's own entry point (self-contained)
       input/<seed>             the seed program the reduction starts from
-                               (small.c, mutant.rs, input.xml or program.json)
+                               (small.c, mutant.rs, input.xml or program.json);
+                               CLF-IR entries may hold additional reduced programs
+                               input/program_NNN.json sharing this entry's oracle
+                               and base image
       metadata.json            image name + id, provenance, sha256 of every file
       docker-up.sh             optional: pre-start a container pool
       docker-down.sh           optional: stop that pool

@@ -2,6 +2,11 @@
   "@type": "IrProgram",
   "classes": [
     {
+      "name": "I1",
+      "language": "JAVA",
+      "classKind": "INTERFACE"
+    },
+    {
       "name": "I0",
       "language": "JAVA",
       "classKind": "INTERFACE",
@@ -46,6 +51,12 @@
               }
             }
           ]
+        }
+      ],
+      "implementedTypes": [
+        {
+          "@type": "IrSimpleClassifier",
+          "classDecl": "I1"
         }
       ]
     },
