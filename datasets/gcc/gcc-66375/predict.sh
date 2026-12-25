@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/gcc-66375/r.sh; embedded oracle sha256 4176e463e1e837aef8b16721893788f0f2f0679f5b293a90ac240dcd9753cf90), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/gcc-66375/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 895cdbf6609d628434a904a3d34193367cece50af632329b2712838fc851aa97),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -287,6 +287,13 @@ pids=()
 launch good_cc_gcc-7.1.0 check_good_cc "$REF_FILE" "gcc-7.1.0"
 pids+=($LAST_PID)
 launch badcc3_gcc-4.8.0--O3_-m64 check_badcc3 "$REF_FILE" "gcc-4.8.0 -O3" "-m64"
+pids+=($LAST_PID)
+# Bug-specific tightening (GCC PR 66375: wrong code at -O2/-O3 in both 32- and
+# 64-bit modes; known to fail on 5.1.0): the defect must also appear at
+# gcc-4.8.0 -m32 -O3 and at gcc-5.1.0 -m32 -O3.
+launch badcc3_gcc-4.8.0--O3_-m32 check_badcc3 "$REF_FILE" "gcc-4.8.0 -O3" "-m32"
+pids+=($LAST_PID)
+launch badcc3_gcc-5.1.0--O3_-m32 check_badcc3 "$REF_FILE" "gcc-5.1.0 -O3" "-m32"
 pids+=($LAST_PID)
 wait_all "${pids[@]}"
 

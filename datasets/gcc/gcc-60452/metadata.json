@@ -33,21 +33,26 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "6660c459070b7162ca37f89048d5ec2d99f2d08582f9f8c7ccc1a229ce001b37",
-    "scheduling": "parallel",
-    "source": "derived from the GCC PR 60452 bug report (runtime SIGSEGV at -O1, fixed in GCC 4.9); parallel-scheduled single-seed oracle, corresponding to the variant half of benchmark_ppr/benchmark_ppr/gcc-60452/r.sh (producer-side)",
+    "canonical_sha256": "f08a7db13d99fb4d3c0ee7fb1c003ae8e81157349b760292fe9f716a7a5205cc",
+    "scheduling": "parallel+control",
+    "source": "derived from the GCC PR 60452 bug report (runtime SIGSEGV at -O1, fixed in GCC 4.9); parallel-scheduled single-seed oracle, corresponding to the variant half of benchmark_ppr/benchmark_ppr/gcc-60452/r.sh (producer-side); tightened with a gcc-4.8.2 -m32 -O2 control check and a gcc-4.8.2 -m64 -O1 bad-config check (GCC PR 60452: both 32- and 64-bit modes at -O1, -O2 clean)",
     "upstream_path": "benchmark/benchmark_ppr/benchmark_ppr/gcc-60452/r.sh",
-    "upstream_sha256": "84a0dd38e4e78f88eb0ba09df26eb8de9da99311e5e85b4d9abc7b241b99979f",
+    "upstream_sha256": "a39898e38f0f7b86637548f32bba6a8c72444d978b0eec72468d4f4d109ca185",
     "upstream_note": "seed from the GCC PR 60452 bug report; oracle derived from the bug report and the variant half of the PPR pair oracle",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "control_checks": [
+      "gcc-4.8.2 -m32 -O2 must compile, run cleanly and match the reference output",
+      "gcc-4.8.2 -m64 -O1 must also crash at run time (defect present in both 32- and 64-bit modes)"
+    ],
+    "control_evidence": "GCC PR 60452: wrong code at -O1 in both 32- and 64-bit modes, -O0/-O2 fine, known work 4.7.3, known fail 4.8.2/4.9.0. Seed: gcc-4.8.2 -m32/-m64 -O1 SIGSEGV, gcc-4.8.0 -m32 -O1 SIGSEGV; gcc-4.8.2 -m32/-m64 -O2 and -O0 exit 0."
   },
   "files": {
-    "predict.sh": "6660c459070b7162ca37f89048d5ec2d99f2d08582f9f8c7ccc1a229ce001b37",
+    "predict.sh": "f08a7db13d99fb4d3c0ee7fb1c003ae8e81157349b760292fe9f716a7a5205cc",
     "input/small.c": "3da68fa1303eaca36c66161af34f05f2da60ba97d14d7f2c1961c85625dc3f1b"
   }
 }

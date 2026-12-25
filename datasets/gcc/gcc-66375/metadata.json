@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "17568536bf5cabe551e4079571f5b4c5848f622a4d2f481a396f3b5412faef28",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/gcc-66375/r.sh (producer-side)",
+    "canonical_sha256": "0d5278b0041c50dc0714f1c94acb2b4b3db167319323eb780f2e9715c79c662b",
+    "scheduling": "parallel+control",
+    "source": "parallel-scheduled rewrite of benchmark/gcc-66375/r.sh with bug-specific control checks (producer-side)",
     "upstream_path": "benchmark/gcc-66375/r.sh",
-    "upstream_sha256": "0c810b4ab7f3cec3656f8b7a011489ee45f6eb179816d997e38b72b86b45cb32",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_sha256": "b6cbfb69a09dc6ad3c52dee47765ab84f72d6fbd36cfb8787f5b8a84e5a85d2f",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and bug-specific control checks are additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "control_checks": [
+      "gcc-4.8.0 -m32 -O3 and gcc-5.1.0 -m32 -O3 must also produce wrong output (defect present in both 32- and 64-bit modes; known to fail on 5.1.0)"
+    ],
+    "control_evidence": "GCC PR 66375: wrong code at -O2/-O3 in both 32- and 64-bit modes; affects 4.8.x/4.9.x/5.1.x. 15 LPR + 16 WDD results_c reduced variants: all wrong at gcc-4.8.0 -m64/-m32 -O3, gcc-4.9.0 -m32 -O3, gcc-5.1.0 -m32 -O3."
   },
   "files": {
-    "predict.sh": "17568536bf5cabe551e4079571f5b4c5848f622a4d2f481a396f3b5412faef28",
+    "predict.sh": "0d5278b0041c50dc0714f1c94acb2b4b3db167319323eb780f2e9715c79c662b",
     "input/small.c": "3cde6c4d1fa748924e15b50c76a24f05e6df01b3cd8bdc52cfe2090ac3c48e9d"
   }
 }

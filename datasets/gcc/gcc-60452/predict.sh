@@ -27,7 +27,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from benchmark/benchmark_ppr/benchmark_ppr/gcc-60452/r.sh with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 3b1089d092abe675459e4990f269c864c361d730063b1dda5bfdd68ae1b86049),
+# compile stages scheduled concurrently (embedded oracle sha256 1acb47b344669740cc0350c507f6765cf648da9a1aaa32849514377b51dd0f0f),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -80,7 +80,7 @@ ulimit -t 20
 
 # need to configure this part
 BADCC1=() # compilation failures
-BADCC2=("gcc-4.8.2 -m32 -O1")
+BADCC2=("gcc-4.8.2 -m32 -O1" "gcc-4.8.2 -m64 -O1")
 BADCC3=() # wrong results
 GOODCC=("gcc-4.9.0 -m32 -O1" "gcc-5.1.0 -m32 -O1")
 TIMEOUTCC=10
@@ -262,6 +262,21 @@ check_bad_cc2() {
 
 
 
+# Control check (bug-specific): GCC PR 60452 miscompiles only at -O1; the same
+# program compiled with gcc-4.8.2 -m32 -O2 must run cleanly and match the
+# reference output.
+check_control_gcc48_o2() {
+    local cc="$1"
+    local ref_file="$2"
+
+    rm -f ./t ./outc.txt
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE >&/dev/null || return 1
+    (timeout -s 9 $TIMEOUTEXE ./t > outc.txt 2>&1) >&/dev/null || return 1
+    diff -q "$ref_file" outc.txt > /dev/null || return 1
+    return 0
+}
+
+
 # --- phase 1: the checks that do not depend on each other ---
 pids=()
 
@@ -294,6 +309,8 @@ for cc in "${BADCC2[@]}"; do
     launch "bad_cc2_${cc// /-}" check_bad_cc2 "$cc"
     pids+=($LAST_PID)
 done
+launch control_gcc-4.8.2--m32-O2 check_control_gcc48_o2 "gcc-4.8.2 -m32 -O2" "$REF_FILE"
+pids+=($LAST_PID)
 
 wait_all "${pids[@]}"
 

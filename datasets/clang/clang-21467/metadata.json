@@ -33,21 +33,29 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "314b901b9ad3ed5c925e868b6647a85cc43711198c3b10fd787961460583870c",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/clang-21467/r.sh (producer-side)",
+    "canonical_sha256": "6dd840471d3c52949a77aa445cf131bfb5fa767fcd571f68245cc6bc56475144",
+    "scheduling": "parallel+signature+control",
+    "source": "parallel-scheduled rewrite of benchmark/clang-21467/r.sh with a bug-specific diagnostic signature and bug-specific control checks (producer-side)",
     "upstream_path": "benchmark/clang-21467/r.sh",
-    "upstream_sha256": "71452c71fc14b43438dd58399f53c51a9d254ea3352078a691d956c59cb17d34",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_sha256": "4f9c7e03ece73a7823f0ff75fc303464e514b4896e557d9284a214fe65b585cc",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required, and bug-specific control checks are additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "Executing Pass 'Combine redundant instructions'"
+    ],
+    "signature_tier": "weak",
+    "control_checks": [
+      "clang-3.4.2 -m32 -O1 must compile successfully (the hang only occurs at -Os and above)"
+    ],
+    "control_evidence": "LLVM PR 21467 (dup of PR 21377, 'InstCombine is fighting with itself'): hangs at -Os and above in both 32- and 64-bit modes. Seed + 16 WDD results_c reduced variants all compile at -O1; all hang at -O2/-O3/-Os, at -m64 -Os, and on clang-3.5.0 -O2; all last-pass = Combine redundant instructions; clang-3.6.0 -m32 -O2 compiles."
   },
   "files": {
-    "predict.sh": "314b901b9ad3ed5c925e868b6647a85cc43711198c3b10fd787961460583870c",
+    "predict.sh": "6dd840471d3c52949a77aa445cf131bfb5fa767fcd571f68245cc6bc56475144",
     "input/small.c": "fe24779ebe9cb6daeb4542e30af29ef540ea80795a1fc6f6b52d0ed2577201de"
   }
 }

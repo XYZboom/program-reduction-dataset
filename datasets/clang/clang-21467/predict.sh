@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/clang-21467/r.sh; embedded oracle sha256 341ab5255f7deea20be84ccacb87b86d5ce9b30db93f5abf4d8c8421fcad595d), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/clang-21467/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 e2a86ee35af1960a8b7bcf060e71d6efcbea9f0deea66f97b7fe5aa1b718bc2b),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -240,14 +240,25 @@ check_good_cc() {
 
 
 # BADCC1 (compilation failures): the compilation has to be killed (137)
+# Bug-specific signature (LLVM PR 21467 = dup of 21377 "InstCombine is fighting
+# with itself"): the hang must be inside the InstCombine pass.
 check_bad_cc1() {
     local cc="$1"
     rm -f ./t ./out2.txt
-    (timeout -s 9 $TIMEOUTCCBAD $cc $CFLAG $CFILE > out2.txt 2>&1) >&/dev/null
+    (timeout -s 9 $TIMEOUTCCBAD $cc $CFLAG -mllvm -debug-pass=Executions $CFILE > out2.txt 2>&1) >&/dev/null
     local ret=$?
     if [ $ret -ne 137 ]; then
         return 1
     fi
+    grep 'Executing Pass' out2.txt | tail -n 1 | grep -qF 'Combine redundant instructions' || return 1
+    return 0
+}
+
+# Control check (bug-specific): LLVM PR 21467 hangs at -Os and above; the same
+# program must compile normally at -O1.
+check_control_clang34_o1() {
+    local cc="$1"
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE >&/dev/null || return 1
     return 0
 }
 
@@ -269,6 +280,8 @@ pids=($pid_ref)
 launch sanity_clang check_sanity_clang
 pids+=($LAST_PID)
 launch sanity_gcc check_sanity_gcc
+pids+=($LAST_PID)
+launch control_clang-3.4.2--O1--m32 check_control_clang34_o1 "clang-3.4.2 -m32 -O1"
 pids+=($LAST_PID)
 
 wait_all "${pids[@]}"
