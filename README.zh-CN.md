@@ -59,8 +59,8 @@ datasets/
 
 ## oracle 是什么
 
-每个条目都内嵌了**该 bug 的 oracle**：它以上游 Perses 的 oracle 脚本
-（`benchmark/<bug-id>/r.sh`）为基础，把其中**互相独立的编译阶段改成并发调度**。
+每个条目都内嵌了**该 bug 的 oracle**：它以上游该 bug 的 oracle 为基础
+（Perses benchmark 条目即 `benchmark/<bug-id>/r.sh`），把其中**互相独立的编译阶段改成并发调度**。
 对于有可观察编译器诊断的 bug，oracle 还会额外要求 **bug 专属的诊断签名**
 （字面诊断子串，记录在 `metadata.json` 的 `oracle.defect_signature` 中）。
 退出码含义：

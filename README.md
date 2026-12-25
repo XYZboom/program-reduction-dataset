@@ -62,11 +62,11 @@ anywhere and its `predict.sh` still works.
 ## The oracle
 
 Every entry carries the **oracle of that bug**. It is derived from the upstream
-Perses oracle script (`benchmark/<bug-id>/r.sh`); independent compile stages are
-**scheduled concurrently**. Where the bug has an observable compiler
-diagnostic, the oracle additionally requires a **bug-specific diagnostic
-signature** (literal diagnostic substrings, recorded in `metadata.json` under
-`oracle.defect_signature`). The exit-code meaning is:
+oracle of that bug (for Perses benchmark entries, `benchmark/<bug-id>/r.sh`);
+independent compile stages are **scheduled concurrently**. Where the bug has an
+observable compiler diagnostic, the oracle additionally requires a
+**bug-specific diagnostic signature** (literal diagnostic substrings, recorded
+in `metadata.json` under `oracle.defect_signature`). The exit-code meaning is:
 
 | oracle exit | meaning |
 |---|---|

@@ -13,9 +13,9 @@
     "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
-    "repo": "https://github.com/XYZboom/perses",
-    "path": "benchmark/gcc-60452",
-    "notes": "seed program and oracle imported from the upstream perses benchmark"
+    "repo": "https://gcc.gnu.org/bugzilla/show_bug.cgi?id=60452",
+    "path": "comment 0 test case",
+    "notes": "GCC PR 60452 (rtl-optimization): wrong code at -O1 with large offsets in the frame; C test case from the bug report"
   },
   "entry_point": "predict.sh",
   "input": {
@@ -24,34 +24,30 @@
       "input/small.c"
     ],
     "sha256": {
-      "input/small.c": "2337fbfc19062d54e40d2e8b260791effe46a84021e7773489fc43a1bd93cd7d"
+      "input/small.c": "3da68fa1303eaca36c66161af34f05f2da60ba97d14d7f2c1961c85625dc3f1b"
     },
-    "note": "the upstream seed program, byte for byte"
+    "note": "the C test case from the GCC PR 60452 bug report"
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "fdc132822c78e9e9495509004099b52878c054884dbc5a86d5be1c48a3ae93c7",
-    "scheduling": "parallel+signature",
-    "source": "parallel-scheduled rewrite of benchmark/gcc-60452/r.sh with a bug-specific diagnostic signature (producer-side)",
-    "upstream_path": "benchmark/gcc-60452/r.sh",
-    "upstream_sha256": "14061962dc79d0a74c6b6912331f74247b004ffc6a87e34eeddc7f489a0d1ffe",
-    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
+    "canonical_sha256": "6660c459070b7162ca37f89048d5ec2d99f2d08582f9f8c7ccc1a229ce001b37",
+    "scheduling": "parallel",
+    "source": "derived from the GCC PR 60452 bug report (runtime SIGSEGV at -O1, fixed in GCC 4.9); parallel-scheduled single-seed oracle, corresponding to the variant half of benchmark_ppr/benchmark_ppr/gcc-60452/r.sh (producer-side)",
+    "upstream_path": "benchmark/benchmark_ppr/benchmark_ppr/gcc-60452/r.sh",
+    "upstream_sha256": "84a0dd38e4e78f88eb0ba09df26eb8de9da99311e5e85b4d9abc7b241b99979f",
+    "upstream_note": "seed from the GCC PR 60452 bug report; oracle derived from the bug report and the variant half of the PPR pair oracle",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": [],
-    "defect_signature": [
-      "in simplify_subreg, at simplify-rtx.c:5748"
-    ],
-    "signature_tier": "strong"
+    "variants": []
   },
   "files": {
-    "predict.sh": "fdc132822c78e9e9495509004099b52878c054884dbc5a86d5be1c48a3ae93c7",
-    "input/small.c": "2337fbfc19062d54e40d2e8b260791effe46a84021e7773489fc43a1bd93cd7d"
+    "predict.sh": "6660c459070b7162ca37f89048d5ec2d99f2d08582f9f8c7ccc1a229ce001b37",
+    "input/small.c": "3da68fa1303eaca36c66161af34f05f2da60ba97d14d7f2c1961c85625dc3f1b"
   }
 }
