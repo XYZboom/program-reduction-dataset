@@ -35,6 +35,8 @@ docker/                        build recipes for the oracle images
   Dockerfile.xml-base          the run-time base of the XML oracles
   Dockerfile.xml-jars          the BaseX, Saxon and resolver jars
   Dockerfile.toolchain-<set>   the toolchain set of a compiler family
+  Dockerfile.toolchain-clf     the CLF IR printer and compilers of the CLF-IR entries
+  clf-print/ClfPrint.kt        the small IR-printing helper the CLF-IR oracle calls
   Dockerfile.<entry-id>        the image of one entry
   build-toolchain.sh           builds the toolchain images
   build-all.sh                 builds the toolchain and/or entry images
@@ -42,11 +44,11 @@ docker/                        build recipes for the oracle images
   build-rust-xml-entries.sh    builds the Rust and XML entry images
 datasets/
   <compiler>/                  first level is the compiler family
-                               (clang, gcc, rust, xml)
+                               (clang, gcc, rust, xml, kotlin, groovy, scala3, javac)
     <bug-id>/                  one bug = one entry
       predict.sh               the entry's own entry point (self-contained)
       input/<seed>             the seed program the reduction starts from
-                               (small.c, mutant.rs or input.xml)
+                               (small.c, mutant.rs, input.xml or program.json)
       metadata.json            image name + id, provenance, sha256 of every file
       docker-up.sh             optional: pre-start a container pool
       docker-down.sh           optional: stop that pool
@@ -77,6 +79,15 @@ run: it must return the same verdict as the upstream script for every
 candidate. That is checked by comparing both oracles on the seed program and
 on a set of mutations of it (see *Rebuilding the dataset* below).
 
+For the **CLF-IR entries** (`kotlin`, `groovy`, `scala3`, `javac`) the oracle is
+not the upstream `r.sh`: the candidate is a CLF IR program (JSON), which the
+oracle prints to source files with the pinned CLF v0.2.0 IR printer, compiles
+with the pinned compiler of that bug, and compares the diagnostics with the
+normalized **defect signature** recorded in `metadata.json` under
+`clf.defect_signature`. The exit-code meaning is the same: 0 = the candidate
+still triggers the recorded defect, 1 = rejected (including candidates that are
+not valid IR programs).
+
 ## Step 1 — build (user side)
 
 ```bash
@@ -106,6 +117,7 @@ program-reduction/xml-jars              the BaseX, Saxon and resolver jars
 program-reduction/toolchain-xml         the toolchain set of the xml entries
 program-reduction/toolchain-clang       the toolchain set of the clang entries
 program-reduction/toolchain-gcc         the toolchain set of the gcc entries
+program-reduction/toolchain-clf         the CLF IR printer and compilers (CLF v0.2.0)
 program-reduction/<entry-id>:latest     one thin image per entry
 ```
 
@@ -184,7 +196,7 @@ Two things to know before pulling a whole set:
 
 * **Docker Hub counts a pull per image.** An anonymous client may pull 100
   images per six hours and an authenticated personal account 200, so pulling
-  all 88 entries at once can exhaust the budget of one client. Pull the
+  all 100 entries at once can exhaust the budget of one client. Pull the
   family image and the entries you need; the layers are shared, so the second
   entry image costs almost nothing.
 * **The published images are a convenience, not the contract.** The images are
@@ -232,6 +244,7 @@ entry must judge it as interesting:
 datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c   # expect exit 0
 datasets/rust/rust-44800/predict.sh datasets/rust/rust-44800/input/mutant.rs   # expect exit 0
 datasets/xml/xml-071d221-1/predict.sh datasets/xml/xml-071d221-1/input/input.xml # expect exit 0
+datasets/kotlin/kotlin-74147/predict.sh datasets/kotlin/kotlin-74147/input/program.json # expect exit 0
 ```
 
 Several `predict.sh` processes of the same entry may run at the same time: the

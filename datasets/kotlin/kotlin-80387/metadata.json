@@ -1,0 +1,66 @@
+{
+  "entry_id": "kotlin-80387",
+  "compiler": "kotlin",
+  "bug_id": "80387",
+  "language": "ir",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/kotlin-80387:latest",
+  "image_id": "sha256:d4b1ffaa598d1bd59df487989536f6ea04a3177ad7866486ed8152acd5c36a65",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.kotlin-80387",
+    "base_image": "program-reduction/toolchain-clf:latest",
+    "build_script": "docker/build-all.sh",
+    "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries"
+  },
+  "source": {
+    "repo": "https://github.com/XYZboom/DRReduceData",
+    "path": "CLF-IR/KT-80387/auto-gen/00000198dde21241.json",
+    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "notes": "the CLF-IR trigger program of KT-80387 (CLF v0.2.0)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/program.json"
+    ],
+    "sha256": {
+      "input/program.json": "1facd5fe757b064aaa295d52d1297a45ee72d598e6c21612dcac2abae5b6a4d5"
+    },
+    "note": "the CLF IR trigger program (JSON), byte for byte from the source path"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
+    "docker-up.sh": "pre-start the containers predict.sh reuses",
+    "docker-down.sh": "stop those containers again"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "b0ec790969daf7282ba359010678615e393f9c60d571055d8d9ecb3666113ebb",
+    "scheduling": "signature-check",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces the recorded defect signature",
+      "1": "rejected: candidate does not reproduce the defect or is not a valid IR program",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "variants": []
+  },
+  "clf": {
+    "version": "v0.2.0",
+    "commit": "3fba177957c2352ef43027ba1642dc8a031567da",
+    "runner": "kotlin",
+    "target": "K1Jdk8Compiler",
+    "print_language": "kotlin",
+    "kotlin_language_version": "1.9",
+    "upstream_bug": "KT-80387",
+    "defect_signature": [
+      "class 'GUX9' is not abstract and does not implement abstract base class member public abstract fun mS1wHHDC(bYvSYA: GFfuxGI, uLMcI: Cu7GAF0<Any, Any>, iGpI3C: Any): Unit defined in E5PJ"
+    ]
+  },
+  "files": {
+    "predict.sh": "b0ec790969daf7282ba359010678615e393f9c60d571055d8d9ecb3666113ebb",
+    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "input/program.json": "1facd5fe757b064aaa295d52d1297a45ee72d598e6c21612dcac2abae5b6a4d5"
+  }
+}

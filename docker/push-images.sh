@@ -50,6 +50,7 @@ LAYER_IMAGES=(
   rust-nightly-2020-10-20 rust-nightly-2020-10-21 rust-nightly-2020-10-24
   rust-nightly-2020-11-05
   toolchain-rust
+  toolchain-clf
   xml-base:22.04
   xml-jars
   toolchain-xml

@@ -1,0 +1,15 @@
+# Oracle image for kotlin-74151
+#
+# Build:
+#     docker build -t program-reduction/kotlin-74151:latest \
+#         -f docker/Dockerfile.kotlin-74151 .
+#
+# The CLF toolchain image already ships the IR printer and the compilers this
+# entry's oracle calls.
+#
+FROM program-reduction/toolchain-clf:latest
+
+LABEL program-reduction.entry="kotlin-74151"
+
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

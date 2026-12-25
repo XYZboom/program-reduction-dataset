@@ -1,0 +1,67 @@
+{
+  "entry_id": "kotlin-74174",
+  "compiler": "kotlin",
+  "bug_id": "74174",
+  "language": "ir",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/kotlin-74174:latest",
+  "image_id": "sha256:baf4957dae18124801903f45f48df7a0ea2bc7c74bb1c5414a447691337132da",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.kotlin-74174",
+    "base_image": "program-reduction/toolchain-clf:latest",
+    "build_script": "docker/build-all.sh",
+    "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries"
+  },
+  "source": {
+    "repo": "https://github.com/XYZboom/DRReduceData",
+    "path": "CLF-IR/KT-74174/ori/main.json",
+    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "notes": "the CLF-IR trigger program of KT-74174 (CLF v0.2.0)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/program.json"
+    ],
+    "sha256": {
+      "input/program.json": "d8e8a7a784ada2434c5f4ff94b0c0d6a8e76466aa93e250afd0df3e5660e2e2c"
+    },
+    "note": "the CLF IR trigger program (JSON), byte for byte from the source path"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
+    "docker-up.sh": "pre-start the containers predict.sh reuses",
+    "docker-down.sh": "stop those containers again"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "d03ceb2ec65ff44798a8a389362bd9f1ee7a2559d132cfdd69382cf1e4ad9591",
+    "scheduling": "signature-check",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces the recorded defect signature",
+      "1": "rejected: candidate does not reproduce the defect or is not a valid IR program",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "variants": []
+  },
+  "clf": {
+    "version": "v0.2.0",
+    "commit": "3fba177957c2352ef43027ba1642dc8a031567da",
+    "runner": "kotlin",
+    "target": "K2Jdk17Compiler",
+    "print_language": "kotlin",
+    "kotlin_language_version": "2.0",
+    "upstream_bug": "KT-74174",
+    "defect_signature": [
+      "inherited platform declarations clash",
+      "same JVM signature (func(LI0;Ljava/lang/Object;)Ljava/lang/Object;)"
+    ]
+  },
+  "files": {
+    "predict.sh": "d03ceb2ec65ff44798a8a389362bd9f1ee7a2559d132cfdd69382cf1e4ad9591",
+    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "input/program.json": "d8e8a7a784ada2434c5f4ff94b0c0d6a8e76466aa93e250afd0df3e5660e2e2c"
+  }
+}

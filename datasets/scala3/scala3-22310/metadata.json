@@ -1,0 +1,66 @@
+{
+  "entry_id": "scala3-22310",
+  "compiler": "scala3",
+  "bug_id": "22310",
+  "language": "ir",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/scala3-22310:latest",
+  "image_id": "sha256:1882a9ac99eeb384979b8d99abf3074404ec4ba5075712741b691ec5efb565e0",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.scala3-22310",
+    "base_image": "program-reduction/toolchain-clf:latest",
+    "build_script": "docker/build-all.sh",
+    "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries"
+  },
+  "source": {
+    "repo": "https://github.com/XYZboom/DRReduceData",
+    "path": "CLF-IR/SCALA3-22310-1/main.json",
+    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "notes": "the CLF-IR trigger program of SCALA3-22310 (CLF v0.2.0)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/program.json"
+    ],
+    "sha256": {
+      "input/program.json": "51763fde793ecf24f33deacb944b8a5e72ad36fe1f4d9457e6dd763d49553194"
+    },
+    "note": "the CLF IR trigger program (JSON), byte for byte from the source path"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
+    "docker-up.sh": "pre-start the containers predict.sh reuses",
+    "docker-down.sh": "stop those containers again"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "882a0e222c0b4e4f568cb0a46eccf031435c94998fbc9daca82583b3a0b80900",
+    "scheduling": "signature-check",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces the recorded defect signature",
+      "1": "rejected: candidate does not reproduce the defect or is not a valid IR program",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "variants": []
+  },
+  "clf": {
+    "version": "v0.2.0",
+    "commit": "3fba177957c2352ef43027ba1642dc8a031567da",
+    "runner": "scala",
+    "target": "scala2-2.13.15",
+    "print_language": "scala",
+    "kotlin_language_version": null,
+    "upstream_bug": "SCALA3-22310",
+    "defect_signature": [
+      "method owxI overrides nothing"
+    ]
+  },
+  "files": {
+    "predict.sh": "882a0e222c0b4e4f568cb0a46eccf031435c94998fbc9daca82583b3a0b80900",
+    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "input/program.json": "51763fde793ecf24f33deacb944b8a5e72ad36fe1f4d9457e6dd763d49553194"
+  }
+}

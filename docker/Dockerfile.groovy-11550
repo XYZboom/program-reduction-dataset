@@ -1,0 +1,15 @@
+# Oracle image for groovy-11550
+#
+# Build:
+#     docker build -t program-reduction/groovy-11550:latest \
+#         -f docker/Dockerfile.groovy-11550 .
+#
+# The CLF toolchain image already ships the IR printer and the compilers this
+# entry's oracle calls.
+#
+FROM program-reduction/toolchain-clf:latest
+
+LABEL program-reduction.entry="groovy-11550"
+
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

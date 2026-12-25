@@ -146,6 +146,12 @@ build_toolchain_gcc() {
     -f "${SCRIPT_DIR}/Dockerfile.toolchain-gcc" "${DATASET_ROOT}"
 }
 
+build_toolchain_clf() {
+  echo "=== Building ${REGISTRY}/toolchain-clf:latest ==="
+  docker build "${BUILD_NETWORK_ARGS[@]}" -t "${REGISTRY}/toolchain-clf:latest" \
+    -f "${SCRIPT_DIR}/Dockerfile.toolchain-clf" "${DATASET_ROOT}"
+}
+
 build_entries() {
   local dockerfile entry
   for dockerfile in "${SCRIPT_DIR}"/Dockerfile.clang-*; do
@@ -190,6 +196,7 @@ case "${1:-all}" in
     esac ;;
   toolchain) build_toolchain ;;
   toolchain-gcc) build_toolchain_gcc ;;
+  clf)       build_toolchain_clf ;;
   entries)   build_entries ;;
   all)
     build_base
@@ -197,10 +204,11 @@ case "${1:-all}" in
     build_all_gcc
     build_compcert
     build_toolchain
+    build_toolchain_clf
     build_entries
     ;;
   *)
-    echo "usage: $(basename "$0") {base|llvm|gcc|llvm-one <v>|gcc-one <v>|compcert|toolchain|entries|all}" >&2
+    echo "usage: $(basename "$0") {base|llvm|gcc|llvm-one <v>|gcc-one <v>|compcert|toolchain|clf|entries|all}" >&2
     exit 2
     ;;
 esac

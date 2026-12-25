@@ -33,6 +33,8 @@ docker/                        oracle 镜像的构建配方
   Dockerfile.xml-base          XML 类 oracle 的运行时基础镜像
   Dockerfile.xml-jars          BaseX、Saxon 与 resolver 的 jar
   Dockerfile.toolchain-<set>   某个编译器家族的工具链集合
+  Dockerfile.toolchain-clf     CLF-IR 条目的 IR 打印器与编译器（CLF v0.2.0）
+  clf-print/ClfPrint.kt        CLF-IR oracle 调用的小型 IR 打印辅助程序
   Dockerfile.<entry-id>        单个条目的镜像
   build-toolchain.sh           构建工具链镜像
   build-all.sh                 构建工具链和/或条目镜像
@@ -40,11 +42,11 @@ docker/                        oracle 镜像的构建配方
   build-rust-xml-entries.sh    构建 Rust 与 XML 的条目镜像
 datasets/
   <compiler>/                  一级目录 = 编译器家族
-                               （clang / gcc / rust / xml）
+                               （clang / gcc / rust / xml / kotlin / groovy / scala3 / javac）
     <bug-id>/                  一个 bug = 一个条目
       predict.sh               条目自己的入口（自包含）
       input/<seed>             缩减起点程序
-                               （small.c / mutant.rs / input.xml）
+                               （small.c / mutant.rs / input.xml / program.json）
       metadata.json            镜像名与镜像 ID、出处、全部文件 sha256
       docker-up.sh             可选：预热容器池
       docker-down.sh           可选：停掉该容器池
@@ -69,6 +71,12 @@ datasets/
 （`oracle.scheduling`），可与上游 benchmark 对齐核对。并发版 oracle 只允许改变**检查项何时跑**，
 判决必须与上游脚本逐条一致；这一点由「同一种子 + 若干变异体上比较两个 oracle 的判决」来验证
 （见下文 *重建数据集*）。
+
+对 **CLF-IR 条目**（`kotlin`、`groovy`、`scala3`、`javac`），oracle 不是上游
+`r.sh`：候选是 CLF IR 程序（JSON），oracle 用钉死的 CLF v0.2.0 IR 打印器把它
+打印成源文件，用该 bug 对应的钉死编译器编译，再把诊断信息与 `metadata.json`
+里 `clf.defect_signature` 记录的归一化**缺陷签名**比较。退出码含义相同：
+0 = 候选仍触发所记录的缺陷，1 = 拒绝（包括不是合法 IR 程序的候选）。
 
 ## 第一步：用户构建（镜像）
 
@@ -163,7 +171,7 @@ tag 就是本地镜像名去掉 `program-reduction/` 前缀。条目镜像只是
 拉整套之前有两点要知道：
 
 * **Docker Hub 按镜像计拉取次数。** 匿名客户端每 6 小时 100 次，已登录的个人
-  账号 200 次，所以一次性拉全部 88 个条目可能把一个客户端的额度用光。拉家族
+  账号 200 次，所以一次性拉全部 100 个条目可能把一个客户端的额度用光。拉家族
   镜像和自己要用的条目即可；层是共享的，第二个条目镜像几乎不占带宽。
 * **已发布的镜像只是便利，不是契约。** 镜像由 `docker/` 里的配方从钉死的
   源码重建，`metadata.json` 里的镜像名与镜像 ID 才是构建要复现的东西。

@@ -54,6 +54,7 @@ build_toolchains() {
   "${SCRIPT_DIR}/build-toolchain.sh" gcc
   "${SCRIPT_DIR}/build-toolchain.sh" compcert
   "${SCRIPT_DIR}/build-toolchain.sh" toolchain
+  "${SCRIPT_DIR}/build-toolchain.sh" clf
 }
 
 build_entries() {

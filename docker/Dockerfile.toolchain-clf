@@ -1,0 +1,60 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8
+
+ARG JDK17_PACKAGE=openjdk-17-jdk-headless=17.0.21.1+2-1~22.04.1
+ARG CLF_COMMIT=3fba177957c2352ef43027ba1642dc8a031567da
+ARG TREE_GENERATOR_URL=https://github.com/XYZboom/CrossLangFuzzer/releases/download/dev-ef4368/tree-generator-common.jar
+ARG TREE_GENERATOR_SHA256=45c4913ad661cbef4aacade3b8dd16c4b4c5ad784ad8b047173a78a860408e13
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      git \
+      unzip \
+      "${JDK17_PACKAGE}"; \
+    rm -rf /var/lib/apt/lists/*
+
+# Build CrossLangFuzzer at the pinned commit.  The IR printer and the runner
+# libraries are what the oracles need; the gradle build also resolves the
+# Kotlin compiler, Groovy and Scala jars that the runners compile with.
+RUN set -eux; \
+    git clone https://github.com/XYZboom/CrossLangFuzzer.git /opt/clf-src; \
+    cd /opt/clf-src; \
+    git checkout "${CLF_COMMIT}"; \
+    mkdir -p libs; \
+    curl -fsSL -o libs/tree-generator-common.jar "${TREE_GENERATOR_URL}"; \
+    echo "${TREE_GENERATOR_SHA256}  libs/tree-generator-common.jar" | sha256sum -c -; \
+    ./gradlew --no-daemon :runners:kotlin-runner:installDist :runners:groovy-runner:installDist :runners:scala-runner:installDist
+
+# Assemble the oracle toolchain: one lib dir with the CLF classes and their
+# runtime dependencies, the Groovy compiler the Groovy family compiles with,
+# and the Scala 2.13 compiler the Scala family compiles with.
+RUN set -eux; \
+    mkdir -p /opt/clf/lib /opt/clf/groovy /opt/clf/scala; \
+    cp /opt/clf-src/runners/kotlin-runner/build/install/kotlin-runner/lib/*.jar /opt/clf/lib/; \
+    cp /opt/clf-src/runners/groovy-runner/src/main/resources/groovyJars/groovy-4.0.24.jar /opt/clf/groovy/; \
+    cp /opt/clf-src/runners/scala-runner/build/install/scala-runner/lib/scala-compiler-2.13.15.jar \
+       /opt/clf-src/runners/scala-runner/build/install/scala-runner/lib/scala-library-2.13.15.jar \
+       /opt/clf-src/runners/scala-runner/build/install/scala-runner/lib/scala-reflect-2.13.15.jar /opt/clf/scala/; \
+    rm -rf /opt/clf-src
+
+COPY docker/clf-print/ClfPrint.kt /opt/clf/ClfPrint.kt
+
+RUN set -eux; \
+    cd /opt/clf; \
+    LIB=$(ls /opt/clf/lib/*.jar | paste -sd:); \
+    java -cp "${LIB}" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+      -no-stdlib -no-reflect -jvm-target 1.8 -classpath "${LIB}" \
+      -d /opt/clf/clf-print.jar ClfPrint.kt; \
+    rm -f /opt/clf/ClfPrint.kt
+
+ENV CLF_HOME=/opt/clf \
+    JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+
+WORKDIR /results
+ENTRYPOINT ["/bin/bash"]

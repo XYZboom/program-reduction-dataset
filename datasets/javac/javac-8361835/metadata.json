@@ -1,0 +1,67 @@
+{
+  "entry_id": "javac-8361835",
+  "compiler": "javac",
+  "bug_id": "8361835",
+  "language": "ir",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/javac-8361835:latest",
+  "image_id": "sha256:ba68c01f90116ab3b9321f77116c80e98aa621f31d741ac92a83556fdb1dbc04",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.javac-8361835",
+    "base_image": "program-reduction/toolchain-clf:latest",
+    "build_script": "docker/build-all.sh",
+    "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries"
+  },
+  "source": {
+    "repo": "https://github.com/XYZboom/DRReduceData",
+    "path": "CLF-IR/JDK-8361835-1/main.json",
+    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "notes": "the CLF-IR trigger program of JDK-8361835 (CLF v0.2.0)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/program.json"
+    ],
+    "sha256": {
+      "input/program.json": "f4dcf6ca44418fed1331297472bffe836c2927902420dac876ed7ae1c9e2fa7d"
+    },
+    "note": "the CLF IR trigger program (JSON), byte for byte from the source path"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
+    "docker-up.sh": "pre-start the containers predict.sh reuses",
+    "docker-down.sh": "stop those containers again"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "58c62ed61f118271c613e7faec2b5566ab0fe40ceceffb3836476e3f401d7f20",
+    "scheduling": "signature-check",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces the recorded defect signature",
+      "1": "rejected: candidate does not reproduce the defect or is not a valid IR program",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "variants": []
+  },
+  "clf": {
+    "version": "v0.2.0",
+    "commit": "3fba177957c2352ef43027ba1642dc8a031567da",
+    "runner": "kotlin",
+    "target": "K2Jdk17Compiler(Java)",
+    "print_language": "kotlin",
+    "kotlin_language_version": null,
+    "upstream_bug": "JDK-8361835",
+    "defect_signature": [
+      "RkHi",
+      "is not within bounds of type-variable"
+    ]
+  },
+  "files": {
+    "predict.sh": "58c62ed61f118271c613e7faec2b5566ab0fe40ceceffb3836476e3f401d7f20",
+    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
+    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "input/program.json": "f4dcf6ca44418fed1331297472bffe836c2927902420dac876ed7ae1c9e2fa7d"
+  }
+}
