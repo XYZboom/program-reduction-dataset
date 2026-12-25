@@ -15,9 +15,8 @@ DRReduce，或一个普通 shell 循环——都能直接驱动它。
 1. **用户构建**：oracle 镜像的构建配方，位于 `docker/`。
 2. **用户使用**：条目与判定脚本，位于 `datasets/`。
 
-只有**数据集生产者**才需要的东西一律不在本仓库：导入脚本、条目 schema、索引 manifest、
-设计说明、轨迹抽取脚本全部放在独立的 `reduction-dataset-tools` 仓库。因此本仓库的
-一份 checkout 就是使用者所需的全部内容，不含任何构建期残留。
+只有**数据集生产者**才需要的东西一律不在本仓库。因此本仓库的一份 checkout
+就是使用者所需的全部内容，不含任何构建期残留。
 
 ## 目录布局
 
@@ -265,8 +264,7 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 2. 条目的 oracle 与上游 Perses oracle 在同一候选上判决不一致；
 3. `metadata.json` 里记录的 sha256 与实际文件不再相符。
 
-遇到这类问题，请连同失败的命令与输出一起报告；修复应落在生产者侧的
-`reduction-dataset-tools` 仓库，而不是手改条目。
+遇到这类问题，请连同失败的命令与输出一起报告；不要手改条目。
 
 ## 出处
 
@@ -283,24 +281,7 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 `metadata.json` 还记录了条目目录下每个文件的 sha256，使用者据此可以确认手上的条目
 就是数据集发出的那一份。
 
-## 重建数据集（生产者侧，不在本仓库）
+## 重建数据集
 
-辅助脚本放在独立的
-**[`reduction-dataset-tools`](https://github.com/XYZboom/reduction-dataset-tools)** 仓库，
-通过 `DATASET_ROOT` 指向本仓库（指向本仓库的检出目录）：
-
-```bash
-git clone https://github.com/XYZboom/reduction-dataset-tools.git
-cd reduction-dataset-tools
-export DATASET_ROOT=/path/to/program-reduction-dataset
-python3 generate_entries.py \
-    --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
-python3 scripts/gen_rust_xml_oracles.py   # 两族的并发版 oracle
-python3 scripts/gen_rust_xml_entries.py --family rust
-python3 scripts/gen_rust_xml_entries.py --family xml
-python3 update_entry.py --entry clang-22382
-python3 build_manifest.py
-python3 validate_dataset.py
-python3 check_entries.py --jobs 8      # 每个条目都必须复现它自己的缺陷
-python3 check_equivalence.py --jobs 8  # 并发版 oracle 必须与上游判决一致
-```
+从上游源码重建数据集是生产者侧的任务，不属于本仓库；本仓库的一份 checkout
+对使用者是自包含的。

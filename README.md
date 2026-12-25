@@ -16,11 +16,9 @@ Exactly two things, both of them needed by a **user** of the dataset:
 1. **Build (user side)** — the recipe for the oracle images: `docker/`.
 2. **Use (user side)** — the entries and their judging script: `datasets/`.
 
-Nothing that only the *dataset producer* needs lives here. The importer, the
-entry schema, the index manifest, the design notes and the trajectory
-extraction scripts are **not** in this repository; they live in the separate
-`reduction-dataset-tools` repository. A checkout of this repository is
-therefore exactly what a user needs, with no build-time leftovers.
+Nothing that only the *dataset producer* needs lives here. A checkout of this
+repository is therefore exactly what a user needs, with no build-time
+leftovers.
 
 ## Layout
 
@@ -294,8 +292,7 @@ dataset itself, and it has to be backed by evidence:
    candidate, or
 3. the sha256 recorded in `metadata.json` no longer matches the file.
 
-Report such a problem with the failing command and its output; the fix belongs
-in the producer-side tools (`reduction-dataset-tools`), not in a hand edit of
+Report such a problem with the failing command and its output; do not hand-edit
 the entry.
 
 ## Provenance
@@ -313,25 +310,7 @@ Every entry records where it came from in `metadata.json`:
 The entry's `metadata.json` also records the sha256 of every file in the entry
 directory, so a user can check that the entry is the one the dataset shipped.
 
-## Rebuilding the dataset (producer side, not part of this repository)
+## Rebuilding the dataset
 
-The helper scripts live in the separate
-**[`reduction-dataset-tools`](https://github.com/XYZboom/reduction-dataset-tools)**
-repository, which reaches this repository through the `DATASET_ROOT`
-environment variable (a checkout of this repository):
-
-```bash
-git clone https://github.com/XYZboom/reduction-dataset-tools.git
-cd reduction-dataset-tools
-export DATASET_ROOT=/path/to/program-reduction-dataset
-python3 generate_entries.py \
-    --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
-python3 scripts/gen_rust_xml_oracles.py   # the parallel oracles of the two families
-python3 scripts/gen_rust_xml_entries.py --family rust
-python3 scripts/gen_rust_xml_entries.py --family xml
-python3 update_entry.py --entry clang-22382
-python3 build_manifest.py
-python3 validate_dataset.py
-python3 check_entries.py --jobs 8      # every entry must reproduce its defect
-python3 check_equivalence.py --jobs 8  # every parallel oracle must decide like the upstream one
-```
+Rebuilding the dataset from upstream sources is a producer-side task and is not
+part of this repository; a checkout is self-contained for users.
