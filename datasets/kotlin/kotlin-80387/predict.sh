@@ -74,7 +74,7 @@ set -u
 CANDIDATE="candidate.json"
 FAMILY="kotlin"
 SIGNATURE=(
-  'is not abstract and does not implement abstract base class member'
+  'is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\(.*\): Unit defined in'
 )
 
 JAVA=/usr/lib/jvm/java-17-openjdk-amd64/bin/java

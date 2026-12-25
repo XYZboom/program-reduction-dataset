@@ -74,7 +74,7 @@ set -u
 CANDIDATE="candidate.json"
 FAMILY="kotlin"
 SIGNATURE=(
-  'must override .* because it inherits many implementations of it'
+  'must override public open fun '
 )
 
 JAVA=/usr/lib/jvm/java-17-openjdk-amd64/bin/java

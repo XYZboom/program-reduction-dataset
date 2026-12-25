@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "92ec06907662805733fdb29cccb06776f6a5dca8f8206a9110d8fc7f844c56c6",
+    "canonical_sha256": "4aa1bd3b368e712932e79a076b83950031835f440096ef94de7e9815a8d6dda4",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,11 +54,11 @@
     "kotlin_language_version": "1.9",
     "upstream_bug": "KT-74151",
     "defect_signature": [
-      "must override .* because it inherits many implementations of it"
+      "must override public open fun "
     ]
   },
   "files": {
-    "predict.sh": "92ec06907662805733fdb29cccb06776f6a5dca8f8206a9110d8fc7f844c56c6",
+    "predict.sh": "4aa1bd3b368e712932e79a076b83950031835f440096ef94de7e9815a8d6dda4",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "116563de774a8ae6a2ff2e67bb2793360bf4c03436e19c673414805c0fffcc0a"

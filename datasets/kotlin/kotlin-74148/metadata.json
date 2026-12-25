@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "4016b28cf83f8acb1337b27dbc877769b2320b17393edcead75a6b6840002dc3",
+    "canonical_sha256": "3dc022c2a19a08343f717359f6d84ce6c443d86c50ff69469d4dca515a659573",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,11 +54,11 @@
     "kotlin_language_version": "1.9",
     "upstream_bug": "KT-74148",
     "defect_signature": [
-      "is not abstract and does not implement abstract base class member"
+      "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\([^?&)]*\\): Any defined in"
     ]
   },
   "files": {
-    "predict.sh": "4016b28cf83f8acb1337b27dbc877769b2320b17393edcead75a6b6840002dc3",
+    "predict.sh": "3dc022c2a19a08343f717359f6d84ce6c443d86c50ff69469d4dca515a659573",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "52129df62ebb4ca2dbb19480470f5f9bdf863dc4feb8ae46d933696f22877bc2"
