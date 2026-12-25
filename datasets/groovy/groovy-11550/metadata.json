@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "60fefeeb2ec3ef4597c69e74b9f7b3db71916d0d5e7a441e88baacbf9596428b",
+    "canonical_sha256": "80f48651db7f78d91ec4c1ec45770ededc346d0e07d5ac5d4d090c2cb404d95e",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,12 +54,11 @@
     "kotlin_language_version": null,
     "upstream_bug": "GROOVY-11550",
     "defect_signature": [
-      "The return type of java.lang.Object cbnQTZ",
-      "is incompatible with java.lang.Void"
+      "The return type of .* is incompatible with"
     ]
   },
   "files": {
-    "predict.sh": "60fefeeb2ec3ef4597c69e74b9f7b3db71916d0d5e7a441e88baacbf9596428b",
+    "predict.sh": "80f48651db7f78d91ec4c1ec45770ededc346d0e07d5ac5d4d090c2cb404d95e",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "cf65ccbedd07de3e33e7e03018b0cda8c04b34ffdfbd4e33727b1089f3d313ee"

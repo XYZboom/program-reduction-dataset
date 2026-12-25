@@ -83,7 +83,8 @@ For the **CLF-IR entries** (`kotlin`, `groovy`, `scala3`, `javac`) the oracle is
 not the upstream `r.sh`: the candidate is a CLF IR program (JSON), which the
 oracle prints to source files with the pinned CLF v0.2.0 IR printer, compiles
 with the pinned compiler of that bug, and compares the diagnostics with the
-normalized **defect signature** recorded in `metadata.json` under
+normalized **defect signature** (a regular expression over the compiler
+diagnostic, with no program identifiers) recorded in `metadata.json` under
 `clf.defect_signature`. The exit-code meaning is the same: 0 = the candidate
 still triggers the recorded defect, 1 = rejected (including candidates that are
 not valid IR programs).

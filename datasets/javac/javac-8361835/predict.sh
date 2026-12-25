@@ -67,14 +67,13 @@ run_oracle() {
 # The candidate is an IR program (JSON) of the cross-language fuzzer CLF.  The
 # oracle prints it to source files with the pinned CLF IR printer, compiles the
 # sources with the pinned compiler of the bug and checks the normalized defect
-# signature.  Exit codes: 0 = the candidate still triggers this defect;
+# signature (regular expressions, no program identifiers).  Exit codes: 0 = the candidate still triggers this defect;
 # 1 = it does not; 125 = the check could not be carried out.
 set -u
 
 CANDIDATE="candidate.json"
 FAMILY="javac"
 SIGNATURE=(
-  'RkHi'
   'is not within bounds of type-variable'
 )
 
@@ -150,8 +149,8 @@ case "$FAMILY" in
 esac
 
 ok=1
-for token in "${SIGNATURE[@]}"; do
-  if ! printf '%s' "$OUT" | grep -Fq -- "$token"; then
+for pattern in "${SIGNATURE[@]}"; do
+  if ! printf '%s' "$OUT" | grep -Eq -- "$pattern"; then
     ok=0
   fi
 done

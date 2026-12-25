@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "b0ec790969daf7282ba359010678615e393f9c60d571055d8d9ecb3666113ebb",
+    "canonical_sha256": "6aea814475dd3b4315cf4d0dcb2ef051ece9c90a54ccf5ee24da0e8cf8a398eb",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,11 +54,11 @@
     "kotlin_language_version": "1.9",
     "upstream_bug": "KT-80387",
     "defect_signature": [
-      "class 'GUX9' is not abstract and does not implement abstract base class member public abstract fun mS1wHHDC(bYvSYA: GFfuxGI, uLMcI: Cu7GAF0<Any, Any>, iGpI3C: Any): Unit defined in E5PJ"
+      "is not abstract and does not implement abstract base class member"
     ]
   },
   "files": {
-    "predict.sh": "b0ec790969daf7282ba359010678615e393f9c60d571055d8d9ecb3666113ebb",
+    "predict.sh": "6aea814475dd3b4315cf4d0dcb2ef051ece9c90a54ccf5ee24da0e8cf8a398eb",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "1facd5fe757b064aaa295d52d1297a45ee72d598e6c21612dcac2abae5b6a4d5"

@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "58c62ed61f118271c613e7faec2b5566ab0fe40ceceffb3836476e3f401d7f20",
+    "canonical_sha256": "36ace7931556753af0fc52bf03e2a8231cd53c4664880f50934b88810c05314a",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,12 +54,11 @@
     "kotlin_language_version": null,
     "upstream_bug": "JDK-8361835",
     "defect_signature": [
-      "RkHi",
       "is not within bounds of type-variable"
     ]
   },
   "files": {
-    "predict.sh": "58c62ed61f118271c613e7faec2b5566ab0fe40ceceffb3836476e3f401d7f20",
+    "predict.sh": "36ace7931556753af0fc52bf03e2a8231cd53c4664880f50934b88810c05314a",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "f4dcf6ca44418fed1331297472bffe836c2927902420dac876ed7ae1c9e2fa7d"

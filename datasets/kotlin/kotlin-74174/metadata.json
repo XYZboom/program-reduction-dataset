@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "d03ceb2ec65ff44798a8a389362bd9f1ee7a2559d132cfdd69382cf1e4ad9591",
+    "canonical_sha256": "6f61ca9d22f3fcb71b8ce0add786900192f79037ac901b5cc38ef9a0eb0322ad",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,12 +54,11 @@
     "kotlin_language_version": "2.0",
     "upstream_bug": "KT-74174",
     "defect_signature": [
-      "inherited platform declarations clash",
-      "same JVM signature (func(LI0;Ljava/lang/Object;)Ljava/lang/Object;)"
+      "inherited platform declarations clash"
     ]
   },
   "files": {
-    "predict.sh": "d03ceb2ec65ff44798a8a389362bd9f1ee7a2559d132cfdd69382cf1e4ad9591",
+    "predict.sh": "6f61ca9d22f3fcb71b8ce0add786900192f79037ac901b5cc38ef9a0eb0322ad",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "d8e8a7a784ada2434c5f4ff94b0c0d6a8e76466aa93e250afd0df3e5660e2e2c"

@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "de9757dd2a59e262dc7661619f91a15129f36c45a71fd896bd1c29e8fca168ab",
+    "canonical_sha256": "27a6dec1259c70a236c078a6f8873981bf7edb44bcb424efd54c65c126e21359",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,11 +54,11 @@
     "kotlin_language_version": "1.9",
     "upstream_bug": "KT-74147",
     "defect_signature": [
-      "type parameter T0 of 'I1' has inconsistent values: I0, A2"
+      "type parameter .* has inconsistent values"
     ]
   },
   "files": {
-    "predict.sh": "de9757dd2a59e262dc7661619f91a15129f36c45a71fd896bd1c29e8fca168ab",
+    "predict.sh": "27a6dec1259c70a236c078a6f8873981bf7edb44bcb424efd54c65c126e21359",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "1c651fb2130410be1898d45def46a91bcf956c5e71744b243ef54c3ba1b51e60"

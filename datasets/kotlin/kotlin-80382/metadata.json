@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "6e35f2f0bc325746b73f50f94962f75efebd19746940df57c4285ceccf1d8ef7",
+    "canonical_sha256": "3e621665fc6413c32d1df012a772479847b3106d577832216e0273593f175fcf",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,11 +54,11 @@
     "kotlin_language_version": "1.9",
     "upstream_bug": "KT-80382",
     "defect_signature": [
-      "class 'WON9n1' is not abstract and does not implement abstract base class member public abstract fun tPRgvW(xuv: D6Pb?, z8XRyzQ: UIqj3y8?, aTQFW6: T6 & Any): Any defined in YEMgtn"
+      "is not abstract and does not implement abstract base class member"
     ]
   },
   "files": {
-    "predict.sh": "6e35f2f0bc325746b73f50f94962f75efebd19746940df57c4285ceccf1d8ef7",
+    "predict.sh": "3e621665fc6413c32d1df012a772479847b3106d577832216e0273593f175fcf",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "d87d01748946826bb0ae8be43a43e52c536b4c643c49b21395781e08d02842fb"

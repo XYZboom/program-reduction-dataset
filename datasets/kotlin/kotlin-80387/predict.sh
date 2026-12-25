@@ -67,14 +67,14 @@ run_oracle() {
 # The candidate is an IR program (JSON) of the cross-language fuzzer CLF.  The
 # oracle prints it to source files with the pinned CLF IR printer, compiles the
 # sources with the pinned compiler of the bug and checks the normalized defect
-# signature.  Exit codes: 0 = the candidate still triggers this defect;
+# signature (regular expressions, no program identifiers).  Exit codes: 0 = the candidate still triggers this defect;
 # 1 = it does not; 125 = the check could not be carried out.
 set -u
 
 CANDIDATE="candidate.json"
 FAMILY="kotlin"
 SIGNATURE=(
-  'class '\''GUX9'\'' is not abstract and does not implement abstract base class member public abstract fun mS1wHHDC(bYvSYA: GFfuxGI, uLMcI: Cu7GAF0<Any, Any>, iGpI3C: Any): Unit defined in E5PJ'
+  'is not abstract and does not implement abstract base class member'
 )
 
 JAVA=/usr/lib/jvm/java-17-openjdk-amd64/bin/java
@@ -149,8 +149,8 @@ case "$FAMILY" in
 esac
 
 ok=1
-for token in "${SIGNATURE[@]}"; do
-  if ! printf '%s' "$OUT" | grep -Fq -- "$token"; then
+for pattern in "${SIGNATURE[@]}"; do
+  if ! printf '%s' "$OUT" | grep -Eq -- "$pattern"; then
     ok=0
   fi
 done

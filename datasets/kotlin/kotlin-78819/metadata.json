@@ -36,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "4e74f84d5875691bac3622687eb84766505584a0b8d6baee5327d955dc7b6b03",
+    "canonical_sha256": "a8676eec571b9d3ebc11954311cfc15b4afc8b4fd1f858bb0a3f5a3e85784a96",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -54,11 +54,11 @@
     "kotlin_language_version": "2.0",
     "upstream_bug": "KT-78819",
     "defect_signature": [
-      "class 'A5' is not abstract and does not implement abstract member:"
+      "is not abstract and does not implement abstract member:"
     ]
   },
   "files": {
-    "predict.sh": "4e74f84d5875691bac3622687eb84766505584a0b8d6baee5327d955dc7b6b03",
+    "predict.sh": "a8676eec571b9d3ebc11954311cfc15b4afc8b4fd1f858bb0a3f5a3e85784a96",
     "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
     "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
     "input/program.json": "660bd99cda7faa6669275786509f2b8c0dbbc452a571fe306cae1b5f89a824c4"
