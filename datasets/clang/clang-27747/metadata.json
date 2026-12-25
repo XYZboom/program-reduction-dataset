@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8d5021c4a34321df12132359c14e48015c709be7b122bc3bb5304ac9a02fcbeb",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/clang-27747/r.sh (producer-side)",
+    "canonical_sha256": "66cc023dc6856d09e59a958bf70044032e72a2f1f77c8a777431b5d2cae76462",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/clang-27747/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/clang-27747/r.sh",
     "upstream_sha256": "5e9193506c9cb679e69c9ec0bd6c53b2e48ec9a6ea00c49c078c4f669cadbef7",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "DELETED_NODE in CSEMap!"
+    ],
+    "signature_tier": "strong"
   },
   "files": {
-    "predict.sh": "8d5021c4a34321df12132359c14e48015c709be7b122bc3bb5304ac9a02fcbeb",
+    "predict.sh": "66cc023dc6856d09e59a958bf70044032e72a2f1f77c8a777431b5d2cae76462",
     "input/small.c": "47a718ce4835b0331501b48c88c867657619e70fe36484069dcf2ebd33930e2a"
   }
 }

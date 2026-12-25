@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "e7f207d2a914e2a6de7b2f390462578875692d6d8360e753189e2305689a0de1",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/clang-22704/r.sh (producer-side)",
+    "canonical_sha256": "5fd193778aef512dd0a1720a561719f69f141abbfdb5801b0e0ed05e1d00a1b5",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/clang-22704/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/clang-22704/r.sh",
     "upstream_sha256": "c12002fc9e2729d85d49e35cdc1e9403b68a6de2fd14d22f7a5d13b4444f80cb",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "isa<> used on a null pointer"
+    ],
+    "signature_tier": "strong"
   },
   "files": {
-    "predict.sh": "e7f207d2a914e2a6de7b2f390462578875692d6d8360e753189e2305689a0de1",
+    "predict.sh": "5fd193778aef512dd0a1720a561719f69f141abbfdb5801b0e0ed05e1d00a1b5",
     "input/small.c": "8feb2b6d250fbfa6b5fb93f8f9fa38e4fda61137121c08645db5f4f4f2ac2e7d"
   }
 }

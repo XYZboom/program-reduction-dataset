@@ -61,12 +61,12 @@ anywhere and its `predict.sh` still works.
 
 ## The oracle
 
-Every entry carries the **oracle of that bug** — the upstream Perses oracle
-script (`benchmark/<bug-id>/r.sh`) with its independent compile stages
-**scheduled concurrently**. The checks, their order of meaning and their
-exit-code meaning are the upstream ones; only the scheduling changed. The
-oracle is embedded in the entry's `predict.sh` and written to `r.sh` inside
-the container:
+Every entry carries the **oracle of that bug**. It is derived from the upstream
+Perses oracle script (`benchmark/<bug-id>/r.sh`); independent compile stages are
+**scheduled concurrently**. Where the bug has an observable compiler
+diagnostic, the oracle additionally requires a **bug-specific diagnostic
+signature** (literal diagnostic substrings, recorded in `metadata.json` under
+`oracle.defect_signature`). The exit-code meaning is:
 
 | oracle exit | meaning |
 |---|---|
@@ -74,12 +74,10 @@ the container:
 | 1 | the candidate does not reproduce the defect (rejected) |
 
 `metadata.json` records the sha256 of the upstream script
-(`oracle.upstream_sha256`) and the scheduling of the oracle
-(`oracle.scheduling`), so an entry can be checked against the upstream
-benchmark. The parallel oracle is only allowed to change *when* the checks
-run: it must return the same verdict as the upstream script for every
-candidate. That equivalence check is a producer-side check and is not part of
-this repository.
+(`oracle.upstream_sha256`), the scheduling of the oracle
+(`oracle.scheduling`) and, when present, the diagnostic signature
+(`oracle.defect_signature`). The upstream script is kept as provenance; an
+entry's oracle may add checks beyond the upstream script.
 
 For the **CLF-IR entries** (`kotlin`, `groovy`, `scala3`, `javac`) the oracle is
 not the upstream `r.sh`: the candidate is a CLF IR program (JSON), which the
@@ -311,9 +309,7 @@ dataset itself, and it has to be backed by evidence:
 1. the entry no longer reproduces its own defect
    (`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/<seed>`
    no longer exits 0), or
-2. the entry's oracle disagrees with the upstream Perses oracle on the same
-   candidate, or
-3. the sha256 recorded in `metadata.json` no longer matches the file.
+2. the sha256 recorded in `metadata.json` no longer matches the file.
 
 Report such a problem with the failing command and its output; do not hand-edit
 the entry.

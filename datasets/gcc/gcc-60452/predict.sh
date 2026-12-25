@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/gcc-60452/r.sh; embedded oracle sha256 302d3b18ce9cf027e1b545ee4430ee39dfbd977ea95515ffc2a813ec331d8a42), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/gcc-60452/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 aaa580d948aa6b02f6a4fb358b0591beddb3c4d340af357dff12db476ae7ecd5),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -66,11 +66,11 @@ run_oracle() {
 
 # Parallel-scheduled oracle for gcc-60452.
 #
-# The checks are the upstream benchmark oracle of this bug
-# (benchmark/gcc-60452/r.sh); only the scheduling changes: the
-# independent stages run concurrently.  Every stage runs in its
-# own temporary directory, because the upstream stages share the
-# names t, out0.txt, out1.txt and out2.txt.
+# Derived from the upstream Perses oracle benchmark/gcc-60452/r.sh; the independent
+# stages run concurrently and a bug-specific diagnostic signature is enforced
+# in addition to the upstream generic checks.  Every stage runs in its own
+# temporary directory, because the upstream stages share the names t, out0.txt,
+# out1.txt and out2.txt.
 #
 # exit 0 -- the candidate still reproduces the defect
 # exit 1 -- the candidate does not reproduce the defect
@@ -256,6 +256,7 @@ check_bad_cc1() {
       && ! grep 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt > /dev/null; then
         return 1
     fi
+    grep -qF 'in simplify_subreg, at simplify-rtx.c:5748' out2.txt || return 1
 }
 
 

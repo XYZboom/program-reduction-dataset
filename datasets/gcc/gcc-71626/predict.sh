@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/gcc-71626/r.sh; embedded oracle sha256 ef8a3bb42657ddf03f8aab9c44c1477744dcc0e2e6b933c9cc8ec6a27324cec4), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/gcc-71626/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 2c15171ad6fa8b2e99069780737f113d2207639dbdb74d8122704a866ba987f5),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -68,8 +68,9 @@ run_oracle() {
 # Upstream source: benchmark/gcc-71626/r.sh
 # This bug has no reference build and no sanity stage: the GOODCC and
 # BADCC compile stages are independent, so they run concurrently.
-# Every upstream check and rejection condition is kept verbatim
-# (including the WHICH / GOODCOMP switches).
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks
+# (the WHICH / GOODCOMP switches are kept).
 
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 ulimit -t 60
@@ -166,7 +167,7 @@ check_bad_cc() {
           exit 1
         fi
       else # gcc
-        if ! grep 'internal compiler error: in output_constant_pool_2' out2.txt; then
+        if ! grep -F 'internal compiler error: in output_constant_pool_2, at varasm.c:3816' out2.txt; then
           exit 1
         fi
       fi

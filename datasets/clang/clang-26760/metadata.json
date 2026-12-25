@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8f3ddffc73de1a25bd425b72cefb1e74890316fe69b9e247d1e77d312782cf99",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/clang-26760/r.sh (producer-side)",
+    "canonical_sha256": "3db0e200a31852fabfc29d0c327b790a9c700087dc5afeca17c19e654d4c072c",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/clang-26760/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/clang-26760/r.sh",
     "upstream_sha256": "7e49cc0293e2f2d05c546a2899e6198d728146fb2b43183f89ffb17ac3ff7e79",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "Invalid shift amount"
+    ],
+    "signature_tier": "strong"
   },
   "files": {
-    "predict.sh": "8f3ddffc73de1a25bd425b72cefb1e74890316fe69b9e247d1e77d312782cf99",
+    "predict.sh": "3db0e200a31852fabfc29d0c327b790a9c700087dc5afeca17c19e654d4c072c",
     "input/small.c": "96c540980420f207f73f50b5143deb12fce26d7c5766c7f51c2043e7d7d38460"
   }
 }

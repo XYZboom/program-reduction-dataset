@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "1eb69a83a8145413937f50c8d555d45fa3b10b8b03d74d3a3e0aaaac66fa158e",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/gcc-61917/r.sh (producer-side)",
+    "canonical_sha256": "b9dc7c3df581ff56d2dd30a851399ed5d9048b59757fe08a09114e5eaffa665e",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/gcc-61917/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/gcc-61917/r.sh",
     "upstream_sha256": "21ffb70e7307c01b646623c92c00e5796fa75fb6fdbd9c48a14e86c5c556d3f2",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "in vectorizable_reduction, at tree-vect-loop.c:4907"
+    ],
+    "signature_tier": "strong"
   },
   "files": {
-    "predict.sh": "1eb69a83a8145413937f50c8d555d45fa3b10b8b03d74d3a3e0aaaac66fa158e",
+    "predict.sh": "b9dc7c3df581ff56d2dd30a851399ed5d9048b59757fe08a09114e5eaffa665e",
     "input/small.c": "a8e918a436ab51e2c0b639cec47eb05dcf5d490f51783bda2e266438f9324ccc"
   }
 }

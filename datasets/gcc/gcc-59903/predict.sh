@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/gcc-59903/r.sh; embedded oracle sha256 bd9b71e59247975d02839c8d1a52d6caea023e8276662ba4210d7469c7478efb), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/gcc-59903/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 63ae72ff52baa6f64893a60f98a0ba52e4a70b6cbd6ce55da717d6f809d52779),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -66,11 +66,11 @@ run_oracle() {
 
 # Parallel-scheduled oracle for gcc-59903.
 #
-# The checks are the upstream benchmark oracle of this bug
-# (benchmark/gcc-59903/r.sh); only the scheduling changes: the
-# independent stages run concurrently.  Every stage runs in its
-# own temporary directory, because the upstream stages share the
-# names t, out0.txt, out1.txt and out2.txt.
+# Derived from the upstream Perses oracle benchmark/gcc-59903/r.sh; the independent
+# stages run concurrently and a bug-specific diagnostic signature is enforced
+# in addition to the upstream generic checks.  Every stage runs in its own
+# temporary directory, because the upstream stages share the names t, out0.txt,
+# out1.txt and out2.txt.
 #
 # exit 0 -- the candidate still reproduces the defect
 # exit 1 -- the candidate does not reproduce the defect
@@ -201,6 +201,7 @@ check_bad_cc1() {
     if ! grep 'internal compiler error' out.txt > /dev/null; then
         return 1
     fi
+    grep -qF 'internal compiler error: Segmentation fault' out.txt || return 1
 }
 
 

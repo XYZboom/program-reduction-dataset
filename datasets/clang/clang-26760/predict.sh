@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/clang-26760/r.sh; embedded oracle sha256 cd462fced97b7b70be52a0c185f07bcb466ddb47740f8bc129b93d824995b8df), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/clang-26760/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 e68e0694816fff92e5570a43d1ab622536c245fe6ebf59914b527b6699fc8f83),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -63,6 +63,10 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/bin/bash
+
+# Derived from the upstream Perses oracle benchmark/clang-26760/r.sh; independent compile
+# stages are scheduled concurrently, and a bug-specific diagnostic signature is
+# enforced in addition to the upstream generic checks.
 
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 
@@ -218,9 +222,10 @@ check_bad_cc_ice() {
     local mode="$2"
 
     (timeout -s 9 $TIMEOUTCC $cc $CFLAG $mode $CFILE > out2.txt 2>&1) >&/dev/null
-    grep -q 'internal compiler error' out2.txt \
+    { grep -q 'internal compiler error' out2.txt \
       || grep -q 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt \
-      || grep -q 'clang: error: linker command failed with exit code 1 (use -v to see invocation)' out2.txt
+      || grep -q 'clang: error: linker command failed with exit code 1 (use -v to see invocation)' out2.txt; } || return 1
+    grep -qF 'Invalid shift amount' out2.txt
 }
 
 # bad compiler: the upstream script expects a specific execution exit code

@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "4f0544f8cca08d1b22e997a493f91747a7af84d6116a5c56ab1eda3562f7acad",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/gcc-71626/r.sh (producer-side)",
+    "canonical_sha256": "b46618fea01af8c7239006979c7a0a2db17d9108024d8b066440b11781f3278c",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/gcc-71626/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/gcc-71626/r.sh",
     "upstream_sha256": "e5dd9d52c8d06b4e79f8f0ad5904772eb211e83b1199723fee760e4ed2b57fa4",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "internal compiler error: in output_constant_pool_2, at varasm.c:3816"
+    ],
+    "signature_tier": "strong"
   },
   "files": {
-    "predict.sh": "4f0544f8cca08d1b22e997a493f91747a7af84d6116a5c56ab1eda3562f7acad",
+    "predict.sh": "b46618fea01af8c7239006979c7a0a2db17d9108024d8b066440b11781f3278c",
     "input/small.c": "0a49a6aef905ab9dcd1ee51e3f33f7570f31ec44f1c2c9fd877fe81b6b6007c6"
   }
 }

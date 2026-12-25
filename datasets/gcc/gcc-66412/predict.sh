@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/gcc-66412/r.sh; embedded oracle sha256 8003892bdaa765a63bfb4d15c05268c00118a3088ff32d62d6aa8efc7f7d2b0c), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/gcc-66412/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 250af827eb65343fbe25c795b6dacbd0e562464885395dbfb1439d85a20f736d),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -66,8 +66,8 @@ run_oracle() {
 
 # Parallel-scheduled oracle for gcc-66412.
 # Upstream source: benchmark/gcc-66412/r.sh
-# Every upstream check and rejection condition is kept verbatim;
-# only the scheduling of the independent compile stages changed.
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks.
 
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 ulimit -t 20
@@ -239,6 +239,7 @@ check_badcc1() {
           && ! grep 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt; then
           exit 1
         fi
+        grep -qF 'in simplify_subreg, at simplify-rtx.c:5748' out2.txt || exit 1
 }
 
 # --- orchestration ---

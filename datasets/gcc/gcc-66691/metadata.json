@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "d83bd4104c56ae1a342d78c9237ede5df6c1d06a4ac69ae9f65d2098ffca7ea0",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/gcc-66691/r.sh (producer-side)",
+    "canonical_sha256": "8eaf0605b3f57bc96e0afc9326317da78158109184dbd27ba31094e47c45c97c",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/gcc-66691/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/gcc-66691/r.sh",
     "upstream_sha256": "e3c05d3157b41609ed6ed35af83be0f1a7e8f155070071ed764375d31b43c07b",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "in simplify_subreg, at simplify-rtx.c:5742"
+    ],
+    "signature_tier": "strong"
   },
   "files": {
-    "predict.sh": "d83bd4104c56ae1a342d78c9237ede5df6c1d06a4ac69ae9f65d2098ffca7ea0",
+    "predict.sh": "8eaf0605b3f57bc96e0afc9326317da78158109184dbd27ba31094e47c45c97c",
     "input/small.c": "234ca6bc17548421a2710a0dc0cefaac4c8f497f92866491dcafc6d63141e523"
   }
 }

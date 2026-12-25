@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "5b3ee7deea2f11be1d16362aef679eaf0d7edfc08c9138ec9e4e3d95114a4c4e",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/clang-23353/r.sh (producer-side)",
+    "canonical_sha256": "69f80178c266c21717c112ddec0361225943c3fedfed24df0dce582a2ebed5e0",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/clang-23353/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/clang-23353/r.sh",
     "upstream_sha256": "a277c7e0304a80fd82ccbf6da5f5305567956c1b8a3400b040aa2d1e83bd46e4",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "Last node in topologic sort has users!"
+    ],
+    "signature_tier": "strong"
   },
   "files": {
-    "predict.sh": "5b3ee7deea2f11be1d16362aef679eaf0d7edfc08c9138ec9e4e3d95114a4c4e",
+    "predict.sh": "69f80178c266c21717c112ddec0361225943c3fedfed24df0dce582a2ebed5e0",
     "input/small.c": "0f798cfb395c4ab57d40f82462db176c28647dccef905f89b5616904a7eab05d"
   }
 }

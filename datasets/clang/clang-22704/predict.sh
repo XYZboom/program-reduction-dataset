@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/clang-22704/r.sh; embedded oracle sha256 2441acd0a124921c70faf959b86baa0ef1830ba6efe6f2e0ff213ea8e9740d27), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/clang-22704/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 440d8a724d98db220a3353489ccd4efa61ebc53502b8410a3637b99f65b3df96),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -67,11 +67,11 @@ run_oracle() {
 # ---------------------------------------------------------------------------
 # Parallel-scheduled oracle for clang-22704.
 #
-# This is the upstream Perses oracle benchmark/clang-22704/r.sh with the same
-# checks and the same verdicts, but with the independent compile stages
-# scheduled concurrently.  Each concurrent job runs in its own temporary
-# directory (the upstream stages share the names t, out0.txt, out1.txt,
-# out2.txt).
+# This is derived from the upstream Perses oracle benchmark/clang-22704/r.sh.
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks.
+# Each concurrent job runs in its own temporary directory (the upstream stages
+# share the names t, out0.txt, out1.txt, out2.txt).
 # ---------------------------------------------------------------------------
 
 
@@ -254,6 +254,7 @@ check_bad_cc1() {
         && ! grep 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt; then
         return 1
     fi
+    grep -qF 'isa<> used on a null pointer' out2.txt || return 1
     return 0
 }
 

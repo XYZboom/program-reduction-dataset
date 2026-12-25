@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/gcc-66691/r.sh; embedded oracle sha256 345c716b044c35152d0f5d35ba416195bcf5714d66830d65efe33e30e2f211eb), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/gcc-66691/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 1af49d41e0b37d273804f7563236c8d3a8f83ab7092b8067841f73b8a236b904),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -66,8 +66,8 @@ run_oracle() {
 
 # Parallel-scheduled oracle for gcc-66691.
 # Upstream source: benchmark/gcc-66691/r.sh
-# Every upstream check and rejection condition is kept verbatim;
-# only the scheduling of the independent compile stages changed.
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks.
 
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 ulimit -t 40
@@ -235,7 +235,7 @@ check_badcc1() {
       # compile
       (timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE > out2.txt 2>&1) >&/dev/null
     
-      if ! grep 'internal compiler error: in simplify_subreg, at simplify-rtx.c' out2.txt; then
+      if ! grep -F 'internal compiler error: in simplify_subreg, at simplify-rtx.c:5742' out2.txt; then
         exit 1
       fi
 }

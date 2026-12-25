@@ -59,20 +59,20 @@ datasets/
 
 ## oracle 是什么
 
-每个条目都内嵌了**该 bug 的 oracle**：上游 Perses 的 oracle 脚本
-（`benchmark/<bug-id>/r.sh`），但把其中**互相独立的编译阶段改成并发调度**。
-检查项、检查语义与退出码含义与上游一致，改的只是调度。oracle 被写进条目自己的
-`predict.sh`，在容器里落成 `r.sh` 执行：
+每个条目都内嵌了**该 bug 的 oracle**：它以上游 Perses 的 oracle 脚本
+（`benchmark/<bug-id>/r.sh`）为基础，把其中**互相独立的编译阶段改成并发调度**。
+对于有可观察编译器诊断的 bug，oracle 还会额外要求 **bug 专属的诊断签名**
+（字面诊断子串，记录在 `metadata.json` 的 `oracle.defect_signature` 中）。
+退出码含义：
 
 | oracle 退出码 | 含义 |
 |---|---|
 | 0 | 候选仍然复现缺陷（interesting） |
 | 1 | 候选不再复现缺陷（rejected） |
 
-`metadata.json` 记有上游脚本的 sha256（`oracle.upstream_sha256`）与 oracle 的调度方式
-（`oracle.scheduling`），可与上游 benchmark 对齐核对。并发版 oracle 只允许改变**检查项何时跑**，
-判决必须与上游脚本逐条一致（CLF-IR 条目除外，详见下文）；这项等价性检查是生产者侧任务，
-不属于本仓库。
+`metadata.json` 记有上游脚本的 sha256（`oracle.upstream_sha256`）、oracle 的调度方式
+（`oracle.scheduling`）以及存在时的诊断签名（`oracle.defect_signature`）。上游脚本作为
+出处保留；条目 oracle 可能在上游脚本之外追加检查。
 
 对 **CLF-IR 条目**（`kotlin`、`groovy`、`scala3`、`javac`），oracle 不是上游
 `r.sh`：候选是 CLF IR 程序（JSON），oracle 用钉死的 CLF v0.2.0 IR 打印器把它
@@ -278,8 +278,7 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 1. 条目在自己的种子上不再复现缺陷
    （`datasets/<compiler>/<bug-id>/predict.sh datasets/<compiler>/<bug-id>/input/<seed>`
    不再返回 exit 0）；
-2. 条目的 oracle 与上游 Perses oracle 在同一候选上判决不一致；
-3. `metadata.json` 里记录的 sha256 与实际文件不再相符。
+2. `metadata.json` 里记录的 sha256 与实际文件不再相符。
 
 遇到这类问题，请连同失败的命令与输出一起报告；不要手改条目。
 

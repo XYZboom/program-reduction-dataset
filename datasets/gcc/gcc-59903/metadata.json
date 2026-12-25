@@ -33,21 +33,25 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "725b1d85d26b60113adc014c76e085791fc1efba4801e15b36705db8b2476cf1",
-    "scheduling": "parallel",
-    "source": "parallel-scheduled rewrite of benchmark/gcc-59903/r.sh (producer-side)",
+    "canonical_sha256": "6da5ecae2a242db2c697b0e87baab00a36c0b5e67d4fdd2c0af5ad647a056ff4",
+    "scheduling": "parallel+signature",
+    "source": "parallel-scheduled rewrite of benchmark/gcc-59903/r.sh with a bug-specific diagnostic signature (producer-side)",
     "upstream_path": "benchmark/gcc-59903/r.sh",
     "upstream_sha256": "833083718998209b5a3211865527d17e4aca04bfa669f72fdaf61ccd1ef837a2",
-    "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
+    "upstream_note": "the upstream oracle script of this bug is the base; its independent compile stages are scheduled concurrently, and a bug-specific diagnostic signature is additionally required",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the defect",
       "1": "rejected: candidate does not reproduce the defect",
       "125": "infrastructure failure: harness or container problem"
     },
-    "variants": []
+    "variants": [],
+    "defect_signature": [
+      "internal compiler error: Segmentation fault"
+    ],
+    "signature_tier": "weak"
   },
   "files": {
-    "predict.sh": "725b1d85d26b60113adc014c76e085791fc1efba4801e15b36705db8b2476cf1",
+    "predict.sh": "6da5ecae2a242db2c697b0e87baab00a36c0b5e67d4fdd2c0af5ad647a056ff4",
     "input/small.c": "c0842b77bfb7f95df0c4a11b2c66c185ff15e9665cf74dcfbf376e8ec0dc26c5"
   }
 }

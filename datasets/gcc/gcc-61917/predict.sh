@@ -26,9 +26,9 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as benchmark/gcc-61917/r.sh; embedded oracle sha256 2687b441cc36727cef9a3ca08154f1bd17bf0cae0e4ab50e7935558bfc969da5), written to r.sh
-# inside the container.  Its exit-code meaning is unchanged:
+# The oracle is derived from benchmark/gcc-61917/r.sh with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 0b10573c38012035826ab38b77b4e38348dffe143aaba11e8814173e0d155c0d),
+# and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
 # Concurrency
@@ -66,11 +66,11 @@ run_oracle() {
 
 # Parallel-scheduled oracle for gcc-61917.
 #
-# The checks are the upstream benchmark oracle of this bug
-# (benchmark/gcc-61917/r.sh); only the scheduling changes: the
-# independent stages run concurrently.  Every stage runs in its
-# own temporary directory, because the upstream stages share the
-# names t, out0.txt, out1.txt and out2.txt.
+# Derived from the upstream Perses oracle benchmark/gcc-61917/r.sh; the independent
+# stages run concurrently and a bug-specific diagnostic signature is enforced
+# in addition to the upstream generic checks.  Every stage runs in its own
+# temporary directory, because the upstream stages share the names t, out0.txt,
+# out1.txt and out2.txt.
 #
 # exit 0 -- the candidate still reproduces the defect
 # exit 1 -- the candidate does not reproduce the defect
@@ -226,6 +226,7 @@ check_bad_cc1() {
     if ! grep 'internal compiler error' out2.txt > /dev/null; then
         return 1
     fi
+    grep -qF 'in vectorizable_reduction, at tree-vect-loop.c:4907' out2.txt || return 1
 }
 
 
