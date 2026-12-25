@@ -53,6 +53,14 @@ for fam in "${families[@]}"; do
       done
       [ "$wanted" -eq 1 ] || continue
     fi
+    # Entries that share the family toolchain image have no per-entry image.
+    for meta in "${DATASET_ROOT}"/datasets/*/"${entry}"/metadata.json; do
+      [ -f "$meta" ] || continue
+      image=$(sed -n 's/.*"image"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$meta" | head -1)
+      if [ -n "$image" ] && [ "$image" != "${REGISTRY}/${entry}:latest" ]; then
+        continue 2
+      fi
+    done
     echo "=== ${entry}"
     docker build -t "${REGISTRY}/${entry}:latest" \
       -f "$dockerfile" "$DATASET_ROOT"

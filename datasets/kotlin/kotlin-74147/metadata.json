@@ -7,15 +7,15 @@
   "image": "program-reduction/toolchain-clf:latest",
   "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.kotlin-74147",
-    "base_image": "program-reduction/toolchain-clf:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clf",
+    "base_image": "ubuntu:22.04",
     "build_script": "docker/build-all.sh",
-    "note": "one shared base environment image for all reduced programs of this bug"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
     "path": "CLF-IR",
-    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
     "notes": "20 reduced programs of KT-74147 (CLF v0.2.0); source dirs: KT-74147/auto-gen, KT-74147/mutated, KT-74147/ori"
   },
   "entry_point": "predict.sh",
@@ -43,160 +43,116 @@
       "input/program_019.json",
       "input/program_020.json"
     ],
-    "sha256": {
-      "input/program.json": "5a6874af53d22ee3b6fb619f092bf2bb4ab95176ca093ea283af846e167160b4",
-      "input/program_002.json": "e6a2950a09028b516de62468b957be1ff8a1ae4b659818552118835097c87007",
-      "input/program_003.json": "9f3e1028c0e0f834449033ff58e282613dda236721bfa393eb3d134e0855d4ff",
-      "input/program_004.json": "e9d8c17a624bde5da9e60e8ce6512b02fc684850a742bfc0722ddb2bf3d002d4",
-      "input/program_005.json": "e383828688090da19cdf3a59401c3c6ba6fca9fb6c59c6a8be6c5e4b64c204ec",
-      "input/program_006.json": "1d8d36d927ad5dfd320b9804618165f7728d60d9b90055d0b3aafb04868014bc",
-      "input/program_007.json": "97a5021f6a0964f3ea95479eacffc34ce78e5ba9125b63cffe55a464873eec21",
-      "input/program_008.json": "8c47ca73e8eee110c65df837d46f9b492e192618af518a83601cfd3451a40fd4",
-      "input/program_009.json": "b754e8511bdc2160d1b51f8c6d76be021b688a0274b418d661efc264068db9d3",
-      "input/program_010.json": "eea9d6bc44b7c5409697396399942a036fd11d948df633ca735be2bc8c42899a",
-      "input/program_011.json": "dd01f6078b048f2ea9a18a9c57b1c35016c7804c1985ddf2f5ec6f9c8451bd5d",
-      "input/program_012.json": "cc0a00ec6be94be6687eb587b383573379882e2a89b91d06c4bd6e26837322f9",
-      "input/program_013.json": "c45df049c2f35009af6fce349def16d268abb7bfadce20fbeccc2063982aa234",
-      "input/program_014.json": "0293e063cc0c5c6790b2da6005abce277f36c71866ec9da56e191fdaa2dbbc9b",
-      "input/program_015.json": "5122faef532f5437023a507fdcdcbaeb793100c1e5acbb9e56f42d2a8cc65b9d",
-      "input/program_016.json": "4cdfed24d17ec04a1423d314db7acc3bd4d8341982a88d28c33d867adcba4394",
-      "input/program_017.json": "5855a7534c702617887ebf6679f0162aba9de38b71aa895d20b30b5434f5dc67",
-      "input/program_018.json": "31e37be6126d6c65ca3fd3463bdadd183cd17d66960fb2bfe76f60d3d8a1d114",
-      "input/program_019.json": "20079ccb84a738c24779ac82d369837543117b7f041954b272fdfafa5cd1c3cb",
-      "input/program_020.json": "1c651fb2130410be1898d45def46a91bcf956c5e71744b243ef54c3ba1b51e60"
-    },
     "programs": [
       {
         "file": "input/program.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198c8ef4394.json",
-        "clf_ir_class": "C04",
-        "sha256": "5a6874af53d22ee3b6fb619f092bf2bb4ab95176ca093ea283af846e167160b4"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_002.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198c8f08976.json",
-        "clf_ir_class": "C04",
-        "sha256": "e6a2950a09028b516de62468b957be1ff8a1ae4b659818552118835097c87007"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_003.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca49420b.json",
-        "clf_ir_class": "C04",
-        "sha256": "9f3e1028c0e0f834449033ff58e282613dda236721bfa393eb3d134e0855d4ff"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_004.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca4a5006.json",
-        "clf_ir_class": "C04",
-        "sha256": "e9d8c17a624bde5da9e60e8ce6512b02fc684850a742bfc0722ddb2bf3d002d4"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_005.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca4b5dee.json",
-        "clf_ir_class": "C04",
-        "sha256": "e383828688090da19cdf3a59401c3c6ba6fca9fb6c59c6a8be6c5e4b64c204ec"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_006.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca4c6b2d.json",
-        "clf_ir_class": "C04",
-        "sha256": "1d8d36d927ad5dfd320b9804618165f7728d60d9b90055d0b3aafb04868014bc"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_007.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198cc47f70c.json",
-        "clf_ir_class": "C04",
-        "sha256": "97a5021f6a0964f3ea95479eacffc34ce78e5ba9125b63cffe55a464873eec21"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_008.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198cc491cf4.json",
-        "clf_ir_class": "C04",
-        "sha256": "8c47ca73e8eee110c65df837d46f9b492e192618af518a83601cfd3451a40fd4"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_009.json",
         "source_path": "CLF-IR/KT-74147/auto-gen/00000198cc4a2d25.json",
-        "clf_ir_class": "C04",
-        "sha256": "b754e8511bdc2160d1b51f8c6d76be021b688a0274b418d661efc264068db9d3"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_010.json",
         "source_path": "CLF-IR/KT-74147/mutated/heighten1.json",
-        "clf_ir_class": "C04",
-        "sha256": "eea9d6bc44b7c5409697396399942a036fd11d948df633ca735be2bc8c42899a"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_011.json",
         "source_path": "CLF-IR/KT-74147/mutated/heighten2.json",
-        "clf_ir_class": "C04",
-        "sha256": "dd01f6078b048f2ea9a18a9c57b1c35016c7804c1985ddf2f5ec6f9c8451bd5d"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_012.json",
         "source_path": "CLF-IR/KT-74147/mutated/heighten_widen1.json",
-        "clf_ir_class": "C04",
-        "sha256": "cc0a00ec6be94be6687eb587b383573379882e2a89b91d06c4bd6e26837322f9"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_013.json",
         "source_path": "CLF-IR/KT-74147/mutated/widen1.json",
-        "clf_ir_class": "C04",
-        "sha256": "c45df049c2f35009af6fce349def16d268abb7bfadce20fbeccc2063982aa234"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_014.json",
         "source_path": "CLF-IR/KT-74147/mutated/widen2.json",
-        "clf_ir_class": "C04",
-        "sha256": "0293e063cc0c5c6790b2da6005abce277f36c71866ec9da56e191fdaa2dbbc9b"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_015.json",
         "source_path": "CLF-IR/KT-74147/mutated/widen3.json",
-        "clf_ir_class": "C04",
-        "sha256": "5122faef532f5437023a507fdcdcbaeb793100c1e5acbb9e56f42d2a8cc65b9d"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_016.json",
         "source_path": "CLF-IR/KT-74147/mutated/widen4.json",
-        "clf_ir_class": "C04",
-        "sha256": "4cdfed24d17ec04a1423d314db7acc3bd4d8341982a88d28c33d867adcba4394"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_017.json",
         "source_path": "CLF-IR/KT-74147/mutated/widen5.json",
-        "clf_ir_class": "C04",
-        "sha256": "5855a7534c702617887ebf6679f0162aba9de38b71aa895d20b30b5434f5dc67"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_018.json",
         "source_path": "CLF-IR/KT-74147/mutated/widen6.json",
-        "clf_ir_class": "C04",
-        "sha256": "31e37be6126d6c65ca3fd3463bdadd183cd17d66960fb2bfe76f60d3d8a1d114"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_019.json",
         "source_path": "CLF-IR/KT-74147/mutated/widen7.json",
-        "clf_ir_class": "C04",
-        "sha256": "20079ccb84a738c24779ac82d369837543117b7f041954b272fdfafa5cd1c3cb"
+        "clf_ir_class": "C04"
       },
       {
         "file": "input/program_020.json",
         "source_path": "CLF-IR/KT-74147/ori/main.json",
-        "clf_ir_class": "C04",
-        "sha256": "1c651fb2130410be1898d45def46a91bcf956c5e71744b243ef54c3ba1b51e60"
+        "clf_ir_class": "C04"
       }
     ],
     "note": "all reduced programs of this bug share the property checker and the base image"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "61f820c42a4d3e65f6d390c90c6e84465b1a09f0aeb58b92ee0bbbb224c4f8da",
+    "canonical_sha256": "1f0ff0adb915016f4b743098d83c53a4322508ad125c26d953f71ad78af9f117",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -234,9 +190,7 @@
     }
   },
   "files": {
-    "predict.sh": "61f820c42a4d3e65f6d390c90c6e84465b1a09f0aeb58b92ee0bbbb224c4f8da",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "1f0ff0adb915016f4b743098d83c53a4322508ad125c26d953f71ad78af9f117",
     "input/program.json": "5a6874af53d22ee3b6fb619f092bf2bb4ab95176ca093ea283af846e167160b4",
     "input/program_002.json": "e6a2950a09028b516de62468b957be1ff8a1ae4b659818552118835097c87007",
     "input/program_003.json": "9f3e1028c0e0f834449033ff58e282613dda236721bfa393eb3d134e0855d4ff",

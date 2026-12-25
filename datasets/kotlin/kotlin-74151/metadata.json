@@ -7,15 +7,15 @@
   "image": "program-reduction/toolchain-clf:latest",
   "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.kotlin-74151",
-    "base_image": "program-reduction/toolchain-clf:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clf",
+    "base_image": "ubuntu:22.04",
     "build_script": "docker/build-all.sh",
-    "note": "one shared base environment image for all reduced programs of this bug"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
     "path": "CLF-IR",
-    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
     "notes": "10 reduced programs of KT-74151 (CLF v0.2.0); source dirs: KT-74151/mutated, KT-74151/ori, KT-78819/auto-gen"
   },
   "entry_point": "predict.sh",
@@ -33,90 +33,66 @@
       "input/program_009.json",
       "input/program_010.json"
     ],
-    "sha256": {
-      "input/program.json": "6b3d969abfdbdc2acf77404a10fe84dea3759c08a9b5976d21a714787a4ca12a",
-      "input/program_002.json": "8afbec57014a04fbd1bab4ad7fc450c6331e6ff2f5ca840dc8f5f502db6ba055",
-      "input/program_003.json": "da67554fde55f4393e82b851f32a19b90c93e520653714345b4b4aa68d1d1109",
-      "input/program_004.json": "eb2bc230bb125994d61c1db76137ebdbe5a7d97d254da55547f54f7100d07962",
-      "input/program_005.json": "b39730328825cc9ac3b7707d235c5c26f8dd6f5a4c8a3997582afac3ed22f2f2",
-      "input/program_006.json": "574e6a5bc939cef32c361db345254fc9d3ee769ad468d42376acf2d182e6c580",
-      "input/program_007.json": "bc10d565c2483cc647d7d023bec5a3189085fd9259dba12ed1f6f8cfebaa58be",
-      "input/program_008.json": "0d2a1c9d7712ec006ad87b7ad15a96a9e37aa49b62370b11f7050d1d1f76b5c0",
-      "input/program_009.json": "116563de774a8ae6a2ff2e67bb2793360bf4c03436e19c673414805c0fffcc0a",
-      "input/program_010.json": "6fe6bdfb1622d21ebaa3eba4cc0d3a6f8ea19e0449eb24a193332be087c84445"
-    },
     "programs": [
       {
         "file": "input/program.json",
         "source_path": "CLF-IR/KT-74151/mutated/heighten_extra_func1.json",
-        "clf_ir_class": "C08",
-        "sha256": "6b3d969abfdbdc2acf77404a10fe84dea3759c08a9b5976d21a714787a4ca12a"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_002.json",
         "source_path": "CLF-IR/KT-74151/mutated/heighten_no_extra_func1.json",
-        "clf_ir_class": "C08",
-        "sha256": "8afbec57014a04fbd1bab4ad7fc450c6331e6ff2f5ca840dc8f5f502db6ba055"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_003.json",
         "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func1.json",
-        "clf_ir_class": "C08",
-        "sha256": "da67554fde55f4393e82b851f32a19b90c93e520653714345b4b4aa68d1d1109"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_004.json",
         "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func2.json",
-        "clf_ir_class": "C08",
-        "sha256": "eb2bc230bb125994d61c1db76137ebdbe5a7d97d254da55547f54f7100d07962"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_005.json",
         "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func3.json",
-        "clf_ir_class": "C08",
-        "sha256": "b39730328825cc9ac3b7707d235c5c26f8dd6f5a4c8a3997582afac3ed22f2f2"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_006.json",
         "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func4.json",
-        "clf_ir_class": "C08",
-        "sha256": "574e6a5bc939cef32c361db345254fc9d3ee769ad468d42376acf2d182e6c580"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_007.json",
         "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func5.json",
-        "clf_ir_class": "C08",
-        "sha256": "bc10d565c2483cc647d7d023bec5a3189085fd9259dba12ed1f6f8cfebaa58be"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_008.json",
         "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func6.json",
-        "clf_ir_class": "C08",
-        "sha256": "0d2a1c9d7712ec006ad87b7ad15a96a9e37aa49b62370b11f7050d1d1f76b5c0"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_009.json",
         "source_path": "CLF-IR/KT-74151/ori/main.json",
-        "clf_ir_class": "C08",
-        "sha256": "116563de774a8ae6a2ff2e67bb2793360bf4c03436e19c673414805c0fffcc0a"
+        "clf_ir_class": "C08"
       },
       {
         "file": "input/program_010.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ecdfa7.json",
-        "clf_ir_class": "C17",
-        "sha256": "6fe6bdfb1622d21ebaa3eba4cc0d3a6f8ea19e0449eb24a193332be087c84445"
+        "clf_ir_class": "C17"
       }
     ],
     "note": "all reduced programs of this bug share the property checker and the base image"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "2805436af5579b32c7af43a76dc4f3a9acc1fec51776f6c696e9528966118a3b",
+    "canonical_sha256": "8ea29f4cdf6d9ca8afdbe1fee3188856cbde2e464bc4d799d04425eda4b2906d",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -154,9 +130,7 @@
     }
   },
   "files": {
-    "predict.sh": "2805436af5579b32c7af43a76dc4f3a9acc1fec51776f6c696e9528966118a3b",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "8ea29f4cdf6d9ca8afdbe1fee3188856cbde2e464bc4d799d04425eda4b2906d",
     "input/program.json": "6b3d969abfdbdc2acf77404a10fe84dea3759c08a9b5976d21a714787a4ca12a",
     "input/program_002.json": "8afbec57014a04fbd1bab4ad7fc450c6331e6ff2f5ca840dc8f5f502db6ba055",
     "input/program_003.json": "da67554fde55f4393e82b851f32a19b90c93e520653714345b4b4aa68d1d1109",

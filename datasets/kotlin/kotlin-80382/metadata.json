@@ -4,19 +4,19 @@
   "bug_id": "80382",
   "language": "ir",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/kotlin-80382:latest",
-  "image_id": "sha256:f620c380c0f43f7060ec89de85873d95900e35df1dc7a28dd4fd458a130d5f40",
+  "image": "program-reduction/toolchain-clf:latest",
+  "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.kotlin-80382",
-    "base_image": "program-reduction/toolchain-clf:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clf",
+    "base_image": "ubuntu:22.04",
     "build_script": "docker/build-all.sh",
-    "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
-    "path": "CLF-IR/KT-80382/auto-gen/00000198dcc06814.json",
-    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
-    "notes": "the CLF-IR trigger program of KT-80382 (CLF v0.2.0)"
+    "path": "CLF-IR",
+    "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
+    "notes": "1 reduced programs of KT-80382 (CLF v0.2.0); source dirs: KT-80382/auto-gen"
   },
   "entry_point": "predict.sh",
   "input": {
@@ -24,19 +24,21 @@
     "files": [
       "input/program.json"
     ],
-    "sha256": {
-      "input/program.json": "d87d01748946826bb0ae8be43a43e52c536b4c643c49b21395781e08d02842fb"
-    },
-    "note": "the CLF IR trigger program (JSON), byte for byte from the source path"
+    "programs": [
+      {
+        "file": "input/program.json",
+        "source_path": "CLF-IR/KT-80382/auto-gen/00000198dcc06814.json",
+        "clf_ir_class": null
+      }
+    ],
+    "note": "all reduced programs of this bug share the property checker and the base image"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "de9efad618fd0c66caa1b573567559e6a7810192513a47784430122fc5bbcf40",
+    "canonical_sha256": "b8d36d4cde5a47519e35a440ada699136c0f189d194cfd341dd696418fd9542d",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -52,15 +54,29 @@
     "target": "K1Jdk8Compiler",
     "print_language": "kotlin",
     "kotlin_language_version": "1.9",
+    "other_kotlin_language_version": "2.0",
     "upstream_bug": "KT-80382",
     "defect_signature": [
       "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\(.* & .*\\): Any defined in"
-    ]
+    ],
+    "checker": {
+      "kind": "kotlin-differential",
+      "primary": {
+        "kotlin_language_version": "1.9",
+        "signature_any": [
+          [
+            "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\(.* & .*\\): Any defined in"
+          ]
+        ]
+      },
+      "other": {
+        "kotlin_language_version": "2.0",
+        "expect": "clean"
+      }
+    }
   },
   "files": {
-    "predict.sh": "de9efad618fd0c66caa1b573567559e6a7810192513a47784430122fc5bbcf40",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "b8d36d4cde5a47519e35a440ada699136c0f189d194cfd341dd696418fd9542d",
     "input/program.json": "d87d01748946826bb0ae8be43a43e52c536b4c643c49b21395781e08d02842fb"
   }
 }

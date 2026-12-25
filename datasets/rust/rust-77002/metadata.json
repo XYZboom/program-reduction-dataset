@@ -4,12 +4,12 @@
   "bug_id": "77002",
   "language": "rust",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/rust-77002:latest",
+  "image": "program-reduction/toolchain-rust:latest",
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "24efab7fd52de5d8ba248fce71c482e00b7ec24c083303c8bc6f635418c9e335",
+    "canonical_sha256": "c29ba82e540f1935f2d49850c76ca6ea7d0c5c3db740523f9e41dd110b04265b",
     "scheduling": "parallel",
-    "source": "tools/oracles/rust-77002.oracle.sh",
+    "source": "parallel-scheduled rewrite of benchmark/rust/rust-77002/r.sh (producer-side)",
     "upstream_path": "benchmark/rust/rust-77002/r.sh",
     "upstream_sha256": "8b806fb984064e242e2660d4a07df388a4c8b981ab06d1bd490c47efef20f589",
     "upstream_note": "the upstream oracle script of this bug, with its independent stages scheduled concurrently; the checks and their meaning are unchanged",
@@ -35,22 +35,19 @@
     "path": "benchmark/rust/rust-77002",
     "notes": "seed program and oracle imported from the upstream perses benchmark"
   },
+  "entry_point": "predict.sh",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.rust-77002",
-    "base_image": "program-reduction/toolchain-rust:latest",
-    "build_script": "docker/build-rust-xml.sh",
-    "note": "the toolchain image already ships every toolchain this entry's oracle calls"
+    "dockerfile": "docker/Dockerfile.toolchain-rust",
+    "base_image": "program-reduction/rust-base:22.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "files": {
-    "predict.sh": "24efab7fd52de5d8ba248fce71c482e00b7ec24c083303c8bc6f635418c9e335",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "c29ba82e540f1935f2d49850c76ca6ea7d0c5c3db740523f9e41dd110b04265b",
     "input/mutant.rs": "2b6fdd8a0363c2fc8e36c266248e51c547f3385028ea27b374cee23a4ecce61f"
   },
-  "image_id": "sha256:6c0630e69f5e20caeb598d283fc37a52aa36d120fd3b411539b3b3b2f019c3cf"
+  "image_id": "sha256:bcda1e530c9221ddf4ebe1c2b4d083b446f1ab949ce0ff419f2e182beda010f7"
 }

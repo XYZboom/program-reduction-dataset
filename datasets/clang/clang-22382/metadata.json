@@ -4,13 +4,13 @@
   "bug_id": "22382",
   "language": "c",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/clang-22382:latest",
-  "image_id": "sha256:726b2b6d31ab7ea5600175c0b681b65bce8639af78204410140b86b730352dd7",
+  "image": "program-reduction/toolchain-clang:latest",
+  "image_id": "sha256:ca89aee07440985dd480072590e32d815280f5e4a005d6201d8232a1390f5b04",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.clang-22382",
-    "base_image": "program-reduction/toolchain-clang:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clang",
+    "base_image": "program-reduction/runtime:14.04",
     "build_script": "docker/build-all.sh",
-    "note": "the toolchain image already ships every compiler this entry's oracle calls"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/perses",
@@ -29,15 +29,13 @@
     "note": "the upstream seed program, byte for byte"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "e8627a558d6c0af9465026042e67b56e38e323a775a67afbfcbd67ea97965e15",
+    "canonical_sha256": "a3a33dfd6befee583e9c217d98749f479bfcbd31a7ad8d243caf13c94a6eb1ef",
     "scheduling": "parallel",
-    "source": "tools/oracles/clang-22382.oracle.sh",
+    "source": "parallel-scheduled rewrite of benchmark/clang-22382/r.sh (producer-side)",
     "upstream_path": "benchmark/clang-22382/r.sh",
     "upstream_sha256": "63669ff55601ef774e1483ba0c31749c35220abc337a9e95fc0de92e808ffd0f",
     "upstream_note": "the upstream oracle script of this bug, with its independent compile stages scheduled concurrently; the checks and their meaning are unchanged",
@@ -49,9 +47,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "e8627a558d6c0af9465026042e67b56e38e323a775a67afbfcbd67ea97965e15",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "a3a33dfd6befee583e9c217d98749f479bfcbd31a7ad8d243caf13c94a6eb1ef",
     "input/small.c": "6df9ab9ad57f798beecd1554608849ca257175a0235e279e5e51bdffd2896d23"
   }
 }

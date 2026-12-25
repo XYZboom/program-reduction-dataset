@@ -7,15 +7,15 @@
   "image": "program-reduction/toolchain-clf:latest",
   "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.kotlin-78819",
-    "base_image": "program-reduction/toolchain-clf:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clf",
+    "base_image": "ubuntu:22.04",
     "build_script": "docker/build-all.sh",
-    "note": "one shared base environment image for all reduced programs of this bug"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
     "path": "CLF-IR",
-    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
     "notes": "129 reduced programs of KT-78819 (CLF v0.2.0); source dirs: KT-78819-1, KT-78819/auto-gen, KT-78819/mutated"
   },
   "entry_point": "predict.sh",
@@ -51,7 +51,6 @@
       "input/program_027.json",
       "input/program_028.json",
       "input/program_029.json",
-      "input/program_030.json",
       "input/program_031.json",
       "input/program_032.json",
       "input/program_033.json",
@@ -67,7 +66,6 @@
       "input/program_043.json",
       "input/program_044.json",
       "input/program_045.json",
-      "input/program_046.json",
       "input/program_047.json",
       "input/program_048.json",
       "input/program_049.json",
@@ -152,923 +150,651 @@
       "input/program_128.json",
       "input/program_129.json"
     ],
-    "sha256": {
-      "input/program.json": "660bd99cda7faa6669275786509f2b8c0dbbc452a571fe306cae1b5f89a824c4",
-      "input/program_002.json": "2ca2a57ea8fd16a3e187e266a4e74e2837307fe88b97f8c75197384d69a6a862",
-      "input/program_003.json": "072b6b9987e6185b43c48f59831f04a19dc195cb913d8b3b960244b23cbf2ff2",
-      "input/program_004.json": "51d5b1436ef1b49c4f8ac22e66cbc73ab4eb03c207c71a523f4cbe84a26e6844",
-      "input/program_005.json": "cbc28bebb36c6300be07a78732635aa0dc8d9268a62d0fa9b709c9e5ff8d0957",
-      "input/program_006.json": "4ff28b6aee4715fbc4836f7d4f3c7de41ad8d586e2aaf84105d2c0aee8920075",
-      "input/program_007.json": "60d3cf9944049a5710b27150262c31fcc892943eedf987a67ec4a3c17825b907",
-      "input/program_008.json": "ede89f489236f936ee40767dabb88fb05bb39ee8fbab3545e38754d97d39d9d4",
-      "input/program_009.json": "76a0659c7cfc0bc5d7c3099f1b07f299c45abbd8784f0a83a7d3a00b99c6ecf7",
-      "input/program_010.json": "cdb7c2aad4f50fef9fd6c7f7cae6cf3459f71f539d62ec924419c5d25f48b523",
-      "input/program_011.json": "02c67b53ae23c6f439238b091f576de426dfc7db7a08ef5450e6558bff1abc81",
-      "input/program_012.json": "4752cc10f3a4f6ca50968d36ec3c2beec9e0f6a3541feaeb08a531dde666d609",
-      "input/program_013.json": "21454b7cc378a71394c3755c0d91140a29646abe59650c277a1ed19b69f2cd31",
-      "input/program_014.json": "b1e5d977b00f565e12a4db544a08145df3fcbc261a3b106c1214878cc11d89a0",
-      "input/program_015.json": "45f020f0632e22b63957afe4fef51bb7c05c2b4a545052789eb0ae9bb5de91e6",
-      "input/program_016.json": "9e260a03b24bdf2641f985594290a8ae7f3e9419c06279ab68deac1bad3f280c",
-      "input/program_017.json": "a5397f2c967d750c9b46bb811ea7ac25979172d0c5cddaf5cc07f27475bd97c4",
-      "input/program_018.json": "c13b977117a4b18a82640f84014e020b493cd85b29005c6f0ead224c8e042392",
-      "input/program_019.json": "3797622640c4705e48ad6181708295e38f3af99653628225dcebd4518f5920f5",
-      "input/program_020.json": "fd0ad86f43929d0e4fd2a11c6bcfbc5d93597e33baaff0f74e1569113157c7cf",
-      "input/program_021.json": "838852bc6c33e9bd16834d01d60ee2ae28b91d91746f8e75b0b36844d6cf0588",
-      "input/program_022.json": "c83fc16181ce9a556b940266051be565ebece390e30a289a4a9aa9962455fde4",
-      "input/program_023.json": "0eb0ba595eff76dde1dfc6bf5c9405dfeb6fc3cde9f1412f3b60e0cda6954eab",
-      "input/program_024.json": "7da863a28d054632b4d2fba7b275d66b785e63aae35cfc271d3d30dbfca9c67c",
-      "input/program_025.json": "3cde68c6673733543e134324c236a0edd208c26c84952371b55e10df581d1c1a",
-      "input/program_026.json": "9219d03be7b6396988cdda204f7b103fa2fe16ad0569c76ae1e1ca5e02e4ba03",
-      "input/program_027.json": "75420babcb962340dd65ae6cbdfc853c07e2bce83b9f6f3e715759dbf46912b2",
-      "input/program_028.json": "90a47d8d7ca379466b61265b3e2f4e1137e9fd8415bf5fe778194a6921477651",
-      "input/program_029.json": "5ebb851529304673b0cf34e2332a54c01929070402b6a5f799fac26adcd921a1",
-      "input/program_030.json": "75420babcb962340dd65ae6cbdfc853c07e2bce83b9f6f3e715759dbf46912b2",
-      "input/program_031.json": "767e1427413c84a14ddf7dbb3c8c2cc94420b722dd7604ae19637b18906aa380",
-      "input/program_032.json": "6927cd6fdb4e2b5b67e6c6682c401fec826a2cb461b3f26697591edfd24215fb",
-      "input/program_033.json": "8ce42ceed9f86c38396d9040adbdc016bc1cb17bb7c24656fde886ba84b4d0e2",
-      "input/program_034.json": "a792a26de1124fad40a08792c1312d602690f9c800f05fbb78bd85ef903baa50",
-      "input/program_035.json": "ddeddee4c0ad2027be4a3ea7dbe27869d4721338d39b9afddf6442103cf53f9e",
-      "input/program_036.json": "3c4aeb63f2e76de56c91bcfff1a4c8b30a3ad27b6b1b8dc977f8a377dd9c07ef",
-      "input/program_037.json": "7c6a4eb8c4af196a8e3df692896a87ff3937cf0ebf4ff8b5778459b6f1ea8189",
-      "input/program_038.json": "92329444127ec39a091095cb65bea1c0dece892a0ee5e62356a7d80738758c02",
-      "input/program_039.json": "12ff78946ab9d1f93cda2714c94015ec3e1495ce50b9542098bfd7c12f25f24d",
-      "input/program_040.json": "aeb336678ee115a38931867067a600498d68367d85844d171a0c28d45986fe2e",
-      "input/program_041.json": "ea30c03cb467be3d114bb29c532ad3c750b01623f2baa1fd2ea5b539e45f6ecf",
-      "input/program_042.json": "96e08d58e8279d317a1aad4547869783db7aa1d6b6cdc46ac57f44a466257847",
-      "input/program_043.json": "06be51db0c32ae5cef3011f19bccefeae38d26830d45bc71305386b3a8eed632",
-      "input/program_044.json": "ee35e89929989eadf4af4bfeb8fbd446daae91343ed73dbf4142a12326e00583",
-      "input/program_045.json": "71c4b97f45b75e896b6f1462a46c0e7d921ff30e03f25a4033eeb145ad43bd93",
-      "input/program_046.json": "ee35e89929989eadf4af4bfeb8fbd446daae91343ed73dbf4142a12326e00583",
-      "input/program_047.json": "c9a50a7dcdaf06ff625ba750dba23f5175deee0a6160385fe6c4c6bb50dd40af",
-      "input/program_048.json": "d37a303b9de60f6665f27a798fc6d8914ca59ec82fe3c3bc7f1c80af1acb42af",
-      "input/program_049.json": "08fc80afe37495fed2860086b2110314584fc88851da1aea263767caee334b7e",
-      "input/program_050.json": "8efda9963d0a3e452c31292e807e4f3cb93f623ef63ba8c92dd6cfaf26edb608",
-      "input/program_051.json": "9d63fd85c87119d2fb6779395868bebc9b3b31783f123d3086174a7531db62ef",
-      "input/program_052.json": "4e39ced1f859f0bdfbb99b87b628387c7aa4fc8de245243985ac8348ca6a32ad",
-      "input/program_053.json": "c115acf7a54a4b482d46a93724306051ce46af02834d8ce4615dfcffb3862901",
-      "input/program_054.json": "e43cfc63bfec74d04359c44d953d014aa3dde0443396cec333e872366f085c61",
-      "input/program_055.json": "14e22a073d2bd90c7059e82fc02fabcd9863519eb7d4dff47efc73aee857e466",
-      "input/program_056.json": "d301c603b5373656eab5a7eecf2b01441e3df5c3f6c2c059710178f9e68c9ab1",
-      "input/program_057.json": "982135053f7927896850a739ce51644c5bf26a2553772183b72ad3276b677100",
-      "input/program_058.json": "658487a4818856bf33d6a704f64d53620e0c0e88c7bd64ec11b21b1cc2c0d0db",
-      "input/program_059.json": "16d5923b68ea8ba5e87270c25160d543e21af25e4e356f2970e63ab3c02a9a11",
-      "input/program_060.json": "4cab1c60fef264dd9bb88c2567a8b9e680615509586bc85a179134b223db7afa",
-      "input/program_061.json": "24b6becf41d3db3530cd0e835a7041e5a23e176b74938ed1e472f1a571ddaf58",
-      "input/program_062.json": "f62e90020df63c04b2266fb16d34cfbfc32e8a2a7664b4ab224e1f5a299898d6",
-      "input/program_063.json": "599cdaec27953e0ae90f4251cbd6553fde26a6e1b904c9792d0a4a27ddd0b72a",
-      "input/program_064.json": "9434b7d5e176a05da6050d46da582cb5ae6857f877b1bf83366837691f1fefc8",
-      "input/program_065.json": "efb3ffec590e53d54ecf724d5cc2b139c8a9538a5be1adc878ade3c39a7c52bd",
-      "input/program_066.json": "e3266211320429d1f28012c2221aa1796aad4b9d2bbb362bd3d7cdfb9d783ac8",
-      "input/program_067.json": "e77ccef2bcb2ca853da438ba4120cf72a1097e036a7122509d14c4a32156e114",
-      "input/program_068.json": "3cd981a8d9b336eb0340daea40b22fc00aef67200c36b427de502fdb841558e9",
-      "input/program_069.json": "a10975f4e75484c3306a6f4bfe43aa46e62c8f2569d81fafea2e63971e137bc6",
-      "input/program_070.json": "6ce090554040e68e9690a44adb04b7ef5d1b85ea6ee2dcf7dbc0b16d0da95c14",
-      "input/program_071.json": "2c3a582247b2b23560cb9eb1b2817141e8d062425eae3d50d0786c9a44def251",
-      "input/program_072.json": "0070700e746ad89d649a026ee2970fd50aa059aadce29e653323faabf992c341",
-      "input/program_073.json": "14ae5a281312a87d06ad88a2b0f8413650c1dd136e7615e1ec30542438d6bdce",
-      "input/program_074.json": "b91f06cb0f4713df2a14eb7084b95d4c0c684efbd17d2011489e2d63f2703038",
-      "input/program_075.json": "40f71910378d87576ba928bb74f9cdff4a2fddc3da718ac0006ea2435eb77733",
-      "input/program_076.json": "0cdcf69a9c3c89b1e85eaaf7bd367fd1612ecd763a758f6bc46bf2675ec4a6d5",
-      "input/program_077.json": "03b22de0fbd477110879c095c70d6f53c09b4a440420dcc088273700e2b16b49",
-      "input/program_078.json": "e6d40b85738c7a38d2a225543f8ad91d0f722443a0b7b359bc932029338198a5",
-      "input/program_079.json": "c25c4322b68cd058ece7278d148a4586fb6cac60e03dbb100ffeda0f4495c0cb",
-      "input/program_080.json": "4e0d7723c9e6908fc52acbc2fa5199375c68cf63c91408348c4cfcdef01f84ad",
-      "input/program_081.json": "0b6aa073ce3872697abccce452f212423f45c3c29176b9b52243e6db1e772094",
-      "input/program_082.json": "1b78ce636a5412fe2efa7975288bb42ba8070b777ac6e2ef8475c9ef02cd6f2d",
-      "input/program_083.json": "9891aa330beb6a3f815809f998a1cb42dc4ae788e51be0d72fa6b6522ceadbc5",
-      "input/program_084.json": "d135be409249170dcdd977778c629f35c67c9c22922d15c8a9c45816672f584f",
-      "input/program_085.json": "2af3cdaaa376ebb1f8abba60d931fdd4883ad225d6e524087ae66ed6e6a0374d",
-      "input/program_086.json": "37a6220659265cfd03e3ab9f1c2c6aa10170fa2b6584cee986cbcd930e8ff044",
-      "input/program_087.json": "1213a9a9ff521778541459b97e8e427025b98ab37e1186d48933d5d77ae5ee1a",
-      "input/program_088.json": "8a601ba9a401748ca0073e964116ea86273439094a311cbaec62ce37f988f70d",
-      "input/program_089.json": "efa7749ba67e51dbd84764255c502c278ef434a07d66de8bc6a129641eb3b746",
-      "input/program_090.json": "b161f7e0115ddf9297172b872939519eff64e802d54c2208568970fb345b5ded",
-      "input/program_091.json": "0d0ed4c1f68bd9e2305b57aec785ce114484d59433ab1e08b7a65eb17b1ac0db",
-      "input/program_092.json": "f57fde8ba9ceaca47bda18d91f7a45e9975c79794dc6e149d26a54ffee7f13bc",
-      "input/program_093.json": "0581b24c9e0601a611fcbe0021f161bc6db69de79084f27ae1ebbd35b6b4154e",
-      "input/program_094.json": "34bdc01aa3c9c85800e9b35bf9c10758822b1cb87ad6908db1941e97fa348213",
-      "input/program_095.json": "08e12e80ea41f9fabab1ad560a6865673567ad39e577edfa38649e70f84c1b1d",
-      "input/program_096.json": "80eb8474d2f543eead59b477e7f5195189b291279ea6bad1772935176a857ab5",
-      "input/program_097.json": "9dda86521e6922b8b956dedc0da50dc7c1065be0fca128addffe5b2b9346e33e",
-      "input/program_098.json": "6799c3191070a7c221c78018c82ad6071ae54663c588596fab515ae5b6160337",
-      "input/program_099.json": "1da3e7cf624fa840f960955c483da76ed97a7a51aa5a16860ec8bfd67ae93110",
-      "input/program_100.json": "1fc8d8b9ad715fd3687478f9994d7ecee462c7a7b3824be6f5b6f1b9edcad25b",
-      "input/program_101.json": "31b8c773b4cb963c72e0855422aa4fe354ad7d70205eecb527acd2ea6f134f38",
-      "input/program_102.json": "324b6b41a18b19dd2be564721ac8c7c549779d28d9e949dcbaceb7410c24503d",
-      "input/program_103.json": "d1e7076b82541596713faea6a979abe914419e4720dbe0f1134f94de3335e330",
-      "input/program_104.json": "e515c4f5199fe7d1e30d0d300ce00ef6f7a280335f193a05630936b70de4f4d3",
-      "input/program_105.json": "5bb420091ef80542954719a491855a7d3749e197524918cca378199c2c1fe6f5",
-      "input/program_106.json": "6c3a530719a59cde1e18bcb76091a14174aa2697b575e7d69389f4292342be19",
-      "input/program_107.json": "b73722b9b8c8d7479726d32057e9d223d7b6ad8d38bf87d11b3068b30a5a49f5",
-      "input/program_108.json": "e6406fc541288c0c4f497021c2d0157146ea7aad85d95c165466cc9129adbda5",
-      "input/program_109.json": "ed76aaf632fc2279d5d6f645aba432ba4aeba7083c4e842093e2db4984475301",
-      "input/program_110.json": "cd1b74dec1292112fbe410ce32452b87b9963df693bdcfe83e7ad83f5141d31e",
-      "input/program_111.json": "1b09deb4d087d96eabf813c04307b104c37d275f03e8aa5dfe5bc85fdd012bcb",
-      "input/program_112.json": "0c48b1753ffa0990e77e3ebc0f011c5e876a4a1e0649844ea9751405be4350e9",
-      "input/program_113.json": "608094b801101138bf58925658d339ac868e4815cb02905ffb119b84a8905025",
-      "input/program_114.json": "de54b042c1e007d9204f1b50695690769c0c795a5e886bad8a498ad711691034",
-      "input/program_115.json": "0465f752c75dffe82fb38172d40fc981ac2cb2d7b289eca547997f4ef360522b",
-      "input/program_116.json": "f17d88f84f69f11e1f0656c14d0e8ba8e0d5c81fb72ad26c95bdd4dfc34fe1c0",
-      "input/program_117.json": "2b4e5ad8be1745f7fb2493a7b349c0b74a7a2b80495a26a20db38b788bf298e2",
-      "input/program_118.json": "9caafed85c00683b6849b649fddf2393112c211cd5f60704c681f246ea016390",
-      "input/program_119.json": "89a65cacd218eb043dd9878f9c58129322cb42c0bc458a36d6e930d88cac3e74",
-      "input/program_120.json": "c0616c25246222f042ca8f55df940ae645fc50f7ffab802e76aaa614dca48c51",
-      "input/program_121.json": "06e13a9367d4ecbc056918badcfc94412772b5f39a4e615607f251c1dc4b3e6b",
-      "input/program_122.json": "8c1fe7a7078a59fbfaae2a8dd07b664dc645e04403196281c94dc49fbeada82b",
-      "input/program_123.json": "ee78833e0dc42c15cfa92af185dfe8ff0b1461109d930047a42ad8581179a4a2",
-      "input/program_124.json": "bc5a7242b2a5fd259b2c9daabb9e3c0967a2a019b6f7fe6a91f057a2654078d6",
-      "input/program_125.json": "051412a4a86ff313457fe921c2931f9a253d94350b397214a3dd923d9eea80cf",
-      "input/program_126.json": "f00fb6a17361eca8020b865ee583557c5c63cd4a3a5ecd855ae07101e673e8a9",
-      "input/program_127.json": "8fbad2fe71e8121882e1c0a041742ac10fe705cda19f4b43f4e2906db9e76944",
-      "input/program_128.json": "c4599f3cb1a7a2c1f30a07a5b67a026b95fe4f468542ae661b3208a36c7bfe5b",
-      "input/program_129.json": "6f4653595f25021fa4c1779497fba383e0c2927b6e68f128bfb3d4a2b8b115f2"
-    },
     "programs": [
       {
         "file": "input/program.json",
         "source_path": "CLF-IR/KT-78819-1/main.json",
-        "clf_ir_class": "C01",
-        "sha256": "660bd99cda7faa6669275786509f2b8c0dbbc452a571fe306cae1b5f89a824c4"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_002.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab8520c.json",
-        "clf_ir_class": "C01",
-        "sha256": "2ca2a57ea8fd16a3e187e266a4e74e2837307fe88b97f8c75197384d69a6a862"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_003.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab8a2bb.json",
-        "clf_ir_class": "C01",
-        "sha256": "072b6b9987e6185b43c48f59831f04a19dc195cb913d8b3b960244b23cbf2ff2"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_004.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab8f1b7.json",
-        "clf_ir_class": "C01",
-        "sha256": "51d5b1436ef1b49c4f8ac22e66cbc73ab4eb03c207c71a523f4cbe84a26e6844"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_005.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab944c4.json",
-        "clf_ir_class": "C01",
-        "sha256": "cbc28bebb36c6300be07a78732635aa0dc8d9268a62d0fa9b709c9e5ff8d0957"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_006.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab98f3d.json",
-        "clf_ir_class": "C01",
-        "sha256": "4ff28b6aee4715fbc4836f7d4f3c7de41ad8d586e2aaf84105d2c0aee8920075"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_007.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab9e017.json",
-        "clf_ir_class": "C01",
-        "sha256": "60d3cf9944049a5710b27150262c31fcc892943eedf987a67ec4a3c17825b907"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_008.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987aba3277.json",
-        "clf_ir_class": "C01",
-        "sha256": "ede89f489236f936ee40767dabb88fb05bb39ee8fbab3545e38754d97d39d9d4"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_009.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987aba7d0d.json",
-        "clf_ir_class": "C01",
-        "sha256": "76a0659c7cfc0bc5d7c3099f1b07f299c45abbd8784f0a83a7d3a00b99c6ecf7"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_010.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001987abad074.json",
-        "clf_ir_class": "C01",
-        "sha256": "cdb7c2aad4f50fef9fd6c7f7cae6cf3459f71f539d62ec924419c5d25f48b523"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_011.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198984c911f.json",
-        "clf_ir_class": "C01",
-        "sha256": "02c67b53ae23c6f439238b091f576de426dfc7db7a08ef5450e6558bff1abc81"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_012.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198985ded29.json",
-        "clf_ir_class": "C01",
-        "sha256": "4752cc10f3a4f6ca50968d36ec3c2beec9e0f6a3541feaeb08a531dde666d609"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_013.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198985e416b.json",
-        "clf_ir_class": "C01",
-        "sha256": "21454b7cc378a71394c3755c0d91140a29646abe59650c277a1ed19b69f2cd31"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_014.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198985e92b2.json",
-        "clf_ir_class": "C01",
-        "sha256": "b1e5d977b00f565e12a4db544a08145df3fcbc261a3b106c1214878cc11d89a0"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_015.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198985ee66d.json",
-        "clf_ir_class": "C01",
-        "sha256": "45f020f0632e22b63957afe4fef51bb7c05c2b4a545052789eb0ae9bb5de91e6"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_016.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198985f3965.json",
-        "clf_ir_class": "C01",
-        "sha256": "9e260a03b24bdf2641f985594290a8ae7f3e9419c06279ab68deac1bad3f280c"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_017.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198985f9ae4.json",
-        "clf_ir_class": "C01",
-        "sha256": "a5397f2c967d750c9b46bb811ea7ac25979172d0c5cddaf5cc07f27475bd97c4"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_018.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198985fee57.json",
-        "clf_ir_class": "C01",
-        "sha256": "c13b977117a4b18a82640f84014e020b493cd85b29005c6f0ead224c8e042392"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_019.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198986041ac.json",
-        "clf_ir_class": "C01",
-        "sha256": "3797622640c4705e48ad6181708295e38f3af99653628225dcebd4518f5920f5"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_020.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198986094a1.json",
-        "clf_ir_class": "C01",
-        "sha256": "fd0ad86f43929d0e4fd2a11c6bcfbc5d93597e33baaff0f74e1569113157c7cf"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_021.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989860e883.json",
-        "clf_ir_class": "C01",
-        "sha256": "838852bc6c33e9bd16834d01d60ee2ae28b91d91746f8e75b0b36844d6cf0588"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_022.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989861451e.json",
-        "clf_ir_class": "C01",
-        "sha256": "c83fc16181ce9a556b940266051be565ebece390e30a289a4a9aa9962455fde4"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_023.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989861955e.json",
-        "clf_ir_class": "C01",
-        "sha256": "0eb0ba595eff76dde1dfc6bf5c9405dfeb6fc3cde9f1412f3b60e0cda6954eab"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_024.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989861e96d.json",
-        "clf_ir_class": "C01",
-        "sha256": "7da863a28d054632b4d2fba7b275d66b785e63aae35cfc271d3d30dbfca9c67c"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_025.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989867412d.json",
-        "clf_ir_class": "C01",
-        "sha256": "3cde68c6673733543e134324c236a0edd208c26c84952371b55e10df581d1c1a"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_026.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989867a5cf.json",
-        "clf_ir_class": "C01",
-        "sha256": "9219d03be7b6396988cdda204f7b103fa2fe16ad0569c76ae1e1ca5e02e4ba03"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_027.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898680726.json",
-        "clf_ir_class": "C01",
-        "sha256": "75420babcb962340dd65ae6cbdfc853c07e2bce83b9f6f3e715759dbf46912b2"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_028.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989868718f.json",
-        "clf_ir_class": "C01",
-        "sha256": "90a47d8d7ca379466b61265b3e2f4e1137e9fd8415bf5fe778194a6921477651"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_029.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989868cbc8.json",
-        "clf_ir_class": "C01",
-        "sha256": "5ebb851529304673b0cf34e2332a54c01929070402b6a5f799fac26adcd921a1"
-      },
-      {
-        "file": "input/program_030.json",
-        "source_path": "CLF-IR/KT-78819/auto-gen/0000019898692d98.json",
-        "clf_ir_class": "C01",
-        "sha256": "75420babcb962340dd65ae6cbdfc853c07e2bce83b9f6f3e715759dbf46912b2"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_031.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198986996b3.json",
-        "clf_ir_class": "C01",
-        "sha256": "767e1427413c84a14ddf7dbb3c8c2cc94420b722dd7604ae19637b18906aa380"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_032.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989869feba.json",
-        "clf_ir_class": "C01",
-        "sha256": "6927cd6fdb4e2b5b67e6c6682c401fec826a2cb461b3f26697591edfd24215fb"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_033.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989870e083.json",
-        "clf_ir_class": "C01",
-        "sha256": "8ce42ceed9f86c38396d9040adbdc016bc1cb17bb7c24656fde886ba84b4d0e2"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_034.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989872546e.json",
-        "clf_ir_class": "C01",
-        "sha256": "a792a26de1124fad40a08792c1312d602690f9c800f05fbb78bd85ef903baa50"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_035.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198987687a7.json",
-        "clf_ir_class": "C14",
-        "sha256": "ddeddee4c0ad2027be4a3ea7dbe27869d4721338d39b9afddf6442103cf53f9e"
+        "clf_ir_class": "C14"
       },
       {
         "file": "input/program_036.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989887fae7.json",
-        "clf_ir_class": "C01",
-        "sha256": "3c4aeb63f2e76de56c91bcfff1a4c8b30a3ad27b6b1b8dc977f8a377dd9c07ef"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_037.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a102c5.json",
-        "clf_ir_class": "C01",
-        "sha256": "7c6a4eb8c4af196a8e3df692896a87ff3937cf0ebf4ff8b5778459b6f1ea8189"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_038.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a15ec5.json",
-        "clf_ir_class": "C01",
-        "sha256": "92329444127ec39a091095cb65bea1c0dece892a0ee5e62356a7d80738758c02"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_039.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a1d119.json",
-        "clf_ir_class": "C01",
-        "sha256": "12ff78946ab9d1f93cda2714c94015ec3e1495ce50b9542098bfd7c12f25f24d"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_040.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a228fd.json",
-        "clf_ir_class": "C01",
-        "sha256": "aeb336678ee115a38931867067a600498d68367d85844d171a0c28d45986fe2e"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_041.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a281d7.json",
-        "clf_ir_class": "C01",
-        "sha256": "ea30c03cb467be3d114bb29c532ad3c750b01623f2baa1fd2ea5b539e45f6ecf"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_042.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a2d841.json",
-        "clf_ir_class": "C01",
-        "sha256": "96e08d58e8279d317a1aad4547869783db7aa1d6b6cdc46ac57f44a466257847"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_043.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a33208.json",
-        "clf_ir_class": "C01",
-        "sha256": "06be51db0c32ae5cef3011f19bccefeae38d26830d45bc71305386b3a8eed632"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_044.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a38a43.json",
-        "clf_ir_class": "C01",
-        "sha256": "ee35e89929989eadf4af4bfeb8fbd446daae91343ed73dbf4142a12326e00583"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_045.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a3f76c.json",
-        "clf_ir_class": "C01",
-        "sha256": "71c4b97f45b75e896b6f1462a46c0e7d921ff30e03f25a4033eeb145ad43bd93"
-      },
-      {
-        "file": "input/program_046.json",
-        "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a44f7e.json",
-        "clf_ir_class": "C01",
-        "sha256": "ee35e89929989eadf4af4bfeb8fbd446daae91343ed73dbf4142a12326e00583"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_047.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a4bb32.json",
-        "clf_ir_class": "C01",
-        "sha256": "c9a50a7dcdaf06ff625ba750dba23f5175deee0a6160385fe6c4c6bb50dd40af"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_048.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a51a8f.json",
-        "clf_ir_class": "C01",
-        "sha256": "d37a303b9de60f6665f27a798fc6d8914ca59ec82fe3c3bc7f1c80af1acb42af"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_049.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ac3a8f.json",
-        "clf_ir_class": "C01",
-        "sha256": "08fc80afe37495fed2860086b2110314584fc88851da1aea263767caee334b7e"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_050.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ac989a.json",
-        "clf_ir_class": "C01",
-        "sha256": "8efda9963d0a3e452c31292e807e4f3cb93f623ef63ba8c92dd6cfaf26edb608"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_051.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898acf6db.json",
-        "clf_ir_class": "C01",
-        "sha256": "9d63fd85c87119d2fb6779395868bebc9b3b31783f123d3086174a7531db62ef"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_052.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ad4a82.json",
-        "clf_ir_class": "C01",
-        "sha256": "4e39ced1f859f0bdfbb99b87b628387c7aa4fc8de245243985ac8348ca6a32ad"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_053.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ad9f23.json",
-        "clf_ir_class": "C01",
-        "sha256": "c115acf7a54a4b482d46a93724306051ce46af02834d8ce4615dfcffb3862901"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_054.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898adf5aa.json",
-        "clf_ir_class": "C01",
-        "sha256": "e43cfc63bfec74d04359c44d953d014aa3dde0443396cec333e872366f085c61"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_055.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ae5856.json",
-        "clf_ir_class": "C01",
-        "sha256": "14e22a073d2bd90c7059e82fc02fabcd9863519eb7d4dff47efc73aee857e466"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_056.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898aeb027.json",
-        "clf_ir_class": "C01",
-        "sha256": "d301c603b5373656eab5a7eecf2b01441e3df5c3f6c2c059710178f9e68c9ab1"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_057.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898af0551.json",
-        "clf_ir_class": "C01",
-        "sha256": "982135053f7927896850a739ce51644c5bf26a2553772183b72ad3276b677100"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_058.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898af5a6c.json",
-        "clf_ir_class": "C01",
-        "sha256": "658487a4818856bf33d6a704f64d53620e0c0e88c7bd64ec11b21b1cc2c0d0db"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_059.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b548fb.json",
-        "clf_ir_class": "C01",
-        "sha256": "16d5923b68ea8ba5e87270c25160d543e21af25e4e356f2970e63ab3c02a9a11"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_060.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b66329.json",
-        "clf_ir_class": "C01",
-        "sha256": "4cab1c60fef264dd9bb88c2567a8b9e680615509586bc85a179134b223db7afa"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_061.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b6eb67.json",
-        "clf_ir_class": "C01",
-        "sha256": "24b6becf41d3db3530cd0e835a7041e5a23e176b74938ed1e472f1a571ddaf58"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_062.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b75924.json",
-        "clf_ir_class": "C01",
-        "sha256": "f62e90020df63c04b2266fb16d34cfbfc32e8a2a7664b4ab224e1f5a299898d6"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_063.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898cfbcae.json",
-        "clf_ir_class": "C01",
-        "sha256": "599cdaec27953e0ae90f4251cbd6553fde26a6e1b904c9792d0a4a27ddd0b72a"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_064.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d01c99.json",
-        "clf_ir_class": "C01",
-        "sha256": "9434b7d5e176a05da6050d46da582cb5ae6857f877b1bf83366837691f1fefc8"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_065.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e768be.json",
-        "clf_ir_class": "C14",
-        "sha256": "efb3ffec590e53d54ecf724d5cc2b139c8a9538a5be1adc878ade3c39a7c52bd"
+        "clf_ir_class": "C14"
       },
       {
         "file": "input/program_066.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e85ef9.json",
-        "clf_ir_class": "C14",
-        "sha256": "e3266211320429d1f28012c2221aa1796aad4b9d2bbb362bd3d7cdfb9d783ac8"
+        "clf_ir_class": "C14"
       },
       {
         "file": "input/program_067.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fbe3d6.json",
-        "clf_ir_class": "C13",
-        "sha256": "e77ccef2bcb2ca853da438ba4120cf72a1097e036a7122509d14c4a32156e114"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_068.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fc3705.json",
-        "clf_ir_class": "C13",
-        "sha256": "3cd981a8d9b336eb0340daea40b22fc00aef67200c36b427de502fdb841558e9"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_069.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fc981c.json",
-        "clf_ir_class": "C01",
-        "sha256": "a10975f4e75484c3306a6f4bfe43aa46e62c8f2569d81fafea2e63971e137bc6"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_070.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fcf5e0.json",
-        "clf_ir_class": "C13",
-        "sha256": "6ce090554040e68e9690a44adb04b7ef5d1b85ea6ee2dcf7dbc0b16d0da95c14"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_071.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fefc7c.json",
-        "clf_ir_class": "C01",
-        "sha256": "2c3a582247b2b23560cb9eb1b2817141e8d062425eae3d50d0786c9a44def251"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_072.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ff6b02.json",
-        "clf_ir_class": "C01",
-        "sha256": "0070700e746ad89d649a026ee2970fd50aa059aadce29e653323faabf992c341"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_073.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ffcb55.json",
-        "clf_ir_class": "C01",
-        "sha256": "14ae5a281312a87d06ad88a2b0f8413650c1dd136e7615e1ec30542438d6bdce"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_074.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990413ee.json",
-        "clf_ir_class": "C01",
-        "sha256": "b91f06cb0f4713df2a14eb7084b95d4c0c684efbd17d2011489e2d63f2703038"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_075.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899045454.json",
-        "clf_ir_class": "C01",
-        "sha256": "40f71910378d87576ba928bb74f9cdff4a2fddc3da718ac0006ea2435eb77733"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_076.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899048921.json",
-        "clf_ir_class": "C01",
-        "sha256": "0cdcf69a9c3c89b1e85eaaf7bd367fd1612ecd763a758f6bc46bf2675ec4a6d5"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_077.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989904db47.json",
-        "clf_ir_class": "C01",
-        "sha256": "03b22de0fbd477110879c095c70d6f53c09b4a440420dcc088273700e2b16b49"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_078.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990514dd.json",
-        "clf_ir_class": "C01",
-        "sha256": "e6d40b85738c7a38d2a225543f8ad91d0f722443a0b7b359bc932029338198a5"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_079.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990b8135.json",
-        "clf_ir_class": "C01",
-        "sha256": "c25c4322b68cd058ece7278d148a4586fb6cac60e03dbb100ffeda0f4495c0cb"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_080.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990bfb85.json",
-        "clf_ir_class": "C13",
-        "sha256": "4e0d7723c9e6908fc52acbc2fa5199375c68cf63c91408348c4cfcdef01f84ad"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_081.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990c62c5.json",
-        "clf_ir_class": "C01",
-        "sha256": "0b6aa073ce3872697abccce452f212423f45c3c29176b9b52243e6db1e772094"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_082.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990ccc84.json",
-        "clf_ir_class": "C01",
-        "sha256": "1b78ce636a5412fe2efa7975288bb42ba8070b777ac6e2ef8475c9ef02cd6f2d"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_083.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990d56fa.json",
-        "clf_ir_class": "C01",
-        "sha256": "9891aa330beb6a3f815809f998a1cb42dc4ae788e51be0d72fa6b6522ceadbc5"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_084.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990dbc7c.json",
-        "clf_ir_class": "C01",
-        "sha256": "d135be409249170dcdd977778c629f35c67c9c22922d15c8a9c45816672f584f"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_085.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990e2de7.json",
-        "clf_ir_class": "C01",
-        "sha256": "2af3cdaaa376ebb1f8abba60d931fdd4883ad225d6e524087ae66ed6e6a0374d"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_086.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990e8e8e.json",
-        "clf_ir_class": "C01",
-        "sha256": "37a6220659265cfd03e3ab9f1c2c6aa10170fa2b6584cee986cbcd930e8ff044"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_087.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990ef6c8.json",
-        "clf_ir_class": "C01",
-        "sha256": "1213a9a9ff521778541459b97e8e427025b98ab37e1186d48933d5d77ae5ee1a"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_088.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198990f7af6.json",
-        "clf_ir_class": "C01",
-        "sha256": "8a601ba9a401748ca0073e964116ea86273439094a311cbaec62ce37f988f70d"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_089.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198991000cb.json",
-        "clf_ir_class": "C13",
-        "sha256": "efa7749ba67e51dbd84764255c502c278ef434a07d66de8bc6a129641eb3b746"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_090.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989910e48f.json",
-        "clf_ir_class": "C14",
-        "sha256": "b161f7e0115ddf9297172b872939519eff64e802d54c2208568970fb345b5ded"
+        "clf_ir_class": "C14"
       },
       {
         "file": "input/program_091.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899185e68.json",
-        "clf_ir_class": "C13",
-        "sha256": "0d0ed4c1f68bd9e2305b57aec785ce114484d59433ab1e08b7a65eb17b1ac0db"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_092.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989918a6c0.json",
-        "clf_ir_class": "C13",
-        "sha256": "f57fde8ba9ceaca47bda18d91f7a45e9975c79794dc6e149d26a54ffee7f13bc"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_093.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899191907.json",
-        "clf_ir_class": "C13",
-        "sha256": "0581b24c9e0601a611fcbe0021f161bc6db69de79084f27ae1ebbd35b6b4154e"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_094.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899197e52.json",
-        "clf_ir_class": "C13",
-        "sha256": "34bdc01aa3c9c85800e9b35bf9c10758822b1cb87ad6908db1941e97fa348213"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_095.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989919cbf9.json",
-        "clf_ir_class": "C01",
-        "sha256": "08e12e80ea41f9fabab1ad560a6865673567ad39e577edfa38649e70f84c1b1d"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_096.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198991a35e9.json",
-        "clf_ir_class": "C13",
-        "sha256": "80eb8474d2f543eead59b477e7f5195189b291279ea6bad1772935176a857ab5"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_097.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198991a7bf4.json",
-        "clf_ir_class": "C01",
-        "sha256": "9dda86521e6922b8b956dedc0da50dc7c1065be0fca128addffe5b2b9346e33e"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_098.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198991ace43.json",
-        "clf_ir_class": "C13",
-        "sha256": "6799c3191070a7c221c78018c82ad6071ae54663c588596fab515ae5b6160337"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_099.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198993a9708.json",
-        "clf_ir_class": "C01",
-        "sha256": "1da3e7cf624fa840f960955c483da76ed97a7a51aa5a16860ec8bfd67ae93110"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_100.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198993b0a6e.json",
-        "clf_ir_class": "C01",
-        "sha256": "1fc8d8b9ad715fd3687478f9994d7ecee462c7a7b3824be6f5b6f1b9edcad25b"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_101.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198993b6a2e.json",
-        "clf_ir_class": "C01",
-        "sha256": "31b8c773b4cb963c72e0855422aa4fe354ad7d70205eecb527acd2ea6f134f38"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_102.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198993c4a65.json",
-        "clf_ir_class": "C01",
-        "sha256": "324b6b41a18b19dd2be564721ac8c7c549779d28d9e949dcbaceb7410c24503d"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_103.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198993ca433.json",
-        "clf_ir_class": "C01",
-        "sha256": "d1e7076b82541596713faea6a979abe914419e4720dbe0f1134f94de3335e330"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_104.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198993cf868.json",
-        "clf_ir_class": "C01",
-        "sha256": "e515c4f5199fe7d1e30d0d300ce00ef6f7a280335f193a05630936b70de4f4d3"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_105.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198993d4675.json",
-        "clf_ir_class": "C01",
-        "sha256": "5bb420091ef80542954719a491855a7d3749e197524918cca378199c2c1fe6f5"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_106.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198995dcfab.json",
-        "clf_ir_class": "C01",
-        "sha256": "6c3a530719a59cde1e18bcb76091a14174aa2697b575e7d69389f4292342be19"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_107.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198995e12e8.json",
-        "clf_ir_class": "C01",
-        "sha256": "b73722b9b8c8d7479726d32057e9d223d7b6ad8d38bf87d11b3068b30a5a49f5"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_108.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198995e52a1.json",
-        "clf_ir_class": "C01",
-        "sha256": "e6406fc541288c0c4f497021c2d0157146ea7aad85d95c165466cc9129adbda5"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_109.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198995eb798.json",
-        "clf_ir_class": "C01",
-        "sha256": "ed76aaf632fc2279d5d6f645aba432ba4aeba7083c4e842093e2db4984475301"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_110.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198995ef957.json",
-        "clf_ir_class": "C01",
-        "sha256": "cd1b74dec1292112fbe410ce32452b87b9963df693bdcfe83e7ad83f5141d31e"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_111.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198995f3a0f.json",
-        "clf_ir_class": "C01",
-        "sha256": "1b09deb4d087d96eabf813c04307b104c37d275f03e8aa5dfe5bc85fdd012bcb"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_112.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198995f7f49.json",
-        "clf_ir_class": "C01",
-        "sha256": "0c48b1753ffa0990e77e3ebc0f011c5e876a4a1e0649844ea9751405be4350e9"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_113.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899638f67.json",
-        "clf_ir_class": "C01",
-        "sha256": "608094b801101138bf58925658d339ac868e4815cb02905ffb119b84a8905025"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_114.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989963f30e.json",
-        "clf_ir_class": "C01",
-        "sha256": "de54b042c1e007d9204f1b50695690769c0c795a5e886bad8a498ad711691034"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_115.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989964d19b.json",
-        "clf_ir_class": "C01",
-        "sha256": "0465f752c75dffe82fb38172d40fc981ac2cb2d7b289eca547997f4ef360522b"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_116.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198997598f9.json",
-        "clf_ir_class": "C01",
-        "sha256": "f17d88f84f69f11e1f0656c14d0e8ba8e0d5c81fb72ad26c95bdd4dfc34fe1c0"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_117.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989975f638.json",
-        "clf_ir_class": "C13",
-        "sha256": "2b4e5ad8be1745f7fb2493a7b349c0b74a7a2b80495a26a20db38b788bf298e2"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_118.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198997664b7.json",
-        "clf_ir_class": "C01",
-        "sha256": "9caafed85c00683b6849b649fddf2393112c211cd5f60704c681f246ea016390"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_119.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989976d08a.json",
-        "clf_ir_class": "C13",
-        "sha256": "89a65cacd218eb043dd9878f9c58129322cb42c0bc458a36d6e930d88cac3e74"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_120.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899772bb8.json",
-        "clf_ir_class": "C13",
-        "sha256": "c0616c25246222f042ca8f55df940ae645fc50f7ffab802e76aaa614dca48c51"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_121.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899778a26.json",
-        "clf_ir_class": "C01",
-        "sha256": "06e13a9367d4ecbc056918badcfc94412772b5f39a4e615607f251c1dc4b3e6b"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_122.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198997f354f.json",
-        "clf_ir_class": "C01",
-        "sha256": "8c1fe7a7078a59fbfaae2a8dd07b664dc645e04403196281c94dc49fbeada82b"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_123.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989981299f.json",
-        "clf_ir_class": "C01",
-        "sha256": "ee78833e0dc42c15cfa92af185dfe8ff0b1461109d930047a42ad8581179a4a2"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_124.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989981e6e8.json",
-        "clf_ir_class": "C01",
-        "sha256": "bc5a7242b2a5fd259b2c9daabb9e3c0967a2a019b6f7fe6a91f057a2654078d6"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_125.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/0000019899879400.json",
-        "clf_ir_class": "C01",
-        "sha256": "051412a4a86ff313457fe921c2931f9a253d94350b397214a3dd923d9eea80cf"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_126.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/000001989987f2e0.json",
-        "clf_ir_class": "C01",
-        "sha256": "f00fb6a17361eca8020b865ee583557c5c63cd4a3a5ecd855ae07101e673e8a9"
+        "clf_ir_class": "C01"
       },
       {
         "file": "input/program_127.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198998b0246.json",
-        "clf_ir_class": "C13",
-        "sha256": "8fbad2fe71e8121882e1c0a041742ac10fe705cda19f4b43f4e2906db9e76944"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_128.json",
         "source_path": "CLF-IR/KT-78819/auto-gen/00000198998bfcb8.json",
-        "clf_ir_class": "C13",
-        "sha256": "c4599f3cb1a7a2c1f30a07a5b67a026b95fe4f468542ae661b3208a36c7bfe5b"
+        "clf_ir_class": "C13"
       },
       {
         "file": "input/program_129.json",
         "source_path": "CLF-IR/KT-78819/mutated/complex1.json",
-        "clf_ir_class": "C01",
-        "sha256": "6f4653595f25021fa4c1779497fba383e0c2927b6e68f128bfb3d4a2b8b115f2"
+        "clf_ir_class": "C01"
       }
     ],
     "note": "all reduced programs of this bug share the property checker and the base image"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "b4ea6484429d812a595b8ecb8890a97940294667231c9747ca605d087bbdf72d",
+    "canonical_sha256": "4120ac177085314b233080b5e85ed63359868c6aea641284c2ecee2f5d292f53",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -1114,9 +840,7 @@
     }
   },
   "files": {
-    "predict.sh": "b4ea6484429d812a595b8ecb8890a97940294667231c9747ca605d087bbdf72d",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "4120ac177085314b233080b5e85ed63359868c6aea641284c2ecee2f5d292f53",
     "input/program.json": "660bd99cda7faa6669275786509f2b8c0dbbc452a571fe306cae1b5f89a824c4",
     "input/program_002.json": "2ca2a57ea8fd16a3e187e266a4e74e2837307fe88b97f8c75197384d69a6a862",
     "input/program_003.json": "072b6b9987e6185b43c48f59831f04a19dc195cb913d8b3b960244b23cbf2ff2",
@@ -1146,7 +870,6 @@
     "input/program_027.json": "75420babcb962340dd65ae6cbdfc853c07e2bce83b9f6f3e715759dbf46912b2",
     "input/program_028.json": "90a47d8d7ca379466b61265b3e2f4e1137e9fd8415bf5fe778194a6921477651",
     "input/program_029.json": "5ebb851529304673b0cf34e2332a54c01929070402b6a5f799fac26adcd921a1",
-    "input/program_030.json": "75420babcb962340dd65ae6cbdfc853c07e2bce83b9f6f3e715759dbf46912b2",
     "input/program_031.json": "767e1427413c84a14ddf7dbb3c8c2cc94420b722dd7604ae19637b18906aa380",
     "input/program_032.json": "6927cd6fdb4e2b5b67e6c6682c401fec826a2cb461b3f26697591edfd24215fb",
     "input/program_033.json": "8ce42ceed9f86c38396d9040adbdc016bc1cb17bb7c24656fde886ba84b4d0e2",
@@ -1162,7 +885,6 @@
     "input/program_043.json": "06be51db0c32ae5cef3011f19bccefeae38d26830d45bc71305386b3a8eed632",
     "input/program_044.json": "ee35e89929989eadf4af4bfeb8fbd446daae91343ed73dbf4142a12326e00583",
     "input/program_045.json": "71c4b97f45b75e896b6f1462a46c0e7d921ff30e03f25a4033eeb145ad43bd93",
-    "input/program_046.json": "ee35e89929989eadf4af4bfeb8fbd446daae91343ed73dbf4142a12326e00583",
     "input/program_047.json": "c9a50a7dcdaf06ff625ba750dba23f5175deee0a6160385fe6c4c6bb50dd40af",
     "input/program_048.json": "d37a303b9de60f6665f27a798fc6d8914ca59ec82fe3c3bc7f1c80af1acb42af",
     "input/program_049.json": "08fc80afe37495fed2860086b2110314584fc88851da1aea263767caee334b7e",

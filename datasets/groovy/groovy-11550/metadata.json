@@ -4,18 +4,18 @@
   "bug_id": "11550",
   "language": "ir",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/groovy-11550:latest",
-  "image_id": "sha256:d08075379e5022e20c95ba99c3763c5273c5978f4601c2b28f83526390098448",
+  "image": "program-reduction/toolchain-clf:latest",
+  "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.groovy-11550",
-    "base_image": "program-reduction/toolchain-clf:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clf",
+    "base_image": "ubuntu:22.04",
     "build_script": "docker/build-all.sh",
-    "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
     "path": "CLF-IR/GROOVY-11550-1/main.json",
-    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
     "notes": "the CLF-IR trigger program of GROOVY-11550 (CLF v0.2.0)"
   },
   "entry_point": "predict.sh",
@@ -24,19 +24,21 @@
     "files": [
       "input/program.json"
     ],
-    "sha256": {
-      "input/program.json": "cf65ccbedd07de3e33e7e03018b0cda8c04b34ffdfbd4e33727b1089f3d313ee"
-    },
-    "note": "the CLF IR trigger program (JSON), byte for byte from the source path"
+    "note": "the CLF IR trigger program (JSON), byte for byte from the source path",
+    "programs": [
+      {
+        "file": "input/program.json",
+        "source_path": "CLF-IR/GROOVY-11550-1/main.json",
+        "clf_ir_class": null
+      }
+    ]
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "80f48651db7f78d91ec4c1ec45770ededc346d0e07d5ac5d4d090c2cb404d95e",
+    "canonical_sha256": "7564f2a669b92c5a9ffd6bdf429b72923b2774aa14bc0b93827abd32a5a3de8c",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -52,15 +54,22 @@
     "target": "groovy-4.0.24",
     "print_language": "groovy",
     "kotlin_language_version": null,
+    "other_kotlin_language_version": null,
     "upstream_bug": "GROOVY-11550",
     "defect_signature": [
       "The return type of .* is incompatible with"
-    ]
+    ],
+    "checker": {
+      "kind": "single-target",
+      "signature_any": [
+        [
+          "The return type of .* is incompatible with"
+        ]
+      ]
+    }
   },
   "files": {
-    "predict.sh": "80f48651db7f78d91ec4c1ec45770ededc346d0e07d5ac5d4d090c2cb404d95e",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "7564f2a669b92c5a9ffd6bdf429b72923b2774aa14bc0b93827abd32a5a3de8c",
     "input/program.json": "cf65ccbedd07de3e33e7e03018b0cda8c04b34ffdfbd4e33727b1089f3d313ee"
   }
 }

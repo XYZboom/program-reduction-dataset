@@ -5,19 +5,26 @@
 # The images are built bottom-up so that the expensive layers are shared:
 #
 #   program-reduction/base:14.04            OS + build tools (once)
+#   program-reduction/runtime:14.04         oracle runtime base
 #   program-reduction/llvm-<version>        one LLVM/Clang per source build
 #   program-reduction/gcc-<version>         one GCC per source build
 #   program-reduction/compcert-3.5          the CompCert reference compiler
-#   program-reduction/toolchain-clang       the toolchain set of the clang entries
-#   program-reduction/<entry-id>:latest     one thin image per entry
+#   program-reduction/compilerrt-<version>  sanitizer runtimes
+#   program-reduction/toolchain-clang/gcc   the clang/gcc toolchain sets
+#   program-reduction/toolchain-clf         the CLF toolchain image
+#   program-reduction/<entry-id>:latest     only entries that need extra ENV
 #
 # Usage:
 #     ./build-toolchain.sh base            # the shared build base
+#     ./build-toolchain.sh runtime         # the oracle runtime base
 #     ./build-toolchain.sh llvm            # every LLVM part
 #     ./build-toolchain.sh gcc             # every GCC part
 #     ./build-toolchain.sh compcert        # the CompCert reference compiler
+#     ./build-toolchain.sh compilerrt      # both sanitizer runtime parts
 #     ./build-toolchain.sh toolchain       # the clang toolchain set
-#     ./build-toolchain.sh entries         # the per-entry images
+#     ./build-toolchain.sh toolchain-gcc   # the gcc toolchain set
+#     ./build-toolchain.sh clf             # the CLF toolchain image
+#     ./build-toolchain.sh entries         # delegate per-entry images to build-all.sh
 #     ./build-toolchain.sh all             # everything, in order
 #
 set -euo pipefail
@@ -105,7 +112,15 @@ build_all_llvm() {
 
 build_all_gcc() {
   build_gcc 7.1.0 "${GCC_7_1_0_SHA256}"
+  build_gcc 5.1.0 "${GCC_5_1_0_SHA256}"
+  build_gcc 4.9.0 "${GCC_4_9_0_SHA256}"
+  build_gcc 4.8.2 "${GCC_4_8_2_SHA256}"
   build_gcc 4.8.0 "${GCC_4_8_0_SHA256}"
+}
+
+build_all_compilerrt() {
+  build_compilerrt 7.1.0 "${LLVM_7_1_0_SHA256}"
+  build_compilerrt 3.6.0 "${LLVM_3_6_0_SHA256}"
 }
 
 build_compcert() {
@@ -153,14 +168,9 @@ build_toolchain_clf() {
 }
 
 build_entries() {
-  local dockerfile entry
-  for dockerfile in "${SCRIPT_DIR}"/Dockerfile.clang-*; do
-    [ -e "$dockerfile" ] || continue
-    entry=$(basename "$dockerfile")
-    entry=${entry#Dockerfile.clang-}
-    echo "=== Building ${REGISTRY}/${entry}:latest ==="
-    docker build -t "${REGISTRY}/${entry}:latest" -f "$dockerfile" "${DATASET_ROOT}"
-  done
+  # Per-entry images are built by build-all.sh (which filters to the entries
+  # whose metadata still points at a per-entry image).
+  "${SCRIPT_DIR}/build-all.sh" --entries
 }
 
 case "${1:-all}" in
@@ -189,7 +199,11 @@ case "${1:-all}" in
   gcc)       build_all_gcc ;;
   compcert)  build_compcert ;;
   compilerrt)
-    case "$2" in
+    case "${2:-all}" in
+      all)
+        build_compilerrt 7.1.0 "${LLVM_7_1_0_SHA256}"
+        build_compilerrt 3.6.0 "${LLVM_3_6_0_SHA256}"
+        ;;
       3.6.0) build_compilerrt 3.6.0 "${LLVM_3_6_0_SHA256}" ;;
       7.1.0) build_compilerrt 7.1.0 "${LLVM_7_1_0_SHA256}" ;;
       *) echo "unknown llvm version: $2" >&2; exit 2 ;;
@@ -200,15 +214,18 @@ case "${1:-all}" in
   entries)   build_entries ;;
   all)
     build_base
+    build_runtime
     build_all_llvm
     build_all_gcc
     build_compcert
+    build_all_compilerrt
     build_toolchain
+    build_toolchain_gcc
     build_toolchain_clf
-    build_entries
+    "${SCRIPT_DIR}/build-rust-xml.sh" all
     ;;
   *)
-    echo "usage: $(basename "$0") {base|llvm|gcc|llvm-one <v>|gcc-one <v>|compcert|toolchain|clf|entries|all}" >&2
+    echo "usage: $(basename "$0") {base|runtime|llvm|gcc|compcert|compilerrt|toolchain|toolchain-gcc|clf|entries|all}" >&2
     exit 2
     ;;
 esac

@@ -7,15 +7,15 @@
   "image": "program-reduction/toolchain-clf:latest",
   "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.javac-8361835",
-    "base_image": "program-reduction/toolchain-clf:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clf",
+    "base_image": "ubuntu:22.04",
     "build_script": "docker/build-all.sh",
-    "note": "one shared base environment image for all reduced programs of this bug"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
     "path": "CLF-IR",
-    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
     "notes": "86 reduced programs of JDK-8361835 (CLF v0.2.0); source dirs: JDK-8361835-1, JDK-8361835/auto-gen"
   },
   "entry_point": "predict.sh",
@@ -109,622 +109,446 @@
       "input/program_085.json",
       "input/program_086.json"
     ],
-    "sha256": {
-      "input/program.json": "f4dcf6ca44418fed1331297472bffe836c2927902420dac876ed7ae1c9e2fa7d",
-      "input/program_002.json": "b5797c87e935481f5b7f9701567c428363d957f63cdc482c1c4c4f9fce718c5d",
-      "input/program_003.json": "0b45c172a7d786e9d62a7bf4212f4a68219ef22bffa97dca3ec6f8c2435009f9",
-      "input/program_004.json": "bc37f6a96c94739e52b404404a199c88c55d1b90c25a54d3ba38e15b6da3510a",
-      "input/program_005.json": "6cfac0dc898c6a444748b1caca2947159c54c74ea77a9c7cc497e2086be5beac",
-      "input/program_006.json": "08eb72a8498a4244c6143964c71cb29a8d5acd414cbab97273c630d9439d58ae",
-      "input/program_007.json": "713bd6f8ae65ec91146e6de52957034113069ad0a72f30306b5dfe8cc3cdfcc7",
-      "input/program_008.json": "ab43654b131f8915026c380316e29c9c9b0c3cae1d50bb4c9e6c531d392048ef",
-      "input/program_009.json": "aa63b6edcbdc5380cfc0bdd8fab2bdd3abaaddc6cd0a616aad5a52322a8992ee",
-      "input/program_010.json": "bbe4022e6b29d2fa812b3fb3dc7daf121cff9c73d46e0927b6a9f06a2aba196e",
-      "input/program_011.json": "9f89784e857c812a3162addedb044ea57e32875e0c635483586b785a797e40fe",
-      "input/program_012.json": "04424b7958eace370bd211345c12d5707f8200ae09bbae01d94e2b0f49098d58",
-      "input/program_013.json": "8df0cef880d8f8a4606d2ff683a641ddfcca191d8021cfcd828b1b73ff627da1",
-      "input/program_014.json": "a48d5b3504ad420a29cbb660fc4a36c2c345e7243707eca88f75994487bb9fea",
-      "input/program_015.json": "40cb611f65c70fa863b5ea18d917c903cd13fa35d3495677dcb6987f79080093",
-      "input/program_016.json": "781e79f8ddf8d95575e0250d74f5e57ce67185417aa479e4223e14a32fc87fb0",
-      "input/program_017.json": "7745314bc212277e04457fb269d749d3b5e0be40c6ba3601e1d192320cba9688",
-      "input/program_018.json": "e2d1ca792df365c8b29e64e426ffabf3b234e0acec7cf841e76dbba03817277b",
-      "input/program_019.json": "9444136b78544cfdadd32377c4827ce60abd92511943f45d38eaefe52530e8a0",
-      "input/program_020.json": "7a1d4b9df7fef881357349ccdf1f2a02a91c1673815f05da7e36dd1e9367be6c",
-      "input/program_021.json": "23f18a73b628ac6d4fd1401b24d96e86d02d070c5df2b51b2ad214d62fde9320",
-      "input/program_022.json": "64e050b93ada4d3913f0fe71a3ea4bc387d9e36532b5d660fefcbf972bcccde8",
-      "input/program_023.json": "594c5c5451ac4d3a8e294e6ab15814904c5509db7a44b99316b79492a11fb342",
-      "input/program_024.json": "ca0ce2a9c24300137ead21a95d59c25f683bcd4e2c3cfb00a6e60d164bf4b5a7",
-      "input/program_025.json": "ed3b9864635d241362305f67c8f42822530542146ed99ad281b3bcaef1616c9b",
-      "input/program_026.json": "50a99a870d0aadb7303f7d4f2a6275508bc5ab98d42ae12e2ce02fa7f0413559",
-      "input/program_027.json": "1e9d6267cc792186608739afe122dcee03c25752dbb866ea094f5aa0f878cabc",
-      "input/program_028.json": "ab176c9f4f93ff1f57ceb9c6f63e57395d40b7931cb78f85fdbd6692f7d53418",
-      "input/program_029.json": "1524547eb55f974a547928360000fb9b2adb0c38949302c2dc64eb3c4bf76738",
-      "input/program_030.json": "5cfebf273094e3064edd61bb8b96a25ae35e67284160a45788fa5cc805bc319a",
-      "input/program_031.json": "4d0f9b3fd99300de373849bea393a755e8c4388e0c6488b9b282d39f01391537",
-      "input/program_032.json": "8b8a13f20b4aa3a2466c2a3a3ff207dcb293e0ca7887a32528f1f15ede21c3a4",
-      "input/program_033.json": "997168a1fd764677b19271819e89bfc09f4ae1a055007a6b21b7efd00afeca06",
-      "input/program_034.json": "b33a6576d7514936da4f8031f3ff3ce3e3d690225c97ad4ccad06dc5c506400f",
-      "input/program_035.json": "6cd52a2076fa367e6ceb41cdd7b04b9408436d971a86805d85456ae088e7b544",
-      "input/program_036.json": "c563cd46d03afa065153fdfcf7d80a9def0d00c7d54c87d73a016b0709a57ff8",
-      "input/program_037.json": "4b983fc7ce91912d0f360526e6a781bfed7ff64b025bc1f0fb4d86f7dc8e57f0",
-      "input/program_038.json": "f946c64e16e1e8c934e53d1439797c82f6f955ef63bdfacf45daaf42a1891225",
-      "input/program_039.json": "08cc169398563b353fabd9013fc4fd40340f4a284879c6d98674ab8b9fe84996",
-      "input/program_040.json": "4992f34a721b2c4d09f9c70e2d5679668b04242574926133bcad99c9f4e53fa9",
-      "input/program_041.json": "88cd388036eb067e218eea6f26b4b453d10cb07ea559560dc270a7b6ae50e0af",
-      "input/program_042.json": "05f90b7c73a72db2da25337a82fd9afcb78ce9620cbab0fd86969e63d9b38819",
-      "input/program_043.json": "bdbc501a98906af076f7c4860c6701c4e83ca364b48d4ebbd32b7150720bc0de",
-      "input/program_044.json": "523e8a9248a126dace64c7dfb9185da5dc61e67a5544b82fc4c6bc042184ea1c",
-      "input/program_045.json": "c0a7351b0c780d675fad2b4be55cc01143b2213b0601abb62e5a3a98b0678a16",
-      "input/program_046.json": "22d98a65e5bcaff89e58cd0e932d7288f5ce11c8c32735693ac11c5bde553b19",
-      "input/program_047.json": "de3f0628dd3c68f9cb3631873e510edeb92a41077098b29f26970159d2c5749f",
-      "input/program_048.json": "3654c467739288625511fa453671b5165c834c1227f1ebb2519a5e78f5224662",
-      "input/program_049.json": "93f3aeb802601717b7fb16b3f0edddf82fac0b086334dc525b2dc8cc32f28af8",
-      "input/program_050.json": "5480530c955f53df3f188e4cdb912c5de864447e73cb619cd7da08b5c4cc9939",
-      "input/program_051.json": "201aca64adcada6c7f8b8b713eb206afead767f2fc8485fccfb3d294e10f7ddb",
-      "input/program_052.json": "efcce6f22fc11412f84a9849fab2b9c5284219390efcd674ff88c960764b2879",
-      "input/program_053.json": "f861abbe8c4b9216e23de2350af57b928cbc9dd2d0a3f4a031a4c71bc92d8667",
-      "input/program_054.json": "9de306ab6576db818a451e6374bdb1cfe15c4b3899844160e4b1bf02b02d8a60",
-      "input/program_055.json": "1bd2647d385521250d68aefd7aa87d13ac7dc5bef49ba5918bce62ef824d83e1",
-      "input/program_056.json": "71b05ac614e9703423ffed8138dff169fb1d615c05a78241f449ad043e87ea2a",
-      "input/program_057.json": "fa1861a49495b4893e0ab870adb0df896b212a051d956ae90a8523af403a33a0",
-      "input/program_058.json": "4c26387191279890ada068109d5439da19d2e208e8324a6eedcb6603ddf577a6",
-      "input/program_059.json": "a12b5ca45c13fdbe67cc697c6e0053a6710e757cea7af46b5743125bfff58c0b",
-      "input/program_060.json": "e553e273fc035abb5bcf5239d6a2f7ba809321f038d6c118f2fda89a97bd6975",
-      "input/program_061.json": "d29c8f2286d3e47b7cf7490959a282385fc78f92bda8ccad97ac4763ad7cec04",
-      "input/program_062.json": "bb71a2a4d7bcefb8c1e02a4dcdfba23a26983b3557c0d886935cd01a50286a56",
-      "input/program_063.json": "54132c0c3cfd176434b09ea590bed020b9f0854067b21fe1f409b5f2d4dc2d17",
-      "input/program_064.json": "7f789b24c48ae06bb3e901fbb52fecd28f4a654271cf3e9041ea05fbf0f21464",
-      "input/program_065.json": "69055ae0325709c89717e101afd60e66722a9db4d2b46999d436e915e65aa087",
-      "input/program_066.json": "39b6e06687c5b4406feb78d039e4920c412eb698995b3e215900259a3f13d8d8",
-      "input/program_067.json": "679abbc719ab9058b56a866474913be4f15da666924dec8c537e5b6ac3048ce3",
-      "input/program_068.json": "d36ff4e8d27313478f353c14ad60087cac568e6d4f3dc180748bc01017b49704",
-      "input/program_069.json": "523659e5dc7958903e1ff340da85474a6729eb63a7a6f6be2f0e90cb700286ac",
-      "input/program_070.json": "009408d8f20b2265034e2d331e0abd5901e9bc860f54164707ee9cc43035235c",
-      "input/program_071.json": "0566e11a9284725eb25003a58c6f47a5a5434ec01557615742d0e614f292830d",
-      "input/program_072.json": "a21f85a91ff550f97f023ad26a7e3e9220b3bac499d95dac4c2deff14dc2d014",
-      "input/program_073.json": "93686223623938674ed785a3499a9f64adfe3da88ab43b58c635601cfd4d081f",
-      "input/program_074.json": "f14a3a8aa49822f78cc6e7a0bd4d4db264d1f0591042c0b4ff0f93b1a16c53a3",
-      "input/program_075.json": "6f3d684fa0c36eee433b159acf35439e58b3f3381ca207773e60ba3435232177",
-      "input/program_076.json": "ab50d20898b857b0e8cbd2a2abff16a7a2f0fd3e27272045eb2e92d37b9edb6c",
-      "input/program_077.json": "9cbd64c4eb416b79ed6007163bd6b0ad072a7514f059b8c936f795b7ae3a699e",
-      "input/program_078.json": "8cf12745ecd0d7aa8324d896862e1bd4be3d9bb7374935977afcbb3296c530d0",
-      "input/program_079.json": "308152de069d0bc50e3d89f676986fc5e9b7579517ce563823fb25c1dd7ea857",
-      "input/program_080.json": "67cc1d7769b4314a6f04c5b73a36a88856740ed8754fbd8cd397f792dd41e1e9",
-      "input/program_081.json": "ed7588c7805298137bdbf25e4eba0b8face2e5ac8a624d7be133731c310d9299",
-      "input/program_082.json": "a79c06d062c23a6b0b03ea554f673b896ab3b9a5bdfba6d4d6b356c7edd655ff",
-      "input/program_083.json": "917e6627fd28ca0e0ac1671de87ebb9b871fc15583ad358b928f574b5eaca2a8",
-      "input/program_084.json": "a9b8edbf153de0d0e7a9e0b60fb816a077ea0e80017f4625bf4c3199a5d170bb",
-      "input/program_085.json": "5c73bcce02c9126f9c315ceb1f6969b67a6495f87c6b54be9a46846add6eb48e",
-      "input/program_086.json": "d6d62e82136d6610ce4ca8aa20fd1cc7b51f1bdfea90788d7661697d0e296d8d"
-    },
     "programs": [
       {
         "file": "input/program.json",
         "source_path": "CLF-IR/JDK-8361835-1/main.json",
-        "clf_ir_class": "C02",
-        "sha256": "f4dcf6ca44418fed1331297472bffe836c2927902420dac876ed7ae1c9e2fa7d"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_002.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b20bc5d8.json",
-        "clf_ir_class": "C02",
-        "sha256": "b5797c87e935481f5b7f9701567c428363d957f63cdc482c1c4c4f9fce718c5d"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_003.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b21206d0.json",
-        "clf_ir_class": "C02",
-        "sha256": "0b45c172a7d786e9d62a7bf4212f4a68219ef22bffa97dca3ec6f8c2435009f9"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_004.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b214802d.json",
-        "clf_ir_class": "C02",
-        "sha256": "bc37f6a96c94739e52b404404a199c88c55d1b90c25a54d3ba38e15b6da3510a"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_005.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b221b7ee.json",
-        "clf_ir_class": "C02",
-        "sha256": "6cfac0dc898c6a444748b1caca2947159c54c74ea77a9c7cc497e2086be5beac"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_006.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2232823.json",
-        "clf_ir_class": "C02",
-        "sha256": "08eb72a8498a4244c6143964c71cb29a8d5acd414cbab97273c630d9439d58ae"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_007.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2290946.json",
-        "clf_ir_class": "C02",
-        "sha256": "713bd6f8ae65ec91146e6de52957034113069ad0a72f30306b5dfe8cc3cdfcc7"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_008.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b22cafef.json",
-        "clf_ir_class": "C02",
-        "sha256": "ab43654b131f8915026c380316e29c9c9b0c3cae1d50bb4c9e6c531d392048ef"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_009.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b22d59cf.json",
-        "clf_ir_class": "C02",
-        "sha256": "aa63b6edcbdc5380cfc0bdd8fab2bdd3abaaddc6cd0a616aad5a52322a8992ee"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_010.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b232a67e.json",
-        "clf_ir_class": "C02",
-        "sha256": "bbe4022e6b29d2fa812b3fb3dc7daf121cff9c73d46e0927b6a9f06a2aba196e"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_011.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b236580c.json",
-        "clf_ir_class": "C02",
-        "sha256": "9f89784e857c812a3162addedb044ea57e32875e0c635483586b785a797e40fe"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_012.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b236d6a8.json",
-        "clf_ir_class": "C02",
-        "sha256": "04424b7958eace370bd211345c12d5707f8200ae09bbae01d94e2b0f49098d58"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_013.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2375cf1.json",
-        "clf_ir_class": "C02",
-        "sha256": "8df0cef880d8f8a4606d2ff683a641ddfcca191d8021cfcd828b1b73ff627da1"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_014.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2380a79.json",
-        "clf_ir_class": "C02",
-        "sha256": "a48d5b3504ad420a29cbb660fc4a36c2c345e7243707eca88f75994487bb9fea"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_015.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b23b5a22.json",
-        "clf_ir_class": "C02",
-        "sha256": "40cb611f65c70fa863b5ea18d917c903cd13fa35d3495677dcb6987f79080093"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_016.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b23d278d.json",
-        "clf_ir_class": "C02",
-        "sha256": "781e79f8ddf8d95575e0250d74f5e57ce67185417aa479e4223e14a32fc87fb0"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_017.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2506176.json",
-        "clf_ir_class": "C02",
-        "sha256": "7745314bc212277e04457fb269d749d3b5e0be40c6ba3601e1d192320cba9688"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_018.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2511932.json",
-        "clf_ir_class": "C02",
-        "sha256": "e2d1ca792df365c8b29e64e426ffabf3b234e0acec7cf841e76dbba03817277b"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_019.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b25ac5ae.json",
-        "clf_ir_class": "C02",
-        "sha256": "9444136b78544cfdadd32377c4827ce60abd92511943f45d38eaefe52530e8a0"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_020.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b25f8cd2.json",
-        "clf_ir_class": "C02",
-        "sha256": "7a1d4b9df7fef881357349ccdf1f2a02a91c1673815f05da7e36dd1e9367be6c"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_021.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26551a9.json",
-        "clf_ir_class": "C02",
-        "sha256": "23f18a73b628ac6d4fd1401b24d96e86d02d070c5df2b51b2ad214d62fde9320"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_022.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26a5bbf.json",
-        "clf_ir_class": "C02",
-        "sha256": "64e050b93ada4d3913f0fe71a3ea4bc387d9e36532b5d660fefcbf972bcccde8"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_023.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26b4fcf.json",
-        "clf_ir_class": "C02",
-        "sha256": "594c5c5451ac4d3a8e294e6ab15814904c5509db7a44b99316b79492a11fb342"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_024.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26cdbfa.json",
-        "clf_ir_class": "C02",
-        "sha256": "ca0ce2a9c24300137ead21a95d59c25f683bcd4e2c3cfb00a6e60d164bf4b5a7"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_025.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26d53c6.json",
-        "clf_ir_class": "C02",
-        "sha256": "ed3b9864635d241362305f67c8f42822530542146ed99ad281b3bcaef1616c9b"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_026.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b28b3cd0.json",
-        "clf_ir_class": "C02",
-        "sha256": "50a99a870d0aadb7303f7d4f2a6275508bc5ab98d42ae12e2ce02fa7f0413559"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_027.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b28fafea.json",
-        "clf_ir_class": "C02",
-        "sha256": "1e9d6267cc792186608739afe122dcee03c25752dbb866ea094f5aa0f878cabc"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_028.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2909c2d.json",
-        "clf_ir_class": "C02",
-        "sha256": "ab176c9f4f93ff1f57ceb9c6f63e57395d40b7931cb78f85fdbd6692f7d53418"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_029.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2952186.json",
-        "clf_ir_class": "C02",
-        "sha256": "1524547eb55f974a547928360000fb9b2adb0c38949302c2dc64eb3c4bf76738"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_030.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2d83d21.json",
-        "clf_ir_class": "C02",
-        "sha256": "5cfebf273094e3064edd61bb8b96a25ae35e67284160a45788fa5cc805bc319a"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_031.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2f3f6aa.json",
-        "clf_ir_class": "C02",
-        "sha256": "4d0f9b3fd99300de373849bea393a755e8c4388e0c6488b9b282d39f01391537"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_032.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b30c9c60.json",
-        "clf_ir_class": "C02",
-        "sha256": "8b8a13f20b4aa3a2466c2a3a3ff207dcb293e0ca7887a32528f1f15ede21c3a4"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_033.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b31cbc3b.json",
-        "clf_ir_class": "C02",
-        "sha256": "997168a1fd764677b19271819e89bfc09f4ae1a055007a6b21b7efd00afeca06"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_034.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b31d6653.json",
-        "clf_ir_class": "C02",
-        "sha256": "b33a6576d7514936da4f8031f3ff3ce3e3d690225c97ad4ccad06dc5c506400f"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_035.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b330cf28.json",
-        "clf_ir_class": "C02",
-        "sha256": "6cd52a2076fa367e6ceb41cdd7b04b9408436d971a86805d85456ae088e7b544"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_036.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b355bd33.json",
-        "clf_ir_class": "C02",
-        "sha256": "c563cd46d03afa065153fdfcf7d80a9def0d00c7d54c87d73a016b0709a57ff8"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_037.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b358f0ba.json",
-        "clf_ir_class": "C02",
-        "sha256": "4b983fc7ce91912d0f360526e6a781bfed7ff64b025bc1f0fb4d86f7dc8e57f0"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_038.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b359b621.json",
-        "clf_ir_class": "C02",
-        "sha256": "f946c64e16e1e8c934e53d1439797c82f6f955ef63bdfacf45daaf42a1891225"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_039.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b3659228.json",
-        "clf_ir_class": "C02",
-        "sha256": "08cc169398563b353fabd9013fc4fd40340f4a284879c6d98674ab8b9fe84996"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_040.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b36a5678.json",
-        "clf_ir_class": "C02",
-        "sha256": "4992f34a721b2c4d09f9c70e2d5679668b04242574926133bcad99c9f4e53fa9"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_041.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b36fff07.json",
-        "clf_ir_class": "C02",
-        "sha256": "88cd388036eb067e218eea6f26b4b453d10cb07ea559560dc270a7b6ae50e0af"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_042.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b380833d.json",
-        "clf_ir_class": "C02",
-        "sha256": "05f90b7c73a72db2da25337a82fd9afcb78ce9620cbab0fd86969e63d9b38819"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_043.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b3813a1c.json",
-        "clf_ir_class": "C02",
-        "sha256": "bdbc501a98906af076f7c4860c6701c4e83ca364b48d4ebbd32b7150720bc0de"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_044.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b383bdd6.json",
-        "clf_ir_class": "C02",
-        "sha256": "523e8a9248a126dace64c7dfb9185da5dc61e67a5544b82fc4c6bc042184ea1c"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_045.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b3846a75.json",
-        "clf_ir_class": "C02",
-        "sha256": "c0a7351b0c780d675fad2b4be55cc01143b2213b0601abb62e5a3a98b0678a16"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_046.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b38516a3.json",
-        "clf_ir_class": "C02",
-        "sha256": "22d98a65e5bcaff89e58cd0e932d7288f5ce11c8c32735693ac11c5bde553b19"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_047.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b40451f3.json",
-        "clf_ir_class": "C02",
-        "sha256": "de3f0628dd3c68f9cb3631873e510edeb92a41077098b29f26970159d2c5749f"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_048.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b40864f4.json",
-        "clf_ir_class": "C02",
-        "sha256": "3654c467739288625511fa453671b5165c834c1227f1ebb2519a5e78f5224662"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_049.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b43bb339.json",
-        "clf_ir_class": "C02",
-        "sha256": "93f3aeb802601717b7fb16b3f0edddf82fac0b086334dc525b2dc8cc32f28af8"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_050.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b43ed179.json",
-        "clf_ir_class": "C02",
-        "sha256": "5480530c955f53df3f188e4cdb912c5de864447e73cb619cd7da08b5c4cc9939"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_051.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4486ae1.json",
-        "clf_ir_class": "C02",
-        "sha256": "201aca64adcada6c7f8b8b713eb206afead767f2fc8485fccfb3d294e10f7ddb"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_052.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b45ff091.json",
-        "clf_ir_class": "C02",
-        "sha256": "efcce6f22fc11412f84a9849fab2b9c5284219390efcd674ff88c960764b2879"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_053.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4683d5a.json",
-        "clf_ir_class": "C02",
-        "sha256": "f861abbe8c4b9216e23de2350af57b928cbc9dd2d0a3f4a031a4c71bc92d8667"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_054.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b476750b.json",
-        "clf_ir_class": "C02",
-        "sha256": "9de306ab6576db818a451e6374bdb1cfe15c4b3899844160e4b1bf02b02d8a60"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_055.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b484cb5a.json",
-        "clf_ir_class": "C02",
-        "sha256": "1bd2647d385521250d68aefd7aa87d13ac7dc5bef49ba5918bce62ef824d83e1"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_056.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4858e12.json",
-        "clf_ir_class": "C02",
-        "sha256": "71b05ac614e9703423ffed8138dff169fb1d615c05a78241f449ad043e87ea2a"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_057.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b486a3af.json",
-        "clf_ir_class": "C02",
-        "sha256": "fa1861a49495b4893e0ab870adb0df896b212a051d956ae90a8523af403a33a0"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_058.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b48e0046.json",
-        "clf_ir_class": "C02",
-        "sha256": "4c26387191279890ada068109d5439da19d2e208e8324a6eedcb6603ddf577a6"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_059.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b49b941d.json",
-        "clf_ir_class": "C02",
-        "sha256": "a12b5ca45c13fdbe67cc697c6e0053a6710e757cea7af46b5743125bfff58c0b"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_060.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b49faea6.json",
-        "clf_ir_class": "C02",
-        "sha256": "e553e273fc035abb5bcf5239d6a2f7ba809321f038d6c118f2fda89a97bd6975"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_061.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4aa7b51.json",
-        "clf_ir_class": "C02",
-        "sha256": "d29c8f2286d3e47b7cf7490959a282385fc78f92bda8ccad97ac4763ad7cec04"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_062.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4c59e28.json",
-        "clf_ir_class": "C02",
-        "sha256": "bb71a2a4d7bcefb8c1e02a4dcdfba23a26983b3557c0d886935cd01a50286a56"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_063.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4c90abc.json",
-        "clf_ir_class": "C02",
-        "sha256": "54132c0c3cfd176434b09ea590bed020b9f0854067b21fe1f409b5f2d4dc2d17"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_064.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4c98d5c.json",
-        "clf_ir_class": "C02",
-        "sha256": "7f789b24c48ae06bb3e901fbb52fecd28f4a654271cf3e9041ea05fbf0f21464"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_065.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4ccf81e.json",
-        "clf_ir_class": "C02",
-        "sha256": "69055ae0325709c89717e101afd60e66722a9db4d2b46999d436e915e65aa087"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_066.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4de2a98.json",
-        "clf_ir_class": "C02",
-        "sha256": "39b6e06687c5b4406feb78d039e4920c412eb698995b3e215900259a3f13d8d8"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_067.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4e31e26.json",
-        "clf_ir_class": "C02",
-        "sha256": "679abbc719ab9058b56a866474913be4f15da666924dec8c537e5b6ac3048ce3"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_068.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4edcbac.json",
-        "clf_ir_class": "C02",
-        "sha256": "d36ff4e8d27313478f353c14ad60087cac568e6d4f3dc180748bc01017b49704"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_069.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4fc4bd1.json",
-        "clf_ir_class": "C02",
-        "sha256": "523659e5dc7958903e1ff340da85474a6729eb63a7a6f6be2f0e90cb700286ac"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_070.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b532eeff.json",
-        "clf_ir_class": "C02",
-        "sha256": "009408d8f20b2265034e2d331e0abd5901e9bc860f54164707ee9cc43035235c"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_071.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5368a6d.json",
-        "clf_ir_class": "C02",
-        "sha256": "0566e11a9284725eb25003a58c6f47a5a5434ec01557615742d0e614f292830d"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_072.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b540cb80.json",
-        "clf_ir_class": "C02",
-        "sha256": "a21f85a91ff550f97f023ad26a7e3e9220b3bac499d95dac4c2deff14dc2d014"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_073.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b54ab1b7.json",
-        "clf_ir_class": "C02",
-        "sha256": "93686223623938674ed785a3499a9f64adfe3da88ab43b58c635601cfd4d081f"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_074.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b55330e6.json",
-        "clf_ir_class": "C02",
-        "sha256": "f14a3a8aa49822f78cc6e7a0bd4d4db264d1f0591042c0b4ff0f93b1a16c53a3"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_075.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5558078.json",
-        "clf_ir_class": "C02",
-        "sha256": "6f3d684fa0c36eee433b159acf35439e58b3f3381ca207773e60ba3435232177"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_076.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5565e2d.json",
-        "clf_ir_class": "C02",
-        "sha256": "ab50d20898b857b0e8cbd2a2abff16a7a2f0fd3e27272045eb2e92d37b9edb6c"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_077.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b559a214.json",
-        "clf_ir_class": "C02",
-        "sha256": "9cbd64c4eb416b79ed6007163bd6b0ad072a7514f059b8c936f795b7ae3a699e"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_078.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b55ce0ab.json",
-        "clf_ir_class": "C02",
-        "sha256": "8cf12745ecd0d7aa8324d896862e1bd4be3d9bb7374935977afcbb3296c530d0"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_079.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5633ae1.json",
-        "clf_ir_class": "C02",
-        "sha256": "308152de069d0bc50e3d89f676986fc5e9b7579517ce563823fb25c1dd7ea857"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_080.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b564e970.json",
-        "clf_ir_class": "C02",
-        "sha256": "67cc1d7769b4314a6f04c5b73a36a88856740ed8754fbd8cd397f792dd41e1e9"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_081.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b57890f0.json",
-        "clf_ir_class": "C02",
-        "sha256": "ed7588c7805298137bdbf25e4eba0b8face2e5ac8a624d7be133731c310d9299"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_082.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b58309e5.json",
-        "clf_ir_class": "C02",
-        "sha256": "a79c06d062c23a6b0b03ea554f673b896ab3b9a5bdfba6d4d6b356c7edd655ff"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_083.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b592f25b.json",
-        "clf_ir_class": "C02",
-        "sha256": "917e6627fd28ca0e0ac1671de87ebb9b871fc15583ad358b928f574b5eaca2a8"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_084.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5938d64.json",
-        "clf_ir_class": "C02",
-        "sha256": "a9b8edbf153de0d0e7a9e0b60fb816a077ea0e80017f4625bf4c3199a5d170bb"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_085.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5998030.json",
-        "clf_ir_class": "C02",
-        "sha256": "5c73bcce02c9126f9c315ceb1f6969b67a6495f87c6b54be9a46846add6eb48e"
+        "clf_ir_class": "C02"
       },
       {
         "file": "input/program_086.json",
         "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5a9326f.json",
-        "clf_ir_class": "C02",
-        "sha256": "d6d62e82136d6610ce4ca8aa20fd1cc7b51f1bdfea90788d7661697d0e296d8d"
+        "clf_ir_class": "C02"
       }
     ],
     "note": "all reduced programs of this bug share the property checker and the base image"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "9fcfd59e54db1b023d9e3799b28854e75b807263996fb9c662c3100747e72db7",
+    "canonical_sha256": "4331ead9ac66c53a698853701280a8999eeb45d8ec09a5785e34861d2771f789",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -756,9 +580,7 @@
     }
   },
   "files": {
-    "predict.sh": "9fcfd59e54db1b023d9e3799b28854e75b807263996fb9c662c3100747e72db7",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "4331ead9ac66c53a698853701280a8999eeb45d8ec09a5785e34861d2771f789",
     "input/program.json": "f4dcf6ca44418fed1331297472bffe836c2927902420dac876ed7ae1c9e2fa7d",
     "input/program_002.json": "b5797c87e935481f5b7f9701567c428363d957f63cdc482c1c4c4f9fce718c5d",
     "input/program_003.json": "0b45c172a7d786e9d62a7bf4212f4a68219ef22bffa97dca3ec6f8c2435009f9",

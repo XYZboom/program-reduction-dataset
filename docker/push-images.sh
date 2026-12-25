@@ -56,9 +56,19 @@ LAYER_IMAGES=(
   toolchain-xml
 )
 
-# The images that are entries: one per directory of the dataset.
+# The images that are entries: only the directories whose metadata still
+# points at a per-entry image.  Entries sharing a family toolchain image are
+# published through LAYER_IMAGES instead.
 entry_images() {
-  find "${DATASET_ROOT}/datasets" -mindepth 2 -maxdepth 2 -type d -printf '%f\n' | sort
+  local meta entry image
+  for meta in "${DATASET_ROOT}"/datasets/*/*/metadata.json; do
+    [ -f "$meta" ] || continue
+    entry=$(basename "$(dirname "$meta")")
+    image=$(sed -n 's/.*"image"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$meta" | head -1)
+    if [ "$image" = "${REGISTRY}/${entry}:latest" ]; then
+      echo "$entry"
+    fi
+  done | sort
 }
 
 push_one() {
@@ -79,26 +89,28 @@ push_one() {
   return 1
 }
 
+status=0
 case "${WHAT}" in
   toolchain)
     for image in "${LAYER_IMAGES[@]}"; do
-      push_one "${REGISTRY}/${image}" || echo "FAILED ${image}"
+      push_one "${REGISTRY}/${image}" || { echo "FAILED ${image}"; status=1; }
     done
     ;;
   entries)
     for entry in $(entry_images); do
-      push_one "${REGISTRY}/${entry}" || echo "FAILED ${entry}"
+      push_one "${REGISTRY}/${entry}" || { echo "FAILED ${entry}"; status=1; }
     done
     ;;
   all)
     for image in "${LAYER_IMAGES[@]}"; do
-      push_one "${REGISTRY}/${image}" || echo "FAILED ${image}"
+      push_one "${REGISTRY}/${image}" || { echo "FAILED ${image}"; status=1; }
     done
     for entry in $(entry_images); do
-      push_one "${REGISTRY}/${entry}" || echo "FAILED ${entry}"
+      push_one "${REGISTRY}/${entry}" || { echo "FAILED ${entry}"; status=1; }
     done
     ;;
   *)
-    push_one "${REGISTRY}/${WHAT}" || echo "FAILED ${WHAT}"
+    push_one "${REGISTRY}/${WHAT}" || { echo "FAILED ${WHAT}"; status=1; }
     ;;
 esac
+exit "${status}"

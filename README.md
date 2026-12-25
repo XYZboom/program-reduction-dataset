@@ -37,11 +37,12 @@ docker/                        build recipes for the oracle images
   Dockerfile.toolchain-<set>   the toolchain set of a compiler family
   Dockerfile.toolchain-clf     the CLF IR printer and compilers of the CLF-IR entries
   clf-print/ClfPrint.kt        the small IR-printing helper the CLF-IR oracle calls
-  Dockerfile.<entry-id>        the image of one entry
+  Dockerfile.<entry-id>        the image of an entry that needs extra image environment
   build-toolchain.sh           builds the toolchain images
   build-all.sh                 builds the toolchain and/or entry images
   build-rust-xml.sh            builds the Rust and XML toolchain images
   build-rust-xml-entries.sh    builds the Rust and XML entry images
+  pool.sh                      optional: pre-start/stop a container pool for an entry
 datasets/
   <compiler>/                  first level is the compiler family
                                (clang, gcc, rust, xml, kotlin, groovy, scala3, javac)
@@ -53,8 +54,6 @@ datasets/
                                input/program_NNN.json sharing this entry's oracle
                                and base image
       metadata.json            image name + id, provenance, sha256 of every file
-      docker-up.sh             optional: pre-start a container pool
-      docker-down.sh           optional: stop that pool
 ```
 
 An entry directory is self-contained: copy `datasets/<compiler>/<bug-id>/`
@@ -79,8 +78,8 @@ the container:
 (`oracle.scheduling`), so an entry can be checked against the upstream
 benchmark. The parallel oracle is only allowed to change *when* the checks
 run: it must return the same verdict as the upstream script for every
-candidate. That is checked by comparing both oracles on the seed program and
-on a set of mutations of it (see *Rebuilding the dataset* below).
+candidate. That equivalence check is a producer-side check and is not part of
+this repository.
 
 For the **CLF-IR entries** (`kotlin`, `groovy`, `scala3`, `javac`) the oracle is
 not the upstream `r.sh`: the candidate is a CLF IR program (JSON), which the
@@ -98,10 +97,10 @@ not valid IR programs).
 ```bash
 cd docker
 ./build-all.sh --toolchain         # the toolchain images (the compilers)
-./build-all.sh --entries           # the entry images
-./build-all.sh --entries --family clang   # only the clang entries
-./build-all.sh --entry clang-22382 # one entry
-./build-all.sh --push              # and push to the registry
+./build-all.sh --entries           # the per-entry images (only the entries that need one)
+./build-all.sh --entries --family rust    # only the rust per-entry images
+./build-all.sh --entry rust-70746  # one per-entry image
+./build-all.sh --push              # and publish through push-images.sh
 ```
 
 The images are **self-owned**: every compiler is built from pinned sources by
@@ -123,7 +122,8 @@ program-reduction/toolchain-xml         the toolchain set of the xml entries
 program-reduction/toolchain-clang       the toolchain set of the clang entries
 program-reduction/toolchain-gcc         the toolchain set of the gcc entries
 program-reduction/toolchain-clf         the CLF IR printer and compilers (CLF v0.2.0)
-program-reduction/<entry-id>:latest     one thin image per entry
+program-reduction/<entry-id>:latest     per-entry image when the entry needs extra image environment;
+                                        entries sharing an environment use the family toolchain image directly
 ```
 
 The Rust and XML families are built by their own script:
@@ -136,7 +136,7 @@ cd docker
 ./build-rust-xml.sh xml-base        # the run-time base of the XML oracles
 ./build-rust-xml.sh xml-jars        # the jars
 ./build-rust-xml.sh toolchain-xml   # the toolchain set of the xml entries
-./build-rust-xml-entries.sh         # the entry images of both families
+./build-rust-xml-entries.sh         # the per-entry Rust images that need ENV PATH
 ```
 
 The Rust oracles call `rustup`, the way the upstream scripts do. The oracle
@@ -151,9 +151,10 @@ a reference implementation. The image carries the Java runtime and the jars;
 `$XML_JAR_DIR` points at the jars, as the upstream scripts expect.
 
 The toolchain build is long — the compilers are built from source, so expect
-a few hours for the whole set — while the entry images are thin layers on top
-of it and take seconds. Every source archive is pinned by its sha256; the
-digests live in `docker/build-toolchain.sh`.
+a few hours for the whole set — while the few per-entry images that set an
+extra environment are thin layers on top of it and take seconds. Every
+source archive is pinned by its sha256; the digests live in
+`docker/build-toolchain.sh` and `docker/build-rust-xml.sh`.
 
 The compilers are the ones the oracle scripts call: clang 3.4.2 … 7.1.0, gcc
 4.8.0 … 7.1.0, each with a wrapper in `/usr/bin`, and the CompCert reference
@@ -178,8 +179,10 @@ on them:
   `-fsanitize=memory`), so the clang images carry the matching sanitizer
   runtimes, for 64-bit and for 32-bit.
 
-The image of an entry is `program-reduction/<entry-id>:latest`; its name and
-its image id are recorded in the entry's `metadata.json`.
+The image of an entry is recorded in the entry's `metadata.json`: entries with
+the same environment share their family's `program-reduction/toolchain-*` image
+directly, while only entries that need extra image environment use a per-entry
+`program-reduction/<entry-id>:latest` image.
 
 ### Published images
 
@@ -187,26 +190,27 @@ The images are also published on Docker Hub, one repository with one tag per
 image — the same layout the upstream benchmark images use:
 
 ```bash
-docker pull xyzboom123/program-reduction:toolchain-rust
-docker pull xyzboom123/program-reduction:rust-44800
+docker pull xyzboom123/program-reduction:toolchain-clf
+docker pull xyzboom123/program-reduction:rust-70746
 ```
 
 The tag of an image is the name of the local image without the `program-reduction/`
-prefix. The entry images are thin layers on the family image of their family,
-so the registry stores the family layers once and every entry image refers to
-them; pulling one entry image therefore transfers the family layers and one
-thin layer.
+prefix. Most entries use their family's `program-reduction/toolchain-*` image
+directly; only entries that need an extra image environment (currently the four
+Rust entries that set `ENV PATH`) have a per-entry thin image. The registry
+stores the family layers once and every tag built on them shares those layers.
 
 Two things to know before pulling a whole set:
 
 * **Docker Hub counts a pull per image.** An anonymous client may pull 100
   images per six hours and an authenticated personal account 200, so pulling
-  all 100 entries at once can exhaust the budget of one client. Pull the
-  family image and the entries you need; the layers are shared, so the second
-  entry image costs almost nothing.
+  every family toolchain image and the four per-entry images can exhaust the
+  budget of one client. Pull only the family image and the entry images you
+  need; the layers are shared, so the other images cost almost nothing.
 * **The published images are a convenience, not the contract.** The images are
-  rebuilt from the pinned sources by the recipes in `docker/`, and the entry
-  names and image ids in `metadata.json` are what a build must reproduce.
+  rebuilt from the pinned sources by the recipes in `docker/`; a local rebuild
+  produces the same environment, while its local image id can differ from the
+  registry config digest recorded in `metadata.json`.
 
 ## Step 2 — use (user side)
 
@@ -266,6 +270,9 @@ candidate directories are unique across processes, not only within one call.
 | `PREDICT_TIMEOUT` | 90 | per-candidate timeout in seconds |
 | `PREDICT_WORKDIR` | a fresh temp dir | where attempt artifacts are written |
 | `PREDICT_OUTPUT` | — | also write the JSONL records to this file |
+| `PREDICT_KEEP_WORK` | — | keep the attempt directory instead of deleting it |
+| `PREDICT_POOL_STATE` | `<entry>/.docker-pool.state` | pool state file |
+| `PREDICT_POOL_DIR` | `<entry>/.docker-pool` | host directory mounted at `/results` in pool containers |
 
 ### Concurrency control
 
@@ -273,16 +280,14 @@ Two knobs, at two levels:
 
 * **Candidates** — `PREDICT_JOBS=N` judges N candidates at the same time.
   Every candidate gets its own container, so the judgements stay isolated.
-* **Containers** — `docker-up.sh` pre-starts a pool of long-lived containers
+* **Containers** — `docker/pool.sh up` pre-starts a pool of long-lived containers
   that `predict.sh` then reuses with `docker exec`, instead of paying the
   container start-up for every candidate:
 
   ```bash
-  cd datasets/clang/clang-22382
-  ./docker-up.sh 16        # 16 containers, sharing .docker-pool/
-  cd -
+  ./docker/pool.sh up datasets/clang/clang-22382 16  # 16 containers, sharing .docker-pool/
   PREDICT_JOBS=16 datasets/clang/clang-22382/predict.sh candidates/
-  cd datasets/clang/clang-22382 && ./docker-down.sh
+  ./docker/pool.sh down datasets/clang/clang-22382
   ```
 
   The pool containers share the host directory `.docker-pool/`, mounted at
@@ -296,8 +301,8 @@ fresh container per candidate.
 
 The entries are a **frozen artifact**. Use them as they are:
 
-* do not edit an entry's `predict.sh`, its seed program, `metadata.json` or
-  `docker-up.sh` / `docker-down.sh`;
+* do not edit an entry's `predict.sh`, its seed program or `metadata.json`, or
+  the repository-level `docker/pool.sh`;
 * do not edit the image recipes in `docker/` to make an experiment work.
 
 The only reason to change an entry is a **reproducibility problem** in the
@@ -319,11 +324,15 @@ Every entry records where it came from in `metadata.json`:
 
 ```json
 "source": {
-  "repo": "https://github.com/XYZboom/perses",
-  "path": "benchmark/clang-22382",
-  "git_head": "1275732e73dee92807f966be269727f26a53a452"
+  "repo": "https://github.com/XYZboom/DRReduceData",
+  "path": "CLF-IR",
+  "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b"
 }
 ```
+
+The CLF-IR entries additionally record the `DRReduceData` commit that contains
+their source programs; the other entries record their upstream repository and
+path without a `git_head`.
 
 The entry's `metadata.json` also records the sha256 of every file in the entry
 directory, so a user can check that the entry is the one the dataset shipped.

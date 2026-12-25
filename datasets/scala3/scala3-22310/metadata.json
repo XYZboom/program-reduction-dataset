@@ -7,15 +7,15 @@
   "image": "program-reduction/toolchain-clf:latest",
   "image_id": "sha256:fbd51b3d0a4b8ce24dcae5cda30b831c55f64d92417d091fcb45e839f789bf55",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.scala3-22310",
-    "base_image": "program-reduction/toolchain-clf:latest",
+    "dockerfile": "docker/Dockerfile.toolchain-clf",
+    "base_image": "ubuntu:22.04",
     "build_script": "docker/build-all.sh",
-    "note": "one shared base environment image for all reduced programs of this bug"
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "source": {
     "repo": "https://github.com/XYZboom/DRReduceData",
     "path": "CLF-IR",
-    "git_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+    "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
     "notes": "1 reduced programs of SCALA3-22310 (CLF v0.2.0); source dirs: SCALA3-22310-1"
   },
   "entry_point": "predict.sh",
@@ -24,27 +24,21 @@
     "files": [
       "input/program.json"
     ],
-    "sha256": {
-      "input/program.json": "51763fde793ecf24f33deacb944b8a5e72ad36fe1f4d9457e6dd763d49553194"
-    },
     "programs": [
       {
         "file": "input/program.json",
         "source_path": "CLF-IR/SCALA3-22310-1/main.json",
-        "clf_ir_class": "C10",
-        "sha256": "51763fde793ecf24f33deacb944b8a5e72ad36fe1f4d9457e6dd763d49553194"
+        "clf_ir_class": "C10"
       }
     ],
     "note": "all reduced programs of this bug share the property checker and the base image"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "752d4565f280f68db662e1f69e71a37f7048654c6d4a91accf5a812f74ba10ae",
+    "canonical_sha256": "29b3a4a596f4cad8b6a6d99b28f96d95fbbde40954c2fcd23ae5d9b48dc56229",
     "scheduling": "signature-check",
     "exit_codes": {
       "0": "interesting: candidate still reproduces the recorded defect signature",
@@ -75,9 +69,7 @@
     }
   },
   "files": {
-    "predict.sh": "752d4565f280f68db662e1f69e71a37f7048654c6d4a91accf5a812f74ba10ae",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "29b3a4a596f4cad8b6a6d99b28f96d95fbbde40954c2fcd23ae5d9b48dc56229",
     "input/program.json": "51763fde793ecf24f33deacb944b8a5e72ad36fe1f4d9457e6dd763d49553194"
   }
 }

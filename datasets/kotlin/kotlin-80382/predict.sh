@@ -32,7 +32,7 @@
 #
 # Concurrency
 # -----------
-# Candidates are judged concurrently (PREDICT_JOBS).  When docker-up.sh has
+# Candidates are judged concurrently (PREDICT_JOBS).  When `docker/pool.sh up` has
 # pre-started a pool of containers, the candidates are evaluated with one
 # `docker exec` each; otherwise every candidate gets a fresh container.
 #
@@ -66,16 +66,19 @@ run_oracle() {
 #
 # The candidate is an IR program (JSON) of the cross-language fuzzer CLF.  The
 # oracle prints it to source files with the pinned CLF IR printer, compiles the
-# sources with the pinned compiler of the bug and checks the normalized defect
-# signature (regular expressions, no program identifiers).  Exit codes: 0 = the candidate still triggers this defect;
-# 1 = it does not; 125 = the check could not be carried out.
+# sources with the pinned compiler(s) and checks the normalized defect
+# signature (regular expressions, no program identifiers).  Exit codes:
+# 0 = the candidate still triggers this defect; 1 = it does not;
+# 125 = the check could not be carried out.
 set -u
 
 CANDIDATE="candidate.json"
 FAMILY="kotlin"
-SIGNATURE=(
-  'is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\(.* & .*\): Any defined in'
-)
+PRINT_LANG="kotlin"
+KIND="kotlin-differential"
+PRIMARY_LANG_VERSION="1.9"
+OTHER_LANG_VERSION="2.0"
+EXPECT_OTHER_CLEAN="1"
 
 JAVA=/usr/lib/jvm/java-17-openjdk-amd64/bin/java
 [ -x "$JAVA" ] || JAVA=$(command -v java || true)
@@ -96,7 +99,6 @@ TMP=$(mktemp -d) || exit 125
 cleanup() { rm -rf "$TMP"; }
 trap cleanup EXIT
 
-PRINT_LANG="kotlin"
 "$JAVA" -cp "$CLF_HOME/clf-print.jar:$CLF_HOME/lib/*" ClfPrintKt \
   "$PRINT_LANG" "$CANDIDATE" "$TMP/src" >"$TMP/print.out" 2>"$TMP/print.err"
 if [ $? -ne 0 ]; then
@@ -105,57 +107,89 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
-OUT=""
-case "$FAMILY" in
-  kotlin)
-    mkdir -p "$TMP/classes"
-    mapfile -t FILES < <(find "$TMP/src" -type f \( -name '*.kt' -o -name '*.java' \) ! -path '*/org/*' | sort)
-    [ "${#FILES[@]}" -gt 0 ] || exit 1
-    OUT=$("$JAVA" -cp "$CLF_HOME/lib/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
-      -language-version "1.9" -api-version "1.9" \
-      -jvm-target 1.8 -no-stdlib -no-reflect \
-      -classpath "$CLF_HOME/lib/kotlin-stdlib-2.2.21.jar:$CLF_HOME/lib/annotations-23.0.0.jar" \
-      -d "$TMP/classes" "${FILES[@]}" 2>&1)
+match_signature() {
+  local out="$1"
+  if printf '%s' "$out" | grep -Eq -- 'is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\(.* & .*\): Any defined in'; then return 0; fi
+  return 1
+}
+
+has_error() {
+  printf '%s' "$1" | grep -Eq 'error:'
+}
+
+compile_kotlin() {
+  local ver="$1" outdir="$2"
+  mkdir -p "$outdir"
+  local -a FILES
+  mapfile -t FILES < <(find "$TMP/src" -type f \( -name '*.kt' -o -name '*.java' \) ! -path '*/org/*' | sort)
+  [ "${#FILES[@]}" -gt 0 ] || return 0
+  "$JAVA" -cp "$CLF_HOME/lib/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+    -language-version "$ver" -api-version "$ver" -jvm-target 1.8 -no-stdlib -no-reflect \
+    -classpath "$CLF_HOME/lib/kotlin-stdlib-2.2.21.jar:$CLF_HOME/lib/annotations-23.0.0.jar" \
+    -d "$outdir" "${FILES[@]}" 2>&1
+}
+
+case "$KIND" in
+  kotlin-differential)
+    OUT_PRIMARY=$(compile_kotlin "$PRIMARY_LANG_VERSION" "$TMP/classes-primary")
+    OUT_OTHER=$(compile_kotlin "$OTHER_LANG_VERSION" "$TMP/classes-other")
+    if match_signature "$OUT_PRIMARY"; then
+      if [ "$EXPECT_OTHER_CLEAN" = "1" ] && has_error "$OUT_OTHER"; then
+        exit 1
+      fi
+      exit 0
+    fi
+    exit 1
     ;;
-  groovy)
+  single-target)
     mkdir -p "$TMP/classes"
-    mapfile -t FILES < <(find "$TMP/src" -type f \( -name '*.groovy' -o -name '*.java' \) ! -path '*/org/*' | sort)
-    [ "${#FILES[@]}" -gt 0 ] || exit 1
-    OUT=$("$JAVA" -cp "$CLF_HOME/groovy/groovy-4.0.24.jar:$CLF_HOME/lib/annotations-23.0.0.jar" \
-      org.codehaus.groovy.tools.FileSystemCompiler -d "$TMP/classes" "${FILES[@]}" 2>&1)
+    case "$FAMILY" in
+      groovy)
+        mapfile -t FILES < <(find "$TMP/src" -type f \( -name '*.groovy' -o -name '*.java' \) ! -path '*/org/*' | sort)
+        [ "${#FILES[@]}" -gt 0 ] || exit 1
+        OUT=$("$JAVA" -cp "$CLF_HOME/groovy/groovy-4.0.24.jar:$CLF_HOME/lib/annotations-23.0.0.jar" \
+          org.codehaus.groovy.tools.FileSystemCompiler -d "$TMP/classes" "${FILES[@]}" 2>&1)
+        ;;
+      scala)
+        mapfile -t FILES < <(find "$TMP/src" -type f \( -name '*.scala' -o -name '*.java' \) ! -path '*/org/*' | sort)
+        [ "${#FILES[@]}" -gt 0 ] || exit 1
+        SCALA_CP="$CLF_HOME/scala/scala-compiler-2.13.15.jar:$CLF_HOME/scala/scala-library-2.13.15.jar:$CLF_HOME/scala/scala-reflect-2.13.15.jar"
+        OUT=$("$JAVA" -cp "$SCALA_CP" scala.tools.nsc.Main -d "$TMP/classes" \
+          -classpath "$CLF_HOME/lib/annotations-23.0.0.jar:$CLF_HOME/scala/scala-library-2.13.15.jar" \
+          "${FILES[@]}" 2>&1)
+        ;;
+      *)
+        echo "clf oracle: unknown single-target family $FAMILY" >&2
+        exit 125
+        ;;
+    esac
+    if match_signature "$OUT"; then exit 0; fi
+    exit 1
     ;;
-  scala)
-    mkdir -p "$TMP/classes"
-    mapfile -t FILES < <(find "$TMP/src" -type f \( -name '*.scala' -o -name '*.java' \) ! -path '*/org/*' | sort)
-    [ "${#FILES[@]}" -gt 0 ] || exit 1
-    SCALA_CP="$CLF_HOME/scala/scala-compiler-2.13.15.jar:$CLF_HOME/scala/scala-library-2.13.15.jar:$CLF_HOME/scala/scala-reflect-2.13.15.jar"
-    OUT=$("$JAVA" -cp "$SCALA_CP" scala.tools.nsc.Main -d "$TMP/classes" \
-      -classpath "$CLF_HOME/lib/annotations-23.0.0.jar:$CLF_HOME/scala/scala-library-2.13.15.jar" \
-      "${FILES[@]}" 2>&1)
-    ;;
-  javac)
+  javac-two-step)
     mkdir -p "$TMP/ann" "$TMP/classes"
+    ANN_CP="$CLF_HOME/lib/annotations-23.0.0.jar"
     if [ -d "$TMP/src/org/jetbrains/annotations" ]; then
       "$JAVAC" -d "$TMP/ann" "$TMP"/src/org/jetbrains/annotations/*.java >/dev/null 2>&1 || true
+      ANN_CP="$TMP/ann"
     fi
-    mapfile -t FILES < <(find "$TMP/src" -type f -name '*.java' ! -path '*/org/*' | sort)
-    [ "${#FILES[@]}" -gt 0 ] || exit 1
-    OUT=$(LC_ALL=C LANG=C "$JAVAC" -source 8 -target 8 -d "$TMP/classes" -cp "$TMP/ann" "${FILES[@]}" 2>&1)
+    mapfile -t KTS < <(find "$TMP/src" -type f -name '*.kt' ! -path '*/org/*' | sort)
+    mapfile -t JAVAS < <(find "$TMP/src" -type f -name '*.java' ! -path '*/org/*' | sort)
+    [ "${#JAVAS[@]}" -gt 0 ] || exit 1
+    "$JAVA" -cp "$CLF_HOME/lib/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+      -language-version 2.0 -api-version 2.0 -jvm-target 1.8 -no-stdlib -no-reflect \
+      -classpath "$CLF_HOME/lib/kotlin-stdlib-2.2.21.jar:$ANN_CP" \
+      -d "$TMP/classes" "${KTS[@]}" "${JAVAS[@]}" >"$TMP/k2.out" 2>&1 || true
+    OUT=$(LC_ALL=C LANG=C "$JAVAC" -source 8 -target 8 -d "$TMP/classes" \
+      -cp "$TMP/classes:$ANN_CP" "${JAVAS[@]}" 2>&1)
+    if match_signature "$OUT"; then exit 0; fi
+    exit 1
     ;;
   *)
-    echo "clf oracle: unknown family $FAMILY" >&2
+    echo "clf oracle: unknown checker kind $KIND" >&2
     exit 125
     ;;
 esac
-
-ok=1
-for pattern in "${SIGNATURE[@]}"; do
-  if ! printf '%s' "$OUT" | grep -Eq -- "$pattern"; then
-    ok=0
-  fi
-done
-[ "$ok" -eq 1 ] && exit 0
-exit 1
 PREDICT_ORACLE_EOF
   bash r.sh
 }
@@ -231,7 +265,7 @@ RESULTS_FILE="$WORKDIR/results.jsonl"
 : > "$RESULTS_FILE"
 
 # ------------------------------------------------------------------ pool
-# When docker-up.sh has pre-started containers, judge candidates inside them
+# When `docker/pool.sh up` has pre-started containers, judge candidates inside them
 # with `docker exec` instead of creating a container per candidate.
 POOL_CONTAINERS=()
 if [ -f "$POOL_STATE" ]; then

@@ -32,7 +32,7 @@
 #
 # Concurrency
 # -----------
-# Candidates are judged concurrently (PREDICT_JOBS).  When docker-up.sh has
+# Candidates are judged concurrently (PREDICT_JOBS).  When `docker/pool.sh up` has
 # pre-started a pool of containers, the candidates are evaluated with one
 # `docker exec` each; otherwise every candidate gets a fresh container.
 #
@@ -265,7 +265,7 @@ RESULTS_FILE="$WORKDIR/results.jsonl"
 : > "$RESULTS_FILE"
 
 # ------------------------------------------------------------------ pool
-# When docker-up.sh has pre-started containers, judge candidates inside them
+# When `docker/pool.sh up` has pre-started containers, judge candidates inside them
 # with `docker exec` instead of creating a container per candidate.
 POOL_CONTAINERS=()
 if [ -f "$POOL_STATE" ]; then

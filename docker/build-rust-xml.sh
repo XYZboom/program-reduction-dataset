@@ -11,7 +11,7 @@
 #   xml-jars                 the BaseX, Saxon and resolver jars
 #   toolchain-xml            the runtime base plus the jars
 #
-# The entry images are built by build-all.sh on top of the family images.
+# The per-entry images are built by build-rust-xml-entries.sh on top of the family images.
 #
 # Usage:
 #   ./build-rust-xml.sh rust-base

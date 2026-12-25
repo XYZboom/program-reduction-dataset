@@ -4,12 +4,12 @@
   "bug_id": "f053486-1",
   "language": "xml",
   "defect_class": "wrong-result",
-  "image": "program-reduction/xml-f053486-1:latest",
+  "image": "program-reduction/toolchain-xml:latest",
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "23b0c296fca0cf651b175d25885368be355b925587c53991cedc683083f3c321",
+    "canonical_sha256": "8101f55524085126453c19321946273169a2f3e395460521e5969c71ac1b6d04",
     "scheduling": "parallel",
-    "source": "tools/oracles/xml-f053486-1.oracle.sh",
+    "source": "parallel-scheduled rewrite of benchmark/xml/xml-f053486-1/r.sh (producer-side)",
     "upstream_path": "benchmark/xml/xml-f053486-1/r.sh",
     "upstream_sha256": "cb4f03300951a5103d590fc4921a7ee662138be7220f0f83b5568d72e23454a6",
     "upstream_note": "the upstream oracle script of this bug, with its independent stages scheduled concurrently; the checks and their meaning are unchanged",
@@ -35,22 +35,19 @@
     "path": "benchmark/xml/xml-f053486-1",
     "notes": "seed program and oracle imported from the upstream perses benchmark"
   },
+  "entry_point": "predict.sh",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.xml-f053486-1",
-    "base_image": "program-reduction/toolchain-xml:latest",
-    "build_script": "docker/build-rust-xml.sh",
-    "note": "the toolchain image already ships every toolchain this entry's oracle calls"
+    "dockerfile": "docker/Dockerfile.toolchain-xml",
+    "base_image": "program-reduction/xml-jars:latest",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "files": {
-    "predict.sh": "23b0c296fca0cf651b175d25885368be355b925587c53991cedc683083f3c321",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "8101f55524085126453c19321946273169a2f3e395460521e5969c71ac1b6d04",
     "input/input.xml": "a319eef82959d067c4361fdf7ad92a74d67371595ca93ba5116cc06db1b01362"
   },
-  "image_id": "sha256:5b2bb3375ba6129825019643fa88251b14d4fafca8622adff8456a4a77e16ce2"
+  "image_id": "sha256:186649e1df99f1704b65b1f23b95844413e99e8cffec8fdfdb75896c67e41446"
 }

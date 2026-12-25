@@ -26,14 +26,14 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the upstream benchmark script of this bug
-# (benchmark/gcc-61047/r.sh, sha256 a614eab72b65ee249a9a7e179588f3acfb401c3ccaf7eaebeb4d82b236984a1e), embedded verbatim below
-# and written to r.sh inside the container.  Its exit-code meaning is
-# unchanged: 0 = interesting, 1 = rejected.
+# The oracle is the parallel-scheduled oracle of this bug
+# (same checks as benchmark/gcc-61047/r.sh; embedded oracle sha256 a614eab72b65ee249a9a7e179588f3acfb401c3ccaf7eaebeb4d82b236984a1e), written to r.sh
+# inside the container.  Its exit-code meaning is unchanged:
+# 0 = interesting, 1 = rejected.
 #
 # Concurrency
 # -----------
-# Candidates are judged concurrently (PREDICT_JOBS).  When docker-up.sh has
+# Candidates are judged concurrently (PREDICT_JOBS).  When `docker/pool.sh up` has
 # pre-started a pool of containers, the candidates are evaluated with one
 # `docker exec` each; otherwise every candidate gets a fresh container.
 #
@@ -57,7 +57,7 @@ RUN_ID="$$-$(date +%s%N)"
 #################################################################################
 # The oracle half. Runs inside the container, on the candidate file.
 #
-# The body below is the upstream oracle script of gcc-61047, byte for byte.
+# The body below is the oracle script of gcc-61047; independent stages run concurrently.
 #################################################################################
 
 run_oracle() {
@@ -378,7 +378,7 @@ RESULTS_FILE="$WORKDIR/results.jsonl"
 : > "$RESULTS_FILE"
 
 # ------------------------------------------------------------------ pool
-# When docker-up.sh has pre-started containers, judge candidates inside them
+# When `docker/pool.sh up` has pre-started containers, judge candidates inside them
 # with `docker exec` instead of creating a container per candidate.
 POOL_CONTAINERS=()
 if [ -f "$POOL_STATE" ]; then

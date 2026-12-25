@@ -7,9 +7,9 @@
   "image": "program-reduction/rust-78622:latest",
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "b9f37e3895ae83d128212709ff8269f0a2a9eeef8deb7506ae1a6fadaabc0152",
+    "canonical_sha256": "88cea9d4750efaa581a25f6cfc20cec4e0f0226bedc47585198542246df69726",
     "scheduling": "parallel",
-    "source": "tools/oracles/rust-78622.oracle.sh",
+    "source": "parallel-scheduled rewrite of benchmark/rust/rust-78622/r.sh (producer-side)",
     "upstream_path": "benchmark/rust/rust-78622/r.sh",
     "upstream_sha256": "0dcd9725530e3acbd9670188a73306ade9a890ffe59dfc5438bedced01acd948",
     "upstream_note": "the upstream oracle script of this bug, with its independent stages scheduled concurrently; the checks and their meaning are unchanged",
@@ -35,21 +35,18 @@
     "path": "benchmark/rust/rust-78622",
     "notes": "seed program and oracle imported from the upstream perses benchmark"
   },
+  "entry_point": "predict.sh",
   "image_build": {
     "dockerfile": "docker/Dockerfile.rust-78622",
     "base_image": "program-reduction/toolchain-rust:latest",
-    "build_script": "docker/build-rust-xml.sh",
-    "note": "the toolchain image already ships every toolchain this entry's oracle calls"
+    "build_script": "docker/build-rust-xml-entries.sh",
+    "note": "per-entry image setting ENV PATH for the bare `rustc`"
   },
   "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-    "docker-up.sh": "pre-start the containers predict.sh reuses",
-    "docker-down.sh": "stop those containers again"
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "files": {
-    "predict.sh": "b9f37e3895ae83d128212709ff8269f0a2a9eeef8deb7506ae1a6fadaabc0152",
-    "docker-up.sh": "01c3447b0d15f7bbcd5ad60223ba04e6f1a69eb3974b3cd04ca4c1ab6390fee9",
-    "docker-down.sh": "166e2f32d0d9b0c800346d7f8965fa97cb259e4700c14c24f67243cff03fee6c",
+    "predict.sh": "88cea9d4750efaa581a25f6cfc20cec4e0f0226bedc47585198542246df69726",
     "input/mutant.rs": "adcc5a5f287d95fbf5692bb39d6cdf6196d032c84fc69e7776d3999e7d993e57"
   },
   "image_id": "sha256:1638e57ce174434af04daa4f233dc0c789da25a10d542ddd6819cee67255d392"

@@ -32,7 +32,7 @@
 #
 # Concurrency
 # -----------
-# Candidates are judged concurrently (PREDICT_JOBS).  When docker-up.sh has
+# Candidates are judged concurrently (PREDICT_JOBS).  When `docker/pool.sh up` has
 # pre-started a pool of containers, the candidates are evaluated with one
 # `docker exec` each; otherwise every candidate gets a fresh container.
 #
@@ -109,8 +109,8 @@ fi
 
 match_signature() {
   local out="$1"
-  if printf '%s' "$out" | grep -Eq -- 'is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\([^&)]*\)'; then return 0; fi
-  if printf '%s' "$out" | grep -Eq -- 'is not abstract and does not implement abstract member public abstract fun [A-Za-z0-9_]+\([^&)]*\)'; then return 0; fi
+  if printf '%s' "$out" | grep -Eq -- 'is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\([^&)]*[<?!][^&)]*\)'; then return 0; fi
+  if printf '%s' "$out" | grep -Eq -- 'is not abstract and does not implement abstract member public abstract fun [A-Za-z0-9_]+\([^&)]*[<?!][^&)]*\)'; then return 0; fi
   return 1
 }
 
@@ -266,7 +266,7 @@ RESULTS_FILE="$WORKDIR/results.jsonl"
 : > "$RESULTS_FILE"
 
 # ------------------------------------------------------------------ pool
-# When docker-up.sh has pre-started containers, judge candidates inside them
+# When `docker/pool.sh up` has pre-started containers, judge candidates inside them
 # with `docker exec` instead of creating a container per candidate.
 POOL_CONTAINERS=()
 if [ -f "$POOL_STATE" ]; then

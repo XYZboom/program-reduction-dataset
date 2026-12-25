@@ -2,9 +2,12 @@
 results.jsonl
 platform.info
 
-# Container pool state (docker-up.sh / docker-down.sh)
+# Container pool state (docker/pool.sh)
 .docker-pool/
 .docker-pool.state
+
+# Local oracle driver logs
+codesmith-*.log
 
 # Editor / OS noise
 *.swp
