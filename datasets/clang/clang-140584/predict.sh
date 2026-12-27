@@ -66,7 +66,7 @@ run_oracle() {
 set -u
 ulimit -c 0
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CFILE="${1:-$HERE/seed.txt}"
+CFILE="${1:-$HERE/seed.c}"
 [ -s "$CFILE" ] || exit 1
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp "$CFILE" "$T/seed.c" || exit 1
@@ -77,7 +77,7 @@ printf '%s\n' "$out" | grep -qF "clang::Sema::CorrectDelayedTyposInExpr" || exit
 printf '%s\n' "$out" | grep -qF "current parser token 'stack'" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed.txt
+  bash r.sh seed.c
 }
 
 #################################################################################
@@ -186,7 +186,7 @@ judge_in_pool() {
   local dir="$WORKDIR/$label"
   local pool_dir="$POOL_HOST_DIR/$label"
   mkdir -p "$dir" "$pool_dir"
-  cp "$candidate" "$pool_dir/seed.txt" || return 125
+  cp "$candidate" "$pool_dir/seed.c" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
 
   local start end code
@@ -216,7 +216,7 @@ judge_in_fresh_container() {
   local label="$2"
   local dir="$WORKDIR/$label"
   mkdir -p "$dir"
-  cp "$candidate" "$dir/seed.txt" || return 125
+  cp "$candidate" "$dir/seed.c" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
 
   local container="predict-${label}-$$"

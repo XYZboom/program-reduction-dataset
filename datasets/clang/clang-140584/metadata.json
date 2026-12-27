@@ -21,11 +21,11 @@
   "input": {
     "directory": "input",
     "files": [
-      "input/seed.txt"
+      "input/seed.c"
     ],
-    "primary": "input/seed.txt",
+    "primary": "input/seed.c",
     "sha256": {
-      "input/seed.txt": "a226667c47f862608074092b708d45b20b74d48efc54fea63b5d6efdce1da105"
+      "input/seed.c": "a226667c47f862608074092b708d45b20b74d48efc54fea63b5d6efdce1da105"
     },
     "note": "the bug-triggering reproducer from the bug report"
   },
@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "ace06c867055858418120d254ac1b553d078387e7e4c828616185a43009d1742",
+    "canonical_sha256": "2923cede5e7fecb8f46fa4fb0735c4190365a1c32dacea6339021edf8e5cb564",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#140584 (producer-side)",
     "upstream_path": "clang#140584",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "ace06c867055858418120d254ac1b553d078387e7e4c828616185a43009d1742",
-    "input/seed.txt": "a226667c47f862608074092b708d45b20b74d48efc54fea63b5d6efdce1da105"
+    "predict.sh": "2923cede5e7fecb8f46fa4fb0735c4190365a1c32dacea6339021edf8e5cb564",
+    "input/seed.c": "a226667c47f862608074092b708d45b20b74d48efc54fea63b5d6efdce1da105"
   }
 }
