@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-44155",
+  "compiler": "go",
+  "bug_id": "44155",
+  "language": "go",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-go:latest",
+  "image_id": "sha256:43184222aa9f79acb8fd9444dec0b580b9b40bd4a3a2f6399a7da217299b2c0e",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#44155",
+    "notes": "bug report https://github.com/golang/go/issues/44155; reproducer extracted from the report, verified with go1.15.15 (bad); go1.17.0 reference"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "4d293024b6afb423118462f58cd624476ebd88b0577935ceef813a778c49ff33"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "3d2be6504035e8954778226c98d7e9f050d874f316f8a261865f0883d30c67fa",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#44155 (producer-side)",
+    "upstream_path": "go#44155",
+    "upstream_note": "Original complete example program from the issue body <details> 'Example Code' go block (package main, type ConfigProtocols *struct {...}, func main). Extracted verbatim; CRLF normalized to LF. go1.15.15 and go1.16.15 both ICE with the issue's exact 'internal compiler error: name too long: *struct { ... }' message (go1.15.15 at seed.go:2458:13); fixed in go1.17.0. Oracle requires the bad compiler's exact ICE text and position plus reference acceptance. Found by replace4 screening of 20,002 distinct golang/go issues (created 2020-08..2023-12).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "go1.15.15: ./cand.go:2458:13: internal compiler error: name too long: *struct { ... } (exit 2); go1.17.0: builds cleanly (exit 0)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "3d2be6504035e8954778226c98d7e9f050d874f316f8a261865f0883d30c67fa",
+    "input/seed.go": "4d293024b6afb423118462f58cd624476ebd88b0577935ceef813a778c49ff33"
+  }
+}

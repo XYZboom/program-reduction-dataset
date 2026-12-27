@@ -5,7 +5,7 @@
   "language": "go",
   "defect_class": "compiler-ice",
   "image": "program-reduction/toolchain-go:latest",
-  "image_id": "sha256:bbdec51e6a377b004bdea77cda1a63f460ddfc4906f44a44676d417bcf8ab816",
+  "image_id": "sha256:43184222aa9f79acb8fd9444dec0b580b9b40bd4a3a2f6399a7da217299b2c0e",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-go",
     "base_image": "ubuntu:24.04",
