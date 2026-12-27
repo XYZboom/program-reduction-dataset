@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-161973",
+  "compiler": "rust",
+  "bug_id": "161973",
+  "language": "rust",
+  "defect_class": "crash",
+  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#161973",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/161973; reproducer extracted from the report, verified with rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "11c6846cc7137dde63fd48b27a59b13d1493cd191410d2eb3ed471201f8c81f4"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "01461a3b8916b5acf22564215d3875dde23949b57fd7388022735b8f510353d5",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#161973 (producer-side)",
+    "upstream_path": "rust#161973",
+    "upstream_note": "Seed is the minimal self-contained reproducer from issue comment 11 (the minimal repro linked from the body). At -O2 the merged-globals miscompile makes check()'s pointer comparison take the abort() guard, so the compiled program dies with SIGABRT (134) rather than a Rust panic; at -O0 the address assertion fails (101). Oracle requires both signatures.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "exec-crash",
+    "observed": "-O2 run aborts with SIGABRT (exit 134, no panic message); -O0 run exits 101 with assertion failure",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "01461a3b8916b5acf22564215d3875dde23949b57fd7388022735b8f510353d5",
+    "input/seed.rs": "11c6846cc7137dde63fd48b27a59b13d1493cd191410d2eb3ed471201f8c81f4"
+  }
+}

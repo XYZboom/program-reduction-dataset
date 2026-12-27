@@ -1,0 +1,55 @@
+{
+  "entry_id": "javac-8066379",
+  "compiler": "javac",
+  "bug_id": "8066379",
+  "language": "java",
+  "defect_class": "reject-valid",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://bugs.openjdk.org/browse/JDK-8066379",
+    "path": "JDK-8066379",
+    "notes": "bug report https://bugs.openjdk.org/browse/JDK-8066379; reproducer extracted from the report, verified with javac 1.8.0_40 (bad) / ECJ 3.47.0 (good)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "2a1a59f78afac73892306dc84bf32ee833f75e148156c01247d26eed60f9eb64"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "8812d09e50fbd2417f5e062a4afc811ce53add2115f3fd8fca7ec353d382fc64",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for JDK-8066379 (producer-side)",
+    "upstream_path": "JDK-8066379",
+    "upstream_note": "Issue closed Duplicate but still reproduces on 8u40 and 17; ECJ bundled as ecj.jar and used as reference valid compiler (javac 1.6 and ECJ accept).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "reject-valid",
+    "observed": "javac 8u40 rejects: getPsi() in StubElementBase cannot implement getPsi() in StubElement / return type CAP#1 is not compatible with CAP#2; ECJ 3.47.0 accepts exit 0.",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "8812d09e50fbd2417f5e062a4afc811ce53add2115f3fd8fca7ec353d382fc64",
+    "input/seed.java": "2a1a59f78afac73892306dc84bf32ee833f75e148156c01247d26eed60f9eb64"
+  }
+}

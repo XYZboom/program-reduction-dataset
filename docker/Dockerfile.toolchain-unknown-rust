@@ -1,0 +1,13 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      gcc libc6-dev make binutils ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY rustup /opt/rust/rustup
+COPY cargo /opt/rust/cargo
+ENV RUSTUP_HOME=/opt/rust/rustup \
+    CARGO_HOME=/opt/rust/cargo \
+    PATH=/opt/rust/cargo/bin:$PATH
+RUN rustc +stable --version && rustc +1.82.0 --version && rustc +1.99.1 --version && \
+    rustc +nightly-2017-12-25 --version && rustc +nightly-2026-12-01 --version && \
+    cargo +1.94.1 --version

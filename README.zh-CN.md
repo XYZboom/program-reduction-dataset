@@ -117,6 +117,10 @@ program-reduction/xml-jars              BaseX、Saxon 与 resolver 的 jar
 program-reduction/toolchain-xml         xml 类条目的工具链集合
 program-reduction/toolchain-clang       clang 类条目的工具链集合
 program-reduction/toolchain-gcc         gcc 类条目的工具链集合
+program-reduction/toolchain-unknown-c   gcc-13、clang-15/18、LLVM 21.1.0（unknown-location C/C++ 条目）
+program-reduction/toolchain-unknown-java  JDK 8/17/21、ECJ、Checker Framework、kotlinc（JVM 条目）
+program-reduction/toolchain-unknown-go  Go 1.22–1.28-devel、gccgo-14、qemu-riscv64（Go 条目）
+program-reduction/toolchain-unknown-rust Rust 条目使用的 rustup 工具链（2017–2026）
 program-reduction/<entry-id>:latest     需要额外镜像环境的条目使用薄镜像；环境相同的条目直接共享家族 toolchain 镜像
 ```
 

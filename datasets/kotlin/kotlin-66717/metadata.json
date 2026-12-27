@@ -1,0 +1,55 @@
+{
+  "entry_id": "kotlin-66717",
+  "compiler": "kotlin",
+  "bug_id": "66717",
+  "language": "kotlin",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://youtrack.jetbrains.com/issue",
+    "path": "KT-66717",
+    "notes": "bug report https://youtrack.jetbrains.com/issue/KT-66717; reproducer extracted from the report, verified with 1.9.24 (bad K1) vs 2.0.21 (reference K2)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.kt"
+    ],
+    "primary": "input/seed.kt",
+    "sha256": {
+      "input/seed.kt": "fac845825b4079eb59bffd70ccba319155968ba8c662256cfa0c04da69234342"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "a91758c94d0757bea53077ed69f05df90a9556d8e30a4b7de0d3c29a53124804",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for KT-66717 (producer-side)",
+    "upstream_path": "KT-66717",
+    "upstream_note": "Seed is issue code with typo explicitly noted in issue comment fixed (WithVar/WithProtectedVar/WithInternalVar had three x declarations instead of x,y,z). Issue Fixed in 2.0.0-RC1; K1 1.9.24 still emits bogus diagnostic while K2 reference is fixed.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "K1 1.9.24 emits 16 bogus \"cannot infer visibility for 'val/var y/z: Int'. Please specify it explicitly\" errors on intersection property overrides; K2 2.0.21 emits proper \"cannot weaken access privilege ...\" diagnostics and none of the bogus message",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "a91758c94d0757bea53077ed69f05df90a9556d8e30a4b7de0d3c29a53124804",
+    "input/seed.kt": "fac845825b4079eb59bffd70ccba319155968ba8c662256cfa0c04da69234342"
+  }
+}

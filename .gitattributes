@@ -1,0 +1,2 @@
+# Seed programs are byte-exact inputs of the dataset: never convert line endings.
+datasets/*/*/input/* -text

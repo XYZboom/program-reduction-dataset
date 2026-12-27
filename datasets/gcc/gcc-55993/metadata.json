@@ -1,0 +1,55 @@
+{
+  "entry_id": "gcc-55993",
+  "compiler": "gcc",
+  "bug_id": "55993",
+  "language": "c",
+  "defect_class": "reject-valid",
+  "image": "program-reduction/toolchain-gcc:latest",
+  "image_id": "sha256:c9c9f46e1e559ec4df896bf95ab2d5ee52ebf28d552c68d6d2913cead71de977",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-gcc",
+    "base_image": "runtime:14.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://gcc.gnu.org/bugzilla",
+    "path": "gcc-pr55993-ii",
+    "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=55993; reproducer extracted from the report, verified with g++-4.8.0 (GCC 4.8.0) in local/perses-c-oracle:latest"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.ii"
+    ],
+    "primary": "input/seed.ii",
+    "sha256": {
+      "input/seed.ii": "39ffcb2eeda526d6a48b72375e5c3a6eab265d752231f57960d055eb5e9c0122"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "952c8d6dec4daae529d4813e730c654f08aa34c82c1a4733d88692893671260c",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for gcc-pr55993-ii (producer-side)",
+    "upstream_path": "gcc-pr55993-ii",
+    "upstream_note": "Existing seed/checker in root confirmed in docker image with g++-4.8.0; .ii bound to 4.8 headers, no good-compiler check.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "reject-valid",
+    "observed": "g++-4.8.0 rejects the valid large .ii seed with 'is not a constant expression' in derived-to-base constant expression.",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "952c8d6dec4daae529d4813e730c654f08aa34c82c1a4733d88692893671260c",
+    "input/seed.ii": "39ffcb2eeda526d6a48b72375e5c3a6eab265d752231f57960d055eb5e9c0122"
+  }
+}

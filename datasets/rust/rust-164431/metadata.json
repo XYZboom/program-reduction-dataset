@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-164431",
+  "compiler": "rust",
+  "bug_id": "164431",
+  "language": "rust",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#164431",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/164431; reproducer extracted from the report, verified with rustc 1.101.0-nightly (822182db4 2026-10-13)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "ecb6b362aca09dc943621085b5786076220958f85d6a3bf1847dfd85571c6dbb"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "b7a379dbdce007004071954771eb5291f5a7707ad783ed5809b13939de85ba92",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#164431 (producer-side)",
+    "upstream_path": "rust#164431",
+    "upstream_note": "Original body reproducer saved as seed_original.rs; at -O2 on nightly-2026-10-14 it exits 136 SIGFPE (log records this). For the wrong-code class the seed is the issue comment 6 reduced regression test, where the miscomputed value makes assert_eq!(g(), 0) fail at -O1 while -O0 passes. Fixed on nightly-2026-12-01.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "-O0 exits 0; -O1 exits 101 with assertion `left == right` failed, left nonzero, right: 0 (wrong computed value)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "b7a379dbdce007004071954771eb5291f5a7707ad783ed5809b13939de85ba92",
+    "input/seed.rs": "ecb6b362aca09dc943621085b5786076220958f85d6a3bf1847dfd85571c6dbb"
+  }
+}

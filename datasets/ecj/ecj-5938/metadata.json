@@ -1,0 +1,55 @@
+{
+  "entry_id": "ecj-5938",
+  "compiler": "ecj",
+  "bug_id": "5938",
+  "language": "java",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/eclipse-jdt/eclipse.jdt.core/issues",
+    "path": "ecj#5938",
+    "notes": "bug report https://github.com/eclipse-jdt/eclipse.jdt.core/issues/5938; reproducer extracted from the report, verified with 3.46.100"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "d851ab994551f0c7548793467f39984ace481e11b71237451395e0e94ce2b960"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "b4168fe4f8ad98a51d95851fd5ea27984ec402facd7bdb0d3a66a361b40987d6",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for ecj#5938 (producer-side)",
+    "upstream_path": "ecj#5938",
+    "upstream_note": "Issue is split-out part 2 of #5926. Differential oracle checks ECJ output g/y and javac17 output y. #5926 seed (VerifyError part) is distinct and rejected.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "Compiled class prints g then y (expected javac y): calls g() from untaken conditional branch",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "b4168fe4f8ad98a51d95851fd5ea27984ec402facd7bdb0d3a66a361b40987d6",
+    "input/seed.java": "d851ab994551f0c7548793467f39984ace481e11b71237451395e0e94ce2b960"
+  }
+}

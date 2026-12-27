@@ -1,0 +1,55 @@
+{
+  "entry_id": "checkerframework-8886",
+  "compiler": "checkerframework",
+  "bug_id": "8886",
+  "language": "java",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/typetools/checker-framework/issues",
+    "path": "checkerframework#8886",
+    "notes": "bug report https://github.com/typetools/checker-framework/issues/8886; reproducer extracted from the report, verified with 4.5.0"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "6ec52eee929029f6da77e21a794e7c73eba65a5dc11509551e302ff423a4378c"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "145b6ba67fcff4e26685c88e79b1f7352b4fa2a746ceac9c35bd6f205c12614a",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for checkerframework#8886 (producer-side)",
+    "upstream_path": "checkerframework#8886",
+    "upstream_note": "Source from issue body; reproduced with downloaded CF 4.5.0.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "Checker Framework 4.5.0 crashes with DefaultTypeHierarchy: unexpected combination: type1: [LONG ...] long type2: [ARRAY ...] Object [] at h.invokeExact(size)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "145b6ba67fcff4e26685c88e79b1f7352b4fa2a746ceac9c35bd6f205c12614a",
+    "input/seed.java": "6ec52eee929029f6da77e21a794e7c73eba65a5dc11509551e302ff423a4378c"
+  }
+}

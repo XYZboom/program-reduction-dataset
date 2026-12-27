@@ -1,0 +1,55 @@
+{
+  "entry_id": "ecj-5441",
+  "compiler": "ecj",
+  "bug_id": "5441",
+  "language": "java",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/eclipse-jdt/eclipse.jdt.core/issues",
+    "path": "ecj#5441",
+    "notes": "bug report https://github.com/eclipse-jdt/eclipse.jdt.core/issues/5441; reproducer extracted from the report, verified with 3.46.100 (bad), 3.47.0 (good)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "81ab7a37bfd380a46ca994cde412e4b1ccb915c11cffef8b9dfe3ecaac141296"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "e05f7f7a9c71a7af6e27ed5da01c23d819d7e3a9a6347e2f02c1d8fece59f496",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for ecj#5441 (producer-side)",
+    "upstream_path": "ecj#5441",
+    "upstream_note": "Reproducer is Freeze2.java attachment from issue comment (Map.ofEntries with 500 entries), downloaded unchanged. #5567 is only other compile-hang candidate with source (#3828 has no code); #5384 also tested. Oracle checks bug-specific inference stack frames.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "ECJ 3.46.100 exceeds 15s timeout; jstack shows InferenceContext18.collectDependencies/getSmallestVariableSet and computeCompatibleMethod18; ECJ 3.47.0 finishes 0.95s (3.42.0 took 9.57s)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "e05f7f7a9c71a7af6e27ed5da01c23d819d7e3a9a6347e2f02c1d8fece59f496",
+    "input/seed.java": "81ab7a37bfd380a46ca994cde412e4b1ccb915c11cffef8b9dfe3ecaac141296"
+  }
+}

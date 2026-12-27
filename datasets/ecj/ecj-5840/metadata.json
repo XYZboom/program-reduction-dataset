@@ -1,0 +1,55 @@
+{
+  "entry_id": "ecj-5840",
+  "compiler": "ecj",
+  "bug_id": "5840",
+  "language": "java",
+  "defect_class": "crash",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/eclipse-jdt/eclipse.jdt.core/issues",
+    "path": "ecj#5840",
+    "notes": "bug report https://github.com/eclipse-jdt/eclipse.jdt.core/issues/5840; reproducer extracted from the report, verified with 3.46.100"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "5ea00a42a783e38e888d5cf85a01c23b08684b3a9616881fcaf3b1958068dd0b"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "4a0a57cc80ef343c43c3297436bf462b46662e8c29bca409f4c6eca64e135b68",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for ecj#5840 (producer-side)",
+    "upstream_path": "ecj#5840",
+    "upstream_note": "Seed is the VerifyError shape documented in issue notes: int v = (f() && false) | true ? 1 : 2; issue's main examples are side-effect/wrong-code shapes, but this shape is explicitly reported as VerifyError (exec-crash) matching the claimed slot class. Also fails on 3.47.0.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "exec-crash",
+    "observed": "Compiles; runtime VerifyError: Expecting a stackmap frame at branch target 3; javac17 compiles and prints 1",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "4a0a57cc80ef343c43c3297436bf462b46662e8c29bca409f4c6eca64e135b68",
+    "input/seed.java": "5ea00a42a783e38e888d5cf85a01c23b08684b3a9616881fcaf3b1958068dd0b"
+  }
+}

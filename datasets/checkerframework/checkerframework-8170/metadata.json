@@ -1,0 +1,55 @@
+{
+  "entry_id": "checkerframework-8170",
+  "compiler": "checkerframework",
+  "bug_id": "8170",
+  "language": "java",
+  "defect_class": "reject-valid",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/typetools/checker-framework/issues",
+    "path": "cf#8170",
+    "notes": "bug report https://github.com/typetools/checker-framework/issues/8170; reproducer extracted from the report, verified with 4.5.0"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "7847a741fd44ff6b701a0ed004002b58efbecaa15287d1510de8e268c8d6f8fb"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "6db86fa0eef4827eb9739fa77aa591677edc1dc167860d29b800af14cbadea47",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for cf#8170 (producer-side)",
+    "upstream_path": "cf#8170",
+    "upstream_note": "Source from issue body (comment-free). Both parts of issue verified: false positive on enclosing-type-argument use (reject-valid symptom) and missing assignment error (label false negative). Plain javac accepts the file. Seed filename normalized to EnclosingTypeArgAnno.java by oracle.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "reject-valid",
+    "observed": "CF 4.5.0 reports false positive at line 13: '[argument] incompatible argument for parameter arg of Inner.use' (found @Nullable String, required @NonNull String) on i.use(nble) where T=@Nullable String; and misses the expected [assignment] error at line 20 @NonNull String t = i.get(); contrast Box case line 31 error is reported",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "6db86fa0eef4827eb9739fa77aa591677edc1dc167860d29b800af14cbadea47",
+    "input/seed.java": "7847a741fd44ff6b701a0ed004002b58efbecaa15287d1510de8e268c8d6f8fb"
+  }
+}

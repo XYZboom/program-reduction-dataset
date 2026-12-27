@@ -1,0 +1,55 @@
+{
+  "entry_id": "checkerframework-8887",
+  "compiler": "checkerframework",
+  "bug_id": "8887",
+  "language": "java",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/typetools/checker-framework/issues",
+    "path": "checkerframework#8887",
+    "notes": "bug report https://github.com/typetools/checker-framework/issues/8887; reproducer extracted from the report, verified with 4.5.0"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "7711f0937b3b9f6ea772834ce99ae3ce2f690de7bd3962490209aa06c6b5a2ce"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "a2e1a275be6a5c891c5ddf940fe24c157b60990ac96bf87296f06b603ce67237",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for checkerframework#8887 (producer-side)",
+    "upstream_path": "checkerframework#8887",
+    "upstream_note": "Issue body gives exact source and CF 4.5.0 output; downloaded CF 4.5.0 from GitHub releases. Reproduced non-deterministic? No, deterministic. Bug is BugInCF thrown while applying capture conversion to lambda parameter in generic call.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "Checker Framework 4.5.0 crashes with BugInCF: Not the same number of type arguments: capturedTypeMirror: java.util.function.Function<String,String> uncapturedType: Object at g(transform(rules, rule -> rule.apply(\"\")))",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "a2e1a275be6a5c891c5ddf940fe24c157b60990ac96bf87296f06b603ce67237",
+    "input/seed.java": "7711f0937b3b9f6ea772834ce99ae3ce2f690de7bd3962490209aa06c6b5a2ce"
+  }
+}

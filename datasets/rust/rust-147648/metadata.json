@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-147648",
+  "compiler": "rust",
+  "bug_id": "147648",
+  "language": "rust",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#147648",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/147648; reproducer extracted from the report, verified with rustc 1.92.0 (ded5c06cf 2025-12-08)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "538ee293b2a7a2fbd17948c092b1b0925de46d5c58a567dc278bf5be73d9a411"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "e20811952e3b473efc82d6ab74be806103253894e839dea038bc37b457203058",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#147648 (producer-side)",
+    "upstream_path": "rust#147648",
+    "upstream_note": "Issue body reproducer; needs miette+thiserror dependencies from crates.io (versions cached from issue reproduction). Reproduced on stable 1.92.0 matching report; fixed by 1.94.1. Oracle runs cargo check on both 1.92.0 (must show both warnings) and 1.94.1 (must be clean).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "1.92.0 emits two false-positive warnings 'value assigned to `source_code` is never read' and 'value assigned to `span` is never read'; 1.94.1 emits none",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "e20811952e3b473efc82d6ab74be806103253894e839dea038bc37b457203058",
+    "input/seed.rs": "538ee293b2a7a2fbd17948c092b1b0925de46d5c58a567dc278bf5be73d9a411"
+  }
+}

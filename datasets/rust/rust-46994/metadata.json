@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-46994",
+  "compiler": "rust",
+  "bug_id": "46994",
+  "language": "rust",
+  "defect_class": "reject-valid",
+  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#46994",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/46994; reproducer extracted from the report, verified with rustc 1.24.0-nightly (c284f8807 2017-12-24)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "e03bf10f9365228b7fd747c838c299d7acc765148a8967daaf68fb990fd807f1"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "0a74a8ca0498b84575e583b21cc81bdcaa8c3db0b4aefa240ba82bf35fb27089",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#46994 (producer-side)",
+    "upstream_path": "rust#46994",
+    "upstream_note": "Issue body reproducer; verified with report-era toolchains (nightly-2017-12-25 rejects, nightly-2018-02-12 accepts). Note matrix prior note claimed 1.33 rejects/2019+ accepts, but 1.33.0 with RUSTC_BOOTSTRAP=1 accepts this seed; the actual rejecting/fixed window is late 2017 to early 2018. Oracle requires E0597 rejection on 2017-12-25 and success on 2018-02-12.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "reject-valid",
+    "observed": "nightly-2017-12-25 rejects with error[E0597]: `m` does not live long enough; nightly-2018-02-12 compiles rc=0",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "0a74a8ca0498b84575e583b21cc81bdcaa8c3db0b4aefa240ba82bf35fb27089",
+    "input/seed.rs": "e03bf10f9365228b7fd747c838c299d7acc765148a8967daaf68fb990fd807f1"
+  }
+}

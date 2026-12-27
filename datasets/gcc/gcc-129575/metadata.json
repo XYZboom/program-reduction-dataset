@@ -1,0 +1,55 @@
+{
+  "entry_id": "gcc-129575",
+  "compiler": "gcc",
+  "bug_id": "129575",
+  "language": "c",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://gcc.gnu.org/bugzilla",
+    "path": "gcc-pr129575",
+    "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=129575; reproducer extracted from the report, verified with gcc 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.2)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.c"
+    ],
+    "primary": "input/seed.c",
+    "sha256": {
+      "input/seed.c": "14f52138865b96ceaef103134f496137ad068a6047e07b2523df7536b5f769d5"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "6997f253a451403ff84cad710fb280c398be6576c6cd2a348533f6c0b74593e9",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for gcc-pr129575 (producer-side)",
+    "upstream_path": "gcc-pr129575",
+    "upstream_note": "Existing seed/checker in root confirmed on host gcc 13.3.0; checker requires >=2 'error: invalid use of' lines.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "Emits duplicate 'error: invalid use of restrict' diagnostics for invalid restrict on function type (>=2 identical errors at 2:1).",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "6997f253a451403ff84cad710fb280c398be6576c6cd2a348533f6c0b74593e9",
+    "input/seed.c": "14f52138865b96ceaef103134f496137ad068a6047e07b2523df7536b5f769d5"
+  }
+}

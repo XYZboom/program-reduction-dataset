@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-80127",
+  "compiler": "go",
+  "bug_id": "80127",
+  "language": "go",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-unknown-go:latest",
+  "image_id": "sha256:d92c452ae91b3d1c7ed071f9f69c414fab5232f6987bf9cc84f4e7601e86c678",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#80127",
+    "notes": "bug report https://github.com/golang/go/issues/80127; reproducer extracted from the report, verified with go1.26.0 for GOOS=linux GOARCH=riscv64, run under qemu-riscv64 8.2.2 (bad); reference go1.27.5 riscv64"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "288665e279e95a280107eecafdfcc451a1cc18fbc1ab02db3e3007515e7c6f4f"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "57883a3b78f162c541df3191f186f8160d654415325302991ab83e5610dfae0e",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#80127 (producer-side)",
+    "upstream_path": "go#80127",
+    "upstream_note": "Seed extracted verbatim from the Go reproducer code block in issue body. Reproduced by cross-compiling for riscv64 and executing under qemu-riscv64 (available; no cross-run limitation). Native amd64 build does not reproduce, consistent with the report. The comment's smaller reproducer (seed_small.go) also prints 'bad 88' on riscv64 with go1.26.0.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "b.Data.Raw = \"n\"  (len 1); RESULT: BUG - a slice was corrupted by the compiler (miscompile); go1.27.5 riscv64 prints both slices len 10 and RESULT: OK",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "57883a3b78f162c541df3191f186f8160d654415325302991ab83e5610dfae0e",
+    "input/seed.go": "288665e279e95a280107eecafdfcc451a1cc18fbc1ab02db3e3007515e7c6f4f"
+  }
+}

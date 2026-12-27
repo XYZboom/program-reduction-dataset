@@ -1,0 +1,55 @@
+{
+  "entry_id": "checkerframework-6623",
+  "compiler": "checkerframework",
+  "bug_id": "6623",
+  "language": "java",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/typetools/checker-framework/issues",
+    "path": "checkerframework#6623",
+    "notes": "bug report https://github.com/typetools/checker-framework/issues/6623; reproducer extracted from the report, verified with 3.43.0 (buggy) vs 3.42.0 (baseline)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "6e46ca7fd5a567c3090647a151f090c7898dcd582ce1179bac0d921556a5ec18"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "1a6804935274839fa15eb80e3f93f12623c93d6a40c2fa2d6ed02db0c794d80c",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for checkerframework#6623 (producer-side)",
+    "upstream_path": "checkerframework#6623",
+    "upstream_note": "DUPLICATE: checkerframework#6623 is listed twice in the 18-row list (compile-hang slot 1 and exec-crash slot 1). This verification.json covers the compile-hang row. The exec-crash row is the same issue and is wrong-class: it is a checker compile-time performance regression (nested-lambda type-argument inference explosion, related to #979), not a crash of the compiled program. CF 4.4.0/4.5.0 not relevant. Seeds for negative tests are other CF compile-crash seeds.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "CF 3.42.0 compiles in ~2s (exit 0); CF 3.43.0 does not finish within 30s (timeout 124), matching reported >1min regression",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "1a6804935274839fa15eb80e3f93f12623c93d6a40c2fa2d6ed02db0c794d80c",
+    "input/seed.java": "6e46ca7fd5a567c3090647a151f090c7898dcd582ce1179bac0d921556a5ec18"
+  }
+}

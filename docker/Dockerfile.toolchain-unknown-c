@@ -1,0 +1,12 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      gcc-13 g++-13 clang-15 clang-18 clang++-18 ca-certificates binutils libc6-dev make \
+    && rm -rf /var/lib/apt/lists/*
+RUN ln -sf /usr/bin/gcc-13 /usr/bin/gcc && ln -sf /usr/bin/g++-13 /usr/bin/g++ && \
+    ln -sf /usr/bin/clang-18 /usr/bin/clang && ln -sf /usr/bin/clang++-18 /usr/bin/clang++
+COPY llvm/21.1.0 /opt/llvm/21.1.0
+COPY llvm/21.1.0-rc1 /opt/llvm/21.1.0-rc1
+RUN gcc --version | head -1 && clang --version | head -1 && clang-15 --version | head -1 && \
+    /opt/llvm/21.1.0/bin/clang --version | head -1 && /opt/llvm/21.1.0-rc1/bin/clang --version | head -1 && \
+    /opt/llvm/21.1.0/bin/opt --version | head -2 && /opt/llvm/21.1.0/bin/llc --version | head -2

@@ -1,0 +1,13 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      gccgo-14 gcc-14 gcc g++ ca-certificates qemu-user binutils \
+    && rm -rf /var/lib/apt/lists/*
+COPY go /opt/go
+ENV PATH=/opt/go/go1.27.5/bin:$PATH
+ENV GOTOOLCHAIN=local
+RUN /opt/go/go1.22.5/bin/go version && /opt/go/go1.24.0/bin/go version && \
+    /opt/go/go1.26.0/bin/go version && /opt/go/go1.27.1/bin/go version && \
+    /opt/go/go1.27.5/bin/go version && /opt/go/go1.28-devel-d695/bin/go version && \
+    gccgo-14 --version | head -1 && qemu-riscv64 --version | head -1
+ENV GOCACHE=/tmp/gocache GOPATH=/tmp/gopath

@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-150336",
+  "compiler": "clang",
+  "bug_id": "150336",
+  "language": "c",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#150336",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/150336; reproducer extracted from the report, verified with clang 21.1.0-rc1 (LLVM cbcb48a88c3a); clang-18.1.3 and clang 21.1.0 terminate normally"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.c"
+    ],
+    "primary": "input/seed.c",
+    "sha256": {
+      "input/seed.c": "b2f5d6f3ba6585104f0033a70c14277a99e98ea5d6f4946f1394fabfcf832d03"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "2ba2d3f73263b25884e5c2aadb4d57854f656243540096dbc36f71141ef1ec5f",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#150336 (producer-side)",
+    "upstream_path": "clang#150336",
+    "upstream_note": "Reproducer gmx_hang.c extracted from issue comment 2 (offending function from gromacs selelem.cpp). Regression from PR #144408 (merged 2025-07-15), fixed by PR #150582 (merged 2025-07-30, closed issue): the prebuilt LLVM 21.1.0-rc1 release contains the regression; final 21.1.0 does not.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "clang 21.1.0-rc1 hangs (>10s timeout) with -Weverything on gmx_hang.c; without -Weverything exits 0; clang 18.1.3 and 21.1.0 compile it in <0.1s",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "2ba2d3f73263b25884e5c2aadb4d57854f656243540096dbc36f71141ef1ec5f",
+    "input/seed.c": "b2f5d6f3ba6585104f0033a70c14277a99e98ea5d6f4946f1394fabfcf832d03"
+  }
+}

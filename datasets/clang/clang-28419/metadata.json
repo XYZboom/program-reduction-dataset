@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-28419",
+  "compiler": "clang",
+  "bug_id": "28419",
+  "language": "c",
+  "defect_class": "reject-valid",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://bugs.llvm.org/show_bug.cgi?id=28419",
+    "path": "clang-pr28419",
+    "notes": "bug report https://bugs.llvm.org/show_bug.cgi?id=28419; reproducer extracted from the report, verified with clang++-18 (Ubuntu clang 18.1.3) bad; g++ 13.3.0 good"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.cc"
+    ],
+    "primary": "input/seed.cc",
+    "sha256": {
+      "input/seed.cc": "c0f29e51b4ee8948107b3ed2bf28bd61fa7cb520ca8d44c11dc6633440627439"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "cc1fc8def0d9830641b89ea456fc80ae55569b4fa10ab860b43c97d956a2a345",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang-pr28419 (producer-side)",
+    "upstream_path": "clang-pr28419",
+    "upstream_note": "Previously verified in checkers/clang-pr28419/r.sh; seed copied to verify/clang-pr28419/seed.cc and oracle adapted to local default seed.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "reject-valid",
+    "observed": "clang++-18 rejects valid program with \"cannot create a non-constant pointer to member function\" while g++ accepts it",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "cc1fc8def0d9830641b89ea456fc80ae55569b4fa10ab860b43c97d956a2a345",
+    "input/seed.cc": "c0f29e51b4ee8948107b3ed2bf28bd61fa7cb520ca8d44c11dc6633440627439"
+  }
+}

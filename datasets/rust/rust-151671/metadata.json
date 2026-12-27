@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-151671",
+  "compiler": "rust",
+  "bug_id": "151671",
+  "language": "rust",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#151671",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/151671; reproducer extracted from the report, verified with rustc 1.95.0-nightly (39052daf9 2026-01-22)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "1b982a61ccbc6f98c3ea92a3a3796ce1d7c1bd69e76c280d4250ec9a625d28e4"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "195ca51389ce9b48b615f59c2ff8158c2f660c6c048169b44823287df1c33c75",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#151671 (producer-side)",
+    "upstream_path": "rust#151671",
+    "upstream_note": "Reproducer is the issue body code. Bare trait object requires default Rust 2015 edition (--edition 2015 omitted). Reported version was 1.95.0-nightly 2026-01-23; nightly-2026-01-23 reproduces hang. Oracle requires hang on bad toolchain plus specific E0277 termination on fixed toolchain.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "Compilation hangs (timeout exit 124) on nightly-2026-01-23 (default 2015 edition, matching issue); fixed nightly-2026-12-01 rejects with E0277 ('only the last element of a tuple may have a dynamically sized type')",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "195ca51389ce9b48b615f59c2ff8158c2f660c6c048169b44823287df1c33c75",
+    "input/seed.rs": "1b982a61ccbc6f98c3ea92a3a3796ce1d7c1bd69e76c280d4250ec9a625d28e4"
+  }
+}

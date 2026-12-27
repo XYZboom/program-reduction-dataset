@@ -1,0 +1,17 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      openjdk-8-jdk-headless openjdk-17-jdk-headless openjdk-21-jdk-headless nodejs \
+      python3 ca-certificates binutils \
+    && rm -rf /var/lib/apt/lists/*
+RUN update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java && \
+    update-alternatives --set javac /usr/lib/jvm/java-21-openjdk-amd64/bin/javac
+COPY jdk /opt/jdk
+COPY ecj /opt/ecj
+COPY cf /opt/cf
+COPY kotlin /opt/kotlin
+COPY aux /opt/aux
+ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+RUN java -version && javac -version && /opt/jdk/jdk8u40b25/bin/javac -version && \
+    ls /usr/lib/jvm && ls /opt/ecj && ls /opt/cf && ls /opt/kotlin
+RUN ln -sfn java-8-openjdk-amd64 /usr/lib/jvm/java-1.8.0-openjdk-amd64

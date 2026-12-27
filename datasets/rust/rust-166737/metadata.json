@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-166737",
+  "compiler": "rust",
+  "bug_id": "166737",
+  "language": "rust",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#166737",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/166737; reproducer extracted from the report, verified with rustc 1.102.0-nightly (739adecd4 2026-11-24)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "f6bf0a9b4bbd9f49336ac0d0333c50395117a9cd20aae57f441750f4e4aa5873"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "6d460eb23de5ea8f7b9580bcb57d34d7e897935a2120107c0dcdbf7bfc78fe2e",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#166737 (producer-side)",
+    "upstream_path": "rust#166737",
+    "upstream_note": "Issue body reproducer; reproduces on nightly-2026-11-25 (same 1.102.0-nightly series as report date). Wrong stdout is the wrong-code symptom. This candidate appears in two matrix rows: wrong-code is verified; the exec-crash row is set_aside_wrong_class because the program exits 0 with wrong output both at -O0 and -O2 and never crashes.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "-O0 prints expected d08c5688dc1d3cdb; -O2 prints wrong b05d7d0a5a68ad7f (both exit 0)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "6d460eb23de5ea8f7b9580bcb57d34d7e897935a2120107c0dcdbf7bfc78fe2e",
+    "input/seed.rs": "f6bf0a9b4bbd9f49336ac0d0333c50395117a9cd20aae57f441750f4e4aa5873"
+  }
+}
