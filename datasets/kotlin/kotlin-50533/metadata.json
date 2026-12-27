@@ -1,0 +1,55 @@
+{
+  "entry_id": "kotlin-50533",
+  "compiler": "kotlin",
+  "bug_id": "50533",
+  "language": "kotlin",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://youtrack.jetbrains.com/issue",
+    "path": "KT-50533",
+    "notes": "bug report https://youtrack.jetbrains.com/issue/KT-50533; reproducer extracted from the report, verified with 2.2.21"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.kt"
+    ],
+    "primary": "input/seed.kt",
+    "sha256": {
+      "input/seed.kt": "8bd21e9907da30770529146e7172e6b6da2e7c4f4e4c2ee83786dd804876fa00"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "2cf0ba431cb3c91a55427a7107b0e575e26da94085c7c4c46a565e2500178927",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for KT-50533 (producer-side)",
+    "upstream_path": "KT-50533",
+    "upstream_note": "Issue https://youtrack.jetbrains.com/issue/KT-50533 (IDE freezes on a medium-sized Kotlin file; also affects compiler). Seed is exact original attachment Arithmetic.kt (174,975 bytes, 73,205 tokens). Oracle requires alive after 5s with jstack in K2 type-inference frames (AbstractTypeChecker.completeIsSubTypeOf/isSubtypeForSameConstructor or ConeLookupTagBasedType.hashCode/FirCorrespondingSupertypesCache/captureArguments) and still alive 6s later.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "compiler still running after >15s; jstack main thread in AbstractTypeChecker.completeIsSubTypeOf / ConeLookupTagBasedType.hashCode type-inference recursion",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "2cf0ba431cb3c91a55427a7107b0e575e26da94085c7c4c46a565e2500178927",
+    "input/seed.kt": "8bd21e9907da30770529146e7172e6b6da2e7c4f4e4c2ee83786dd804876fa00"
+  }
+}

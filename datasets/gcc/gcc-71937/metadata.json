@@ -1,0 +1,55 @@
+{
+  "entry_id": "gcc-71937",
+  "compiler": "gcc",
+  "bug_id": "71937",
+  "language": "c",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://gcc.gnu.org/bugzilla",
+    "path": "gcc-pr71937",
+    "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=71937; reproducer extracted from the report, verified with g++-4.9.0 (docker local/perses-c-oracle:latest); fixed in g++-13.3.0"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.cpp"
+    ],
+    "primary": "input/seed.cpp",
+    "sha256": {
+      "input/seed.cpp": "ab02e33e94838afdaa0a55124dea2a6d7770126957543c7e3edbacfe6c28f9ba"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "3d21b3c190f6499984d000af0b420d4e1989e3b65a99e70998646736c6422fbf",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for gcc-pr71937 (producer-side)",
+    "upstream_path": "gcc-pr71937",
+    "upstream_note": "Bug 71937 attachment 38937 cai.tar.xz -> caissep.cpp (1329561 bytes, 444711 tokens). Seed: 1329561 bytes, 444711 cl100k_base tokens, sha256 ab02e33e94838afdaa0a55124dea2a6d7770126957543c7e3edbacfe6c28f9ba.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "g++-4.9.0 accepts the file (-fsyntax-only rc=0) but the -O0 compile does not finish in 30s (>60s timeout observed); g++-13.3.0 compiles rc=0 in ~11s.",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "3d21b3c190f6499984d000af0b420d4e1989e3b65a99e70998646736c6422fbf",
+    "input/seed.cpp": "ab02e33e94838afdaa0a55124dea2a6d7770126957543c7e3edbacfe6c28f9ba"
+  }
+}

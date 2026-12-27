@@ -1,0 +1,55 @@
+{
+  "entry_id": "gcc-61587",
+  "compiler": "gcc",
+  "bug_id": "61587",
+  "language": "c",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://gcc.gnu.org/bugzilla",
+    "path": "gcc-pr61587",
+    "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=61587; reproducer extracted from the report, verified with g++-4.8.2 (docker local/perses-c-oracle:latest); still wrong location in g++-13"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.ii"
+    ],
+    "primary": "input/seed.ii",
+    "sha256": {
+      "input/seed.ii": "41ba47ae85b566fe159978de308c84d689c650688587e02cfb44c63e9f3722f5"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "720c10263cff9c515ce23f5e4d5016c17f5bebd307ff981c221d74b2ba09f93d",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for gcc-pr61587 (producer-side)",
+    "upstream_path": "gcc-pr61587",
+    "upstream_note": "Bug 61587 attachment 32987 mini.ii (663614 bytes, 187756 tokens); wrong error location diagnostic. Seed: 663614 bytes, 187756 cl100k_base tokens, sha256 41ba47ae85b566fe159978de308c84d689c650688587e02cfb44c63e9f3722f5.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "Rejects correctly with 'error: use of deleted function' but locates it at mini.cpp:6:7 (class A definition) and never at the actual use site mini.cpp:18 (A a2(a1);).",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "720c10263cff9c515ce23f5e4d5016c17f5bebd307ff981c221d74b2ba09f93d",
+    "input/seed.ii": "41ba47ae85b566fe159978de308c84d689c650688587e02cfb44c63e9f3722f5"
+  }
+}

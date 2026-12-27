@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-186457",
+  "compiler": "clang",
+  "bug_id": "186457",
+  "language": "c",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#186457",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/186457; reproducer extracted from the report, verified with clang 21.1.0 (LLVM 3623fe661ae3); host clang-18.1.3 also crashes"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.cpp"
+    ],
+    "primary": "input/seed.cpp",
+    "sha256": {
+      "input/seed.cpp": "b46e4dc1ee923907718e3cf2096067fe7d4a46d732c2b31fc170d661696c2f65"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "89afef58098372fb1ad0f911e4b277c5ca6d9c7dc0f99839b99a215dade6207f",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#186457 (producer-side)",
+    "upstream_path": "clang#186457",
+    "upstream_note": "Original attachment test_x1-f1dae6.cpp from issue #186457 (comment 1), 1,094,296 tokens. LLVM issue tracker source; strict oracle requires good baseline compile plus crash signature emitUsed/CodeGenModule::Release. Not a Perses-imported seed.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "clang++ 21.1.0 crashes (SIGSEGV; 'PLEASE submit a bug report'; frames emitUsed and CodeGenModule::Release) with -fkeep-static-consts; without the flag the same file compiles with exit 0.",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "89afef58098372fb1ad0f911e4b277c5ca6d9c7dc0f99839b99a215dade6207f",
+    "input/seed.cpp": "b46e4dc1ee923907718e3cf2096067fe7d4a46d732c2b31fc170d661696c2f65"
+  }
+}

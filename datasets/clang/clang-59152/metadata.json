@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-59152",
+  "compiler": "clang",
+  "bug_id": "59152",
+  "language": "c",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#59152",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/59152; reproducer extracted from the report, verified with clang 18.1.3 (Ubuntu)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.cpp"
+    ],
+    "primary": "input/seed.cpp",
+    "sha256": {
+      "input/seed.cpp": "07148052252a9b8495a8caf8bb46730ab9d52b97ddd0aa6238cd77103df96ad0"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "7688e1da941b73a4ac4b62e9f468ec3b74ea466a8ac3ce3989ffd30a9fa988c0",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#59152 (producer-side)",
+    "upstream_path": "clang#59152",
+    "upstream_note": "Original cppfront-3197e3.cpp extracted from attachment cppfront-3197e3.zip in issue #59152, 789,641 tokens.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "-O1 -DNDEBUG does not finish within 10s (timeout rc 124); -O0 compiles in ~2s with exit 0.",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "7688e1da941b73a4ac4b62e9f468ec3b74ea466a8ac3ce3989ffd30a9fa988c0",
+    "input/seed.cpp": "07148052252a9b8495a8caf8bb46730ab9d52b97ddd0aa6238cd77103df96ad0"
+  }
+}

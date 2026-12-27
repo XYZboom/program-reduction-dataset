@@ -1,0 +1,55 @@
+{
+  "entry_id": "ecj-5020",
+  "compiler": "ecj",
+  "bug_id": "5020",
+  "language": "java",
+  "defect_class": "crash",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/eclipse-jdt/eclipse.jdt.core/issues",
+    "path": "ecj#5020",
+    "notes": "bug report https://github.com/eclipse-jdt/eclipse.jdt.core/issues/5020; reproducer extracted from the report, verified with 3.42.0"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "a5d508d711c8658a67ec1e118176cd31f9b716080f25052c9b495b5579f7c727"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "a78505a758ca9b080453f9af74bfcfad6282f088f50689ff3a51920b68aff60d",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for ecj#5020 (producer-side)",
+    "upstream_path": "ecj#5020",
+    "upstream_note": "Original attachment BS.java; 58926 tokens (cl100k_base). Meets >5000-token original-reproducer gate.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "exec-crash",
+    "observed": "ECJ 3.42.0 compiles BS.java; JVM rejects class with java.lang.VerifyError: Instruction type does not match stack map at BS.run()I @119 (Current frame stack size mismatch); ECJ 3.46.0 and javac17 compile and print 413914",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "a78505a758ca9b080453f9af74bfcfad6282f088f50689ff3a51920b68aff60d",
+    "input/seed.java": "a5d508d711c8658a67ec1e118176cd31f9b716080f25052c9b495b5579f7c727"
+  }
+}

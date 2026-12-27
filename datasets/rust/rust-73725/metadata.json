@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-73725",
+  "compiler": "rust",
+  "bug_id": "73725",
+  "language": "rust",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#73725",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/73725; reproducer extracted from the report, verified with rustc 1.82.0 (f6e511eec 2024-10-15)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "cafea01da33047f738a220f29c48e453fea1b21f80d4210d617096aa683ee0c8"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "2bd9d0dc0377b9de91de028c7e2755a9a6832c26cc2556eafad8a2f7f28cdb45",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#73725 (producer-side)",
+    "upstream_path": "rust#73725",
+    "upstream_note": "Original code from issue attachment lib.zip (https://github.com/rust-lang/rust/files/4832388/lib.zip), single file lib.rs; 7356222 cl100k_base tokens. Issue reports 188GB RAM consumption; 4GiB ulimit makes the memory blow-up deterministic. cl100k_base tokens=7356222.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "compiler aborts (exit 134) with 'memory allocation of 58720288 bytes failed' under 4GiB cap instead of finishing",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "2bd9d0dc0377b9de91de028c7e2755a9a6832c26cc2556eafad8a2f7f28cdb45",
+    "input/seed.rs": "cafea01da33047f738a220f29c48e453fea1b21f80d4210d617096aa683ee0c8"
+  }
+}
