@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-19272",
+  "compiler": "clang",
+  "bug_id": "19272",
+  "language": "c",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-c-cpp:latest",
+  "image_id": "sha256:dff868e2ebd101eaf15978e1b570ef58929be891f68e33b23195c52c5799e459",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#19272",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/19272; reproducer extracted from the report, verified with clang++-3.4.2 (perses-c-oracle image); also hangs clang++-3.5.0..3.8.0 and 7.1.0 at -O1/-O2"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.cpp"
+    ],
+    "primary": "input/seed.cpp",
+    "sha256": {
+      "input/seed.cpp": "bbaa2346db3167e1e6daa996b9c80163a96a8cdff398743c086a5e6a42f501c4"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "7819a8392280f98a6aec32c872be959bbb82645e36e15f6defe39c1dddfc8a56",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#19272 (producer-side)",
+    "upstream_path": "clang#19272",
+    "upstream_note": "Tracker-original attachment 're2c-generated C++ source file, contains big switch statements' (gzipped, issue #19272). Reproduces the reported clang++ -O1 infinite compile-time hang with the 3.4-era toolchain in the perses docker image; fixed in modern clang.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "clang++-3.4.2 -O1 does not finish within 6s (timeout rc 124); -O0 compiles in <1s (rc 0)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "7819a8392280f98a6aec32c872be959bbb82645e36e15f6defe39c1dddfc8a56",
+    "input/seed.cpp": "bbaa2346db3167e1e6daa996b9c80163a96a8cdff398743c086a5e6a42f501c4"
+  }
+}

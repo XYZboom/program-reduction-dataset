@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# predict.sh -- the entry point of dataset entry clang-108828.
+# predict.sh -- the entry point of dataset entry clang-192618.
 #
 # It answers one question about a candidate program:
 #
@@ -26,8 +26,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/llvm/llvm-project/issues/108828 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 15e3e71666850014bf3300c8a19fa8fcab255e0e11a00bc8c44e727f06131c87),
+# The oracle is derived from https://github.com/llvm/llvm-project/issues/192618 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 d21637eede1ecfda0558f1449c4eb249ae0d1bf2f4217fdf770c9f1451011b83),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -57,31 +57,34 @@ RUN_ID="$$-$(date +%s%N)"
 #################################################################################
 # The oracle half. Runs inside the container, on the candidate file.
 #
-# The body below is the oracle script of clang-108828; independent stages run concurrently.
+# The body below is the oracle script of clang-192618; independent stages run concurrently.
 #################################################################################
 
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/bin/bash
+# Strict oracle for clang#192618 (wrong-code):
+# clang 18.1.3 with Polly -O3 prints 175252250083 (correct);
+# clang 21.1.0 with Polly -O3 prints 5639367760297730988 (miscompiled).
 set -u
 ulimit -c 0
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CFILE="${1:-$HERE/seed.ll}"
+CFILE="${1:-$HERE/seed.cpp}"
 [ -s "$CFILE" ] || exit 1
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-cp "$CFILE" "$T/seed.ll" || exit 1
-timeout 60 clang-18 -x ir "$T/seed.ll" -O0 -o "$T/p0" >/dev/null 2>&1 || exit 1
-timeout 60 clang-18 -x ir "$T/seed.ll" -O1 -o "$T/p1" >/dev/null 2>&1 || exit 1
-timeout 5 "$T/p0" >/dev/null 2>&1; r0=$?
-timeout 5 "$T/p1" >/dev/null 2>&1; r1=$?
-[ $r0 -eq 0 ] && [ $r1 -eq 1 ] || exit 1
-# fixed compiler 21.1.0 produces correct exit 0 at -O1
-timeout 60 /opt/llvm/21.1.0/bin/clang -x ir "$T/seed.ll" -O1 -o "$T/pf" >/dev/null 2>&1 || exit 1
-timeout 5 "$T/pf" >/dev/null 2>&1; rf=$?
-[ $rf -eq 0 ] || exit 1
+cp "$CFILE" "$T/seed.cpp" || exit 1
+G=--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13
+# good reference: clang-18.1.3 with Polly -O3 prints the expected checksum
+timeout 180 clang++-18 $G -std=c++23 -w -mllvm -polly -O3 "$T/seed.cpp" -o "$T/p18" >/dev/null 2>&1 || exit 1
+out18=$(timeout 15 "$T/p18" 2>/dev/null); [ $? -eq 0 ] || exit 1
+[ "$out18" = "175252250083" ] || exit 1
+# bug: clang-21.1.0 with Polly -O3 prints the miscompiled checksum
+timeout 180 /opt/llvm/21.1.0/bin/clang++ $G -std=c++23 -w -mllvm -polly -O3 "$T/seed.cpp" -o "$T/pb" >/dev/null 2>&1 || exit 1
+outb=$(timeout 15 "$T/pb" 2>/dev/null); [ $? -eq 0 ] || exit 1
+[ "$outb" = "5639367760297730988" ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed.ll
+  bash r.sh seed.cpp
 }
 
 #################################################################################
@@ -190,7 +193,7 @@ judge_in_pool() {
   local dir="$WORKDIR/$label"
   local pool_dir="$POOL_HOST_DIR/$label"
   mkdir -p "$dir" "$pool_dir"
-  cp "$candidate" "$pool_dir/seed.ll" || return 125
+  cp "$candidate" "$pool_dir/seed.cpp" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
 
   local start end code
@@ -220,7 +223,7 @@ judge_in_fresh_container() {
   local label="$2"
   local dir="$WORKDIR/$label"
   mkdir -p "$dir"
-  cp "$candidate" "$dir/seed.ll" || return 125
+  cp "$candidate" "$dir/seed.cpp" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
 
   local container="predict-${label}-$$"

@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-192618",
+  "compiler": "clang",
+  "bug_id": "192618",
+  "language": "c",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-c-cpp:latest",
+  "image_id": "sha256:dff868e2ebd101eaf15978e1b570ef58929be891f68e33b23195c52c5799e459",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#192618",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/192618; reproducer extracted from the report, verified with clang-21.1.0 (buggy); clang-18.1.3 (reference, correct)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.cpp"
+    ],
+    "primary": "input/seed.cpp",
+    "sha256": {
+      "input/seed.cpp": "2b1340968775a94a294199041d92f47ff11c0376819e4609d0cd23e73184ffec"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "670322167341d3c908218e611d32377830c2f4a873d19476f17660e558a60bfe",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#192618 (producer-side)",
+    "upstream_path": "clang#192618",
+    "upstream_note": "Tracker-original attachment dri-preproc.cpp from issue #192618 (Polly miscompilation with [[assume]]). Exact reproducer command documented in the issue: clang dri.cpp -mllvm -polly -O3.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "clang-21.1.0 -mllvm -polly -O3 prints 5639367760297730988; clang-18.1.3 and clang-21 -O0 print the expected checksum 175252250083",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "670322167341d3c908218e611d32377830c2f4a873d19476f17660e558a60bfe",
+    "input/seed.cpp": "2b1340968775a94a294199041d92f47ff11c0376819e4609d0cd23e73184ffec"
+  }
+}

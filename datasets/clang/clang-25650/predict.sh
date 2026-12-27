@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# predict.sh -- the entry point of dataset entry clang-157929.
+# predict.sh -- the entry point of dataset entry clang-25650.
 #
 # It answers one question about a candidate program:
 #
@@ -26,8 +26,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/llvm/llvm-project/issues/157929 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 70254ce33e6b35c3e141b8534009d1566820542de5a9311db110efdf74845fdc),
+# The oracle is derived from https://github.com/llvm/llvm-project/issues/25650 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 88288e43b35525923a78fb0891318d96bc4e8b3595eca4e78854124b429b012d),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -57,28 +57,36 @@ RUN_ID="$$-$(date +%s%N)"
 #################################################################################
 # The oracle half. Runs inside the container, on the candidate file.
 #
-# The body below is the oracle script of clang-157929; independent stages run concurrently.
+# The body below is the oracle script of clang-25650; independent stages run concurrently.
 #################################################################################
 
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/bin/bash
+# Strict oracle for clang#25650 (wrong-code):
+# csmith testcase; gcc 4.8.0 -O2 and clang++ 3.5.0 -O0 print checksum = A988DFF7,
+# clang++ 3.5.0 -O1 miscompiles and prints checksum = EBADD88A.
 set -u
 ulimit -c 0
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CFILE="${1:-$HERE/seed.ll}"
+CFILE="${1:-$HERE/seed.cpp}"
 [ -s "$CFILE" ] || exit 1
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-cp "$CFILE" "$T/seed.ll" || exit 1
-BAD="/opt/llvm/21.1.0/bin/clang++"
-timeout 60 "$BAD" --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13 -x ir "$T/seed.ll" -O0 -o "$T/p0" >/dev/null 2>&1 || exit 1
-timeout 60 "$BAD" --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13 -x ir "$T/seed.ll" -O1 -o "$T/p1" >/dev/null 2>&1 || exit 1
-timeout 5 "$T/p0" >/dev/null 2>&1; r0=$?
-timeout 5 "$T/p1" >/dev/null 2>&1; r1=$?
-[ $r0 -eq 0 ] && [ $r1 -eq 1 ] || exit 1
+cp "$CFILE" "$T/seed.cpp" || exit 1
+# reference: gcc 4.8.0 -O2 prints the expected checksum
+outg=$(timeout 60 /compilers/gcc/4.8.0/bin/g++ -std=c++11 -O2 -w -Wno-narrowing "$T/seed.cpp" -o "$T/g" >/dev/null 2>&1 && timeout 10 "$T/g" 2>/dev/null)
+[ "$outg" = "checksum = A988DFF7" ] || exit 1
+# clang++ 3.5.0 -O0 reference
+B=/usr/lib/gcc/x86_64-linux-gnu/13
+flags=(--gcc-toolchain=/usr -B$B -L$B -L/compilers/gcc/4.8.0/lib64 -Wl,-rpath,/compilers/gcc/4.8.0/lib64 -w -Wno-c++11-narrowing)
+out0=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O0 "$T/seed.cpp" -o "$T/p0" >/dev/null 2>&1 && timeout 10 "$T/p0" 2>/dev/null)
+[ "$out0" = "checksum = A988DFF7" ] || exit 1
+# bug: clang++ 3.5.0 -O1 miscompiles
+out1=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O1 "$T/seed.cpp" -o "$T/p1" >/dev/null 2>&1 && timeout 10 "$T/p1" 2>/dev/null)
+[ "$out1" = "checksum = EBADD88A" ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed.ll
+  bash r.sh seed.cpp
 }
 
 #################################################################################
@@ -187,7 +195,7 @@ judge_in_pool() {
   local dir="$WORKDIR/$label"
   local pool_dir="$POOL_HOST_DIR/$label"
   mkdir -p "$dir" "$pool_dir"
-  cp "$candidate" "$pool_dir/seed.ll" || return 125
+  cp "$candidate" "$pool_dir/seed.cpp" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
 
   local start end code
@@ -217,7 +225,7 @@ judge_in_fresh_container() {
   local label="$2"
   local dir="$WORKDIR/$label"
   mkdir -p "$dir"
-  cp "$candidate" "$dir/seed.ll" || return 125
+  cp "$candidate" "$dir/seed.cpp" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
 
   local container="predict-${label}-$$"

@@ -12,6 +12,8 @@ RUN gcc --version | head -1 && clang --version | head -1 && clang-15 --version |
     /opt/llvm/21.1.0/bin/opt --version | head -2 && /opt/llvm/21.1.0/bin/llc --version | head -2
 COPY llvm-symbolizer-21.1.0 /opt/llvm/21.1.0/bin/llvm-symbolizer
 COPY llvm-symbolizer-21.1.0-rc1 /opt/llvm/21.1.0-rc1/bin/llvm-symbolizer
+COPY llvm/3.4.2 /opt/llvm-3.4.2
+COPY llvm/3.5.0 /opt/llvm-3.5.0
 # old GCC releases for the unknown-location compile-time / ICE entries
 COPY --from=program-reduction/gcc-4.8.0:latest /compilers/gcc/4.8.0 /compilers/gcc/4.8.0
 COPY --from=program-reduction/gcc-4.8.2:latest /compilers/gcc/4.8.2 /compilers/gcc/4.8.2
@@ -31,4 +33,6 @@ RUN set -eux; ldconfig; for v in 4.8.0 4.8.2 4.9.0 5.1.0 5.2.0 7.1.0; do \
     ln -sf /usr/bin/gcc-4.8.0 /usr/bin/gcc-4.8; ln -sf /usr/bin/gcc-4.9.0 /usr/bin/gcc-4.9; \
     ln -sf /usr/bin/gcc-5.1.0 /usr/bin/gcc-5.1; ln -sf /usr/bin/g++-4.8.0 /usr/bin/g++-4.8; \
     ln -sf /usr/bin/g++-4.9.0 /usr/bin/g++-4.9; ln -sf /usr/bin/g++-5.1.0 /usr/bin/g++-5.1; \
-    chmod +x /opt/llvm/21.1.0/bin/llvm-symbolizer /opt/llvm/21.1.0-rc1/bin/llvm-symbolizer
+    chmod +x /opt/llvm/21.1.0/bin/llvm-symbolizer /opt/llvm/21.1.0-rc1/bin/llvm-symbolizer; \
+    ln -sf /opt/llvm-3.4.2/bin/clang /usr/bin/clang-3.4.2; ln -sf /opt/llvm-3.4.2/bin/clang++ /usr/bin/clang++-3.4.2; \
+    ln -sf /opt/llvm-3.5.0/bin/clang /usr/bin/clang-3.5.0; ln -sf /opt/llvm-3.5.0/bin/clang++ /usr/bin/clang++-3.5.0

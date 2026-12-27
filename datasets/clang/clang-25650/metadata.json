@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-25650",
+  "compiler": "clang",
+  "bug_id": "25650",
+  "language": "c",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-c-cpp:latest",
+  "image_id": "sha256:dff868e2ebd101eaf15978e1b570ef58929be891f68e33b23195c52c5799e459",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#25650",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/25650; reproducer extracted from the report, verified with clang++-3.5.0 (buggy); g++-4.8.0 / clang++-3.5.0 -O0 (reference, correct)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.cpp"
+    ],
+    "primary": "input/seed.cpp",
+    "sha256": {
+      "input/seed.cpp": "e13a90433ae26d937c71c4a3ceaed8afa15dbc5f9c795f0f2fba40a13ea4bf92"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "9c429d542c7dcfab1ba9172d06d45988536a4d16ff41f385310ab9c06862da09",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#25650 (producer-side)",
+    "upstream_path": "clang#25650",
+    "upstream_note": "Tracker-original csmith fuzz testcase attachment from issue #25650 ('csmith fuzz testcase incorrectness on -O1+ without LLVM optimizations', OPEN). Uses the 3.5-era clang in the perses docker image; fixed by clang 7.1.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "clang++-3.5.0 -O1 prints 'checksum = EBADD88A' while g++-4.8.0 -O2 and clang++-3.5.0 -O0 print 'checksum = A988DFF7'",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "9c429d542c7dcfab1ba9172d06d45988536a4d16ff41f385310ab9c06862da09",
+    "input/seed.cpp": "e13a90433ae26d937c71c4a3ceaed8afa15dbc5f9c795f0f2fba40a13ea4bf92"
+  }
+}

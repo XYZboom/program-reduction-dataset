@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# predict.sh -- the entry point of dataset entry clang-145937.
+# predict.sh -- the entry point of dataset entry clang-19272.
 #
 # It answers one question about a candidate program:
 #
@@ -26,8 +26,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/llvm/llvm-project/issues/145937 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 10d5798cce393ea97b26a695a7da124d771fd0ce8f67b623b1fb6976a7bbe344),
+# The oracle is derived from https://github.com/llvm/llvm-project/issues/19272 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 058745bdacdb042458279d5f4f03e2005add50d23a022f3811dfab7b2acf2403),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -57,27 +57,31 @@ RUN_ID="$$-$(date +%s%N)"
 #################################################################################
 # The oracle half. Runs inside the container, on the candidate file.
 #
-# The body below is the oracle script of clang-145937; independent stages run concurrently.
+# The body below is the oracle script of clang-19272; independent stages run concurrently.
 #################################################################################
 
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/bin/bash
+# Strict oracle for clang#19272 (compile-hang):
+# clang++ 3.4.2 compiles the large re2c switch scanner at -O0 quickly,
+# but at -O1 it does not finish (timeout).
 set -u
 ulimit -c 0
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CFILE="${1:-$HERE/seed.ll}"
+CFILE="${1:-$HERE/seed.cpp}"
 [ -s "$CFILE" ] || exit 1
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-cp "$CFILE" "$T/seed.ll" || exit 1
-OPT="/opt/llvm/21.1.0/bin/opt"
-timeout 10 "$OPT" -passes=verify -disable-output "$T/seed.ll" >/dev/null 2>&1 || exit 1
-timeout 8 "$OPT" -passes=sroa "$T/seed.ll" -S -o /dev/null >/dev/null 2>&1
+cp "$CFILE" "$T/seed.cpp" || exit 1
+# good baseline: -O0 compiles
+timeout 45 clang++-3.4.2 -O0 -w -c "$T/seed.cpp" -o "$T/g.o" >/dev/null 2>&1 || exit 1
+# bug: -O1 hangs
+timeout 10 clang++-3.4.2 -O1 -w -c "$T/seed.cpp" -o "$T/b.o" >/dev/null 2>&1
 rc=$?
 [ $rc -eq 124 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed.ll
+  bash r.sh seed.cpp
 }
 
 #################################################################################
@@ -186,7 +190,7 @@ judge_in_pool() {
   local dir="$WORKDIR/$label"
   local pool_dir="$POOL_HOST_DIR/$label"
   mkdir -p "$dir" "$pool_dir"
-  cp "$candidate" "$pool_dir/seed.ll" || return 125
+  cp "$candidate" "$pool_dir/seed.cpp" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
 
   local start end code
@@ -216,7 +220,7 @@ judge_in_fresh_container() {
   local label="$2"
   local dir="$WORKDIR/$label"
   mkdir -p "$dir"
-  cp "$candidate" "$dir/seed.ll" || return 125
+  cp "$candidate" "$dir/seed.cpp" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
 
   local container="predict-${label}-$$"
