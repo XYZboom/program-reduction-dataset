@@ -128,10 +128,10 @@ program-reduction/toolchain-xml         the toolchain set of the xml entries
 program-reduction/toolchain-clang       the toolchain set of the clang entries
 program-reduction/toolchain-gcc         the toolchain set of the gcc entries
 program-reduction/toolchain-clf         the CLF IR printer and compilers (CLF v0.2.0)
-program-reduction/toolchain-unknown-c   gcc-13, clang-15/18 and LLVM 21.1.0 (unknown-location C/C++ entries)
-program-reduction/toolchain-unknown-java  JDKs 8/17/21, ECJ, Checker Framework and kotlinc (JVM entries)
-program-reduction/toolchain-unknown-go  Go 1.22-1.28-devel, gccgo-14 and qemu-riscv64 (Go entries)
-program-reduction/toolchain-unknown-rust rustup toolchains for the Rust entries (2017-2026)
+program-reduction/toolchain-c-cpp   gcc-13, clang-15/18 and LLVM 21.1.0 (unknown-location C/C++ entries)
+program-reduction/toolchain-jvm-compilers  JDKs 8/17/21, ECJ, Checker Framework and kotlinc (JVM entries)
+program-reduction/toolchain-go  Go 1.22-1.28-devel, gccgo-14 and qemu-riscv64 (Go entries)
+program-reduction/toolchain-rustc-compilers rustup toolchains for the Rust entries (2017-2026)
 program-reduction/<entry-id>:latest     per-entry image when the entry needs extra image environment;
                                         entries sharing an environment use the family toolchain image directly
 ```

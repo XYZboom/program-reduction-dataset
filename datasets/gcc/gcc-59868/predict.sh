@@ -103,7 +103,7 @@ trap 'rm -rf "$tmp"' EXIT
 cp "$CFILE" "$tmp/seed.cpp" || exit 1
 FLAGS='-std=gnu++98 -g -fno-strict-aliasing -fno-math-errno -fvisibility=hidden -fPIC -O2'
 BAD_IMAGE=${BAD_IMAGE:-local/perses-c-oracle:latest}
-GOOD_IMAGE=${GOOD_IMAGE:-program-reduction/toolchain-unknown-c:latest}
+GOOD_IMAGE=${GOOD_IMAGE:-program-reduction/toolchain-c-cpp:latest}
 
 run_bad() {
   local t=$1; shift

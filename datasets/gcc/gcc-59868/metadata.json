@@ -4,10 +4,10 @@
   "bug_id": "59868",
   "language": "c",
   "defect_class": "hang",
-  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:bae9a704a1d4da5a8b9ed977637889c9db92438632cb3e4314db0396219ceab0",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "911772df17be64c9187ffc25eed9c2d081ccece3953566aac9cef84181ade862",
+    "canonical_sha256": "0c27facf17a36b3dafb190c5bcb16cf3191866aee1e0469279f4b19192cc82d9",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for gcc-pr59868 (producer-side)",
     "upstream_path": "gcc-pr59868",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "911772df17be64c9187ffc25eed9c2d081ccece3953566aac9cef84181ade862",
+    "predict.sh": "0c27facf17a36b3dafb190c5bcb16cf3191866aee1e0469279f4b19192cc82d9",
     "input/seed.cpp": "5c12ddd652e5757f057cc7e69beb3590eaa7a2343f98c3c01f0c786f6bbc02cc"
   }
 }

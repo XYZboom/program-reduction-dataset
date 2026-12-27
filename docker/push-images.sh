@@ -51,7 +51,7 @@ LAYER_IMAGES=(
   rust-nightly-2020-11-05
   toolchain-rust
   toolchain-clf
-  toolchain-unknown-c toolchain-unknown-java toolchain-unknown-go toolchain-unknown-rust
+  toolchain-c-cpp toolchain-jvm-compilers toolchain-go toolchain-rustc-compilers
   xml-base:22.04
   xml-jars
   toolchain-xml

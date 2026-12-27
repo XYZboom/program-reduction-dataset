@@ -4,10 +4,10 @@
   "bug_id": "5921",
   "language": "java",
   "defect_class": "hang",
-  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image": "program-reduction/toolchain-jvm-compilers:latest",
   "image_id": "sha256:6174ccfc7eca6fe2241b20bb78f71658b00b74b99a1f645375c13e306f59b1c9",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "dockerfile": "docker/Dockerfile.toolchain-jvm-compilers",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"

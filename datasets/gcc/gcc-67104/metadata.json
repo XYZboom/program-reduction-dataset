@@ -4,10 +4,10 @@
   "bug_id": "67104",
   "language": "c",
   "defect_class": "wrong-result",
-  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:bae9a704a1d4da5a8b9ed977637889c9db92438632cb3e4314db0396219ceab0",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"

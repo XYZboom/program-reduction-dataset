@@ -4,10 +4,10 @@
   "bug_id": "160242",
   "language": "rust",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/toolchain-unknown-rust:latest",
+  "image": "program-reduction/toolchain-rustc-compilers:latest",
   "image_id": "sha256:fb34cfebf7e782b35903735631454ee4a4782fd5748224fbf5d77083e44215ac",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
