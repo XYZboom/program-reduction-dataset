@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-79883",
+  "compiler": "go",
+  "bug_id": "79883",
+  "language": "go",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-unknown-go:latest",
+  "image_id": "sha256:3f20a2b20bfc5b03e2bfb07350a368a2cadf5ac40b6129d9ca3716288b758dab",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#79883",
+    "notes": "bug report https://github.com/golang/go/issues/79883; reproducer extracted from the report, verified with go1.26.0 (bad), go1.27.5 (reference)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "e45195321cc54f90eb706475185779f2cd56a42466f538b9616f926c07ed834b"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "7c429e7531edb9603a467e39b67a8bfad8686e81a59387793aebeb59185b3bfb",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#79883 (producer-side)",
+    "upstream_path": "go#79883",
+    "upstream_note": "Seed is issue code with a package p clause added for compilability. Both compilers correctly reject the invalid conversion; only the diagnostic wording is wrong. Fixed by CL 787900 (2026-06-06), present in go1.27.5. Oracle requires both the bogus go1.26.0 wording and the corrected go1.27.5 wording.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "go1.26.0: cannot convert s (variable of type string) to type *A: string does not implement *A (type *A is pointer to interface, not interface); go1.27.5: same error with corrected 'type *A is pointer to type parameter, not type parameter'",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "7c429e7531edb9603a467e39b67a8bfad8686e81a59387793aebeb59185b3bfb",
+    "input/seed.go": "e45195321cc54f90eb706475185779f2cd56a42466f538b9616f926c07ed834b"
+  }
+}

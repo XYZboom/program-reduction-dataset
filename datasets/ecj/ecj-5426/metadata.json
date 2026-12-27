@@ -1,0 +1,55 @@
+{
+  "entry_id": "ecj-5426",
+  "compiler": "ecj",
+  "bug_id": "5426",
+  "language": "java",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/eclipse-jdt/eclipse.jdt.core/issues",
+    "path": "ecj#5426",
+    "notes": "bug report https://github.com/eclipse-jdt/eclipse.jdt.core/issues/5426; reproducer extracted from the report, verified with 3.46.100"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "45b42055f8842be25c3a3e6a5fd608a7ed4708aa7716d2b8e4f9d41c8487066c"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "1ffd8747f997611d6c31aae687ec7b2377ba7bd48ed0d452e90744f125d49636",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for ecj#5426 (producer-side)",
+    "upstream_path": "ecj#5426",
+    "upstream_note": "Reproduced from issue minimum reproducible example on ECJ 3.46.100; ECJ 3.47.0 compiles cleanly. Oracle requires exact NPE message/frame and javac17 success.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "Compiler ICE: NullPointerException 'Cannot invoke TypeBinding.isValidBinding() because \"type\" is null' at Scope.filterValidTypes(Scope.java:450) on List.of(getFooList().get(0), getBarList().get(0)); fixed on 3.47.0",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "1ffd8747f997611d6c31aae687ec7b2377ba7bd48ed0d452e90744f125d49636",
+    "input/seed.java": "45b42055f8842be25c3a3e6a5fd608a7ed4708aa7716d2b8e4f9d41c8487066c"
+  }
+}

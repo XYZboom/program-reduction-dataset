@@ -5,7 +5,7 @@
   "language": "c",
   "defect_class": "reject-valid",
   "image": "program-reduction/toolchain-gcc:latest",
-  "image_id": "sha256:c9c9f46e1e559ec4df896bf95ab2d5ee52ebf28d552c68d6d2913cead71de977",
+  "image_id": "sha256:c2dd8f91a5996f4622d0fb8949898d9b76dca477fe8228bd716a3ad30429d890",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-gcc",
     "base_image": "runtime:14.04",

@@ -1,0 +1,55 @@
+{
+  "entry_id": "javac-8345058",
+  "compiler": "javac",
+  "bug_id": "8345058",
+  "language": "java",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://bugs.openjdk.org/browse/JDK-8345058",
+    "path": "JDK-8345058",
+    "notes": "bug report https://bugs.openjdk.org/browse/JDK-8345058; reproducer extracted from the report, verified with javac 17.0.21.1 (bad) / javac 24.0.2 (good)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "4cd2b65eb848c08667816ec7b344110a73f7b905554da01ab1b8b292fe366d33"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "3c8166504e9e298937e33597c37e10aa0ae45b8d4c11d72a1e0d8aa524c19493",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for JDK-8345058 (producer-side)",
+    "upstream_path": "JDK-8345058",
+    "upstream_note": "Seed module-info source copied verbatim from issue description; saved as seed.java and copied to module-info.java by the oracle. Issue Fixed in 24; bad 17.0.21.1 (also checked 11) emits 1 repeated-modifier diagnostic plus syntax errors and 3 errors total; good javac 24.0.2 is run from docker image program-reduction/toolchain-unknown-java:latest (/opt/jdk/jdk-24.0.2+12) and emits 2 repeated-modifier diagnostics and 2 errors with no syntax errors.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "javac 17.0.21.1 reports 'repeated modifier' for requires static static but for requires transitive transitive emits \"';' expected\" and \"module directive keyword or '}' expected\" (3 errors); javac 24.0.2 reports 'repeated modifier' for both lines (2 errors)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "3c8166504e9e298937e33597c37e10aa0ae45b8d4c11d72a1e0d8aa524c19493",
+    "input/seed.java": "4cd2b65eb848c08667816ec7b344110a73f7b905554da01ab1b8b292fe366d33"
+  }
+}

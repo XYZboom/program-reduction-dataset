@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-83294",
+  "compiler": "go",
+  "bug_id": "83294",
+  "language": "go",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-unknown-go:latest",
+  "image_id": "sha256:3f20a2b20bfc5b03e2bfb07350a368a2cadf5ac40b6129d9ca3716288b758dab",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#83294",
+    "notes": "bug report https://github.com/golang/go/issues/83294; reproducer extracted from the report, verified with go1.27.5 (bug present; also go1.26.0, go1.27.1, go1.28-devel-d695)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "01a7ce305cf0f20a1e905338114926136f87468ba52ac9133d5a9691647d202a"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "69171d81e58d6ed4ae03306c572942886272254cd7de4798de61d1f53966bb9f",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#83294 (producer-side)",
+    "upstream_path": "go#83294",
+    "upstream_note": "Seed exact code from issue body (line 10 is for range slices.All, line 12 is x.s = make([]int, 5)). Issue open; no fixed toolchain available. Oracle verifies candidate source has distinct for-range/assignment lines, compiles cleanly with go1.27.5, requires the escape+assign diagnostic at the for-range line, and rejects any output locating the assign at the true assignment line.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "./main.go:10:2: make([]int, 5) escapes to heap in (*X).update: and from x.s = make([]int, 5) (assign) at ./main.go:10:2 -- reports the for-range line 10 instead of the assignment on line 12 (compilation succeeds exit 0)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "69171d81e58d6ed4ae03306c572942886272254cd7de4798de61d1f53966bb9f",
+    "input/seed.go": "01a7ce305cf0f20a1e905338114926136f87468ba52ac9133d5a9691647d202a"
+  }
+}

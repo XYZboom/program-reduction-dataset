@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-77905",
+  "compiler": "go",
+  "bug_id": "77905",
+  "language": "go",
+  "defect_class": "reject-valid",
+  "image": "program-reduction/toolchain-unknown-go:latest",
+  "image_id": "sha256:3f20a2b20bfc5b03e2bfb07350a368a2cadf5ac40b6129d9ca3716288b758dab",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#77905",
+    "notes": "bug report https://github.com/golang/go/issues/77905; reproducer extracted from the report, verified with go1.26.0 (bad), go1.27.5 (reference)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "73cb60bfb0621eefebc27a738d30c2328a9e7ba9536d7f5702d43999cea9355c"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "2a494e6fd75682876703c07c7a96dbb2e36bdfb8342148574e3a214888398316",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#77905 (producer-side)",
+    "upstream_path": "go#77905",
+    "upstream_note": "Seed exact minimal reproducer from issue body. Valid program: *SomeInt implements Getter[int]; inference only failed because the package-level var initializer appears before the type and method declarations. Fixed by CL 789940 (2026-06-11), in go1.27.5 even with -lang=go1.26. Oracle requires the exact cannot-infer-T error on go1.26.0 and successful build+run on go1.27.5.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "reject-valid",
+    "observed": "go1.26.0 rejects valid program: ./main.go:11:24: in call to Evaluate, type *SomeInt of &SomeInt{} does not match Getter[T] (cannot infer T); go1.27.5 builds and runs (exit 0)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "2a494e6fd75682876703c07c7a96dbb2e36bdfb8342148574e3a214888398316",
+    "input/seed.go": "73cb60bfb0621eefebc27a738d30c2328a9e7ba9536d7f5702d43999cea9355c"
+  }
+}

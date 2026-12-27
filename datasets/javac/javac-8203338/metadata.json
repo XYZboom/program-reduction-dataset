@@ -1,0 +1,55 @@
+{
+  "entry_id": "javac-8203338",
+  "compiler": "javac",
+  "bug_id": "8203338",
+  "language": "java",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://bugs.openjdk.org/browse/JDK-8203338",
+    "path": "JDK-8203338",
+    "notes": "bug report https://bugs.openjdk.org/browse/JDK-8203338; reproducer extracted from the report, verified with javac 9.0.4 (bad) / javac 17.0.21.1 (good)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "589a761502de5b7cd2a82a35e80ac3655531c6c095bbf95ac91f832c4a2eba75"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "cdc8f31696593cb8d497d3c4ba2db3630b201cc6ad16da329910358f564a0809",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for JDK-8203338 (producer-side)",
+    "upstream_path": "JDK-8203338",
+    "upstream_note": "Seed copied verbatim from issue attachment Lambda.java (JBS attachment 76773). Issue Fixed in 11; reproduces on 9.0.4 (also checked 10 and 11-internal). Oracle requires bad javac compile exit 0, bad run nonzero with ClassCastException 'Character cannot be cast to' ... 'Integer'; good javac 17 compile and run exit 0 with no Exception.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "javac 9.0.4 compiles the lambda return unboxing to a Character->Integer cast and runtime throws java.lang.ClassCastException: java.base/java.lang.Character cannot be cast to java.base/java.lang.Integer; javac 17 compiles and runs exit 0",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "cdc8f31696593cb8d497d3c4ba2db3630b201cc6ad16da329910358f564a0809",
+    "input/seed.java": "589a761502de5b7cd2a82a35e80ac3655531c6c095bbf95ac91f832c4a2eba75"
+  }
+}

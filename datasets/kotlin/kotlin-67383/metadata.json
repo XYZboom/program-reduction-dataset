@@ -1,0 +1,55 @@
+{
+  "entry_id": "kotlin-67383",
+  "compiler": "kotlin",
+  "bug_id": "67383",
+  "language": "kotlin",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-unknown-java:latest",
+  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://youtrack.jetbrains.com/issue",
+    "path": "KT-67383",
+    "notes": "bug report https://youtrack.jetbrains.com/issue/KT-67383; reproducer extracted from the report, verified with 2.0.21 (bad, K2 JVM) vs 2.1.21 (reference); 1.4.32 and 2.2.21 also print 0..255, 1.9.24 also miscompiles"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.kt"
+    ],
+    "primary": "input/seed.kt",
+    "sha256": {
+      "input/seed.kt": "238e2b82aa4d99040096707b65042d01f3a0af50db58cbd4c02acd0f4519ff5b"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "ad75606cac0b02e0c9f58a62189871f969612f2bfbd78fe10d37e366ef624ca8",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for KT-67383 (producer-side)",
+    "upstream_path": "KT-67383",
+    "upstream_note": "Issue https://youtrack.jetbrains.com/issue/KT-67383 : for (b in UByte.MIN_VALUE..UByte.MAX_VALUE) prints 0..4294967295 instead of 0..255. Oracle requires bad compiler to emit first 256 lines 0..255 and continue with line 257, and reference 2.1.21 to emit exactly 256 lines 0..255.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "2.0.21 compiles and prints 0,1,...,255,256,... (260+ lines, loop bound miscompiled); 2.1.21 reference exits after printing exactly 0..255 (256 lines)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "ad75606cac0b02e0c9f58a62189871f969612f2bfbd78fe10d37e366ef624ca8",
+    "input/seed.kt": "238e2b82aa4d99040096707b65042d01f3a0af50db58cbd4c02acd0f4519ff5b"
+  }
+}

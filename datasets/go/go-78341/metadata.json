@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-78341",
+  "compiler": "go",
+  "bug_id": "78341",
+  "language": "go",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-unknown-go:latest",
+  "image_id": "sha256:3f20a2b20bfc5b03e2bfb07350a368a2cadf5ac40b6129d9ca3716288b758dab",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#78341",
+    "notes": "bug report https://github.com/golang/go/issues/78341; reproducer extracted from the report, verified with go1.27.5 (bad; also go1.24.0..go1.28rc1)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "eb28a7c2b1494798cdbbe2479b79250878c2ef208966b56b9e5fb161835ba43d"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "dfd880b5dc7fe4f1bcdd31ea38ef3f6f7bc588f8079d3460156f0d1cd114193a",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#78341 (producer-side)",
+    "upstream_path": "go#78341",
+    "upstream_note": "Seed is the exact package p snippet from issue body (type I[T any] interface { M() interface{ I[*T] } }). Oracle requires timeout(124) without crash and a SIGQUIT stack naming types2.(*typeWriter).typ and typestring.go. Issue open (comment 2026-06-11: moved to 1.28), so no fixed reference toolchain exists; hang confirmed up to go1.28rc1. Run has a non-recursive control interface compiling exit 0.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "go1.27.5 compiler never returns (timeout exit 124); SIGQUIT stack shows cmd/compile/internal/types2.(*typeWriter).typ recursing in typestring.go (open issue, hang present in every tested toolchain); a non-recursive interface compiles in <1s (exit 0)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "dfd880b5dc7fe4f1bcdd31ea38ef3f6f7bc588f8079d3460156f0d1cd114193a",
+    "input/seed.go": "eb28a7c2b1494798cdbbe2479b79250878c2ef208966b56b9e5fb161835ba43d"
+  }
+}

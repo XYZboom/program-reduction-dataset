@@ -5,7 +5,7 @@
   "language": "java",
   "defect_class": "hang",
   "image": "program-reduction/toolchain-unknown-java:latest",
-  "image_id": "sha256:4e46b9ec027d2c16362c1f8172723495c98c2bbcbd515d42605769d18e56f6de",
+  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
     "base_image": "ubuntu:24.04",

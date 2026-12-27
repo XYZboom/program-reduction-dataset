@@ -1,0 +1,55 @@
+{
+  "entry_id": "clang-252584",
+  "compiler": "clang",
+  "bug_id": "252584",
+  "language": "c",
+  "defect_class": "crash",
+  "image": "program-reduction/toolchain-unknown-c:latest",
+  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#252584",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/252584; reproducer extracted from the report, verified with clang 18.1.3 (Ubuntu 18.1.3); clang 15.0.7 correct at -O0/-O1, gcc 13.3.0 correct"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.c"
+    ],
+    "primary": "input/seed.c",
+    "sha256": {
+      "input/seed.c": "b56efe6c316e02ba405a5bc4fa7c3afc0072c43317d9ff193c0227e38c27ea0e"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "c412fef33f0ff5851cf50d8ed5e83fea2ceedca1c884614e5ae7bf37c0611b17",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#252584 (producer-side)",
+    "upstream_path": "clang#252584",
+    "upstream_note": "C reproducer extracted verbatim from issue body (repro.c). IndVarSimplify turns the never-executed loop exit value into poison, clang -O2 compiles g() to an empty function and main recurses until stack overflow (SIGSEGV). Issue reports clang 13.0.0-23.1.0 affected; reproduced with clang 18.1.3 (and clang 15.0.7/21.1.0 at -O2). Sanitizer-clean per issue.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "exec-crash",
+    "observed": "clang-18 -O2 program dies with SIGSEGV (rc 139) on all 3 runs; clang-18 -O0/-O1, clang-15 -O0/-O1 and gcc-13 -O2 print '1' (exit 0)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "c412fef33f0ff5851cf50d8ed5e83fea2ceedca1c884614e5ae7bf37c0611b17",
+    "input/seed.c": "b56efe6c316e02ba405a5bc4fa7c3afc0072c43317d9ff193c0227e38c27ea0e"
+  }
+}

@@ -5,7 +5,7 @@
   "language": "go",
   "defect_class": "hang",
   "image": "program-reduction/toolchain-unknown-go:latest",
-  "image_id": "sha256:d92c452ae91b3d1c7ed071f9f69c414fab5232f6987bf9cc84f4e7601e86c678",
+  "image_id": "sha256:3f20a2b20bfc5b03e2bfb07350a368a2cadf5ac40b6129d9ca3716288b758dab",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
     "base_image": "ubuntu:24.04",
