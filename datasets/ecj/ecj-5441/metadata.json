@@ -34,8 +34,8 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "e05f7f7a9c71a7af6e27ed5da01c23d819d7e3a9a6347e2f02c1d8fece59f496",
-    "scheduling": "strict",
+    "canonical_sha256": "d17bbe07fbde8ddb3735a4ffee5c96e23e936417a7801b3353a35b732280a5e9",
+    "scheduling": "sampled-stack-early-abort",
     "source": "bug-specific strict oracle for ecj#5441 (producer-side)",
     "upstream_path": "ecj#5441",
     "upstream_note": "Reproducer is Freeze2.java attachment from issue comment (Map.ofEntries with 500 entries), downloaded unchanged. #5567 is only other compile-hang candidate with source (#3828 has no code); #5384 also tested. Oracle checks bug-specific inference stack frames.",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "e05f7f7a9c71a7af6e27ed5da01c23d819d7e3a9a6347e2f02c1d8fece59f496",
+    "predict.sh": "d17bbe07fbde8ddb3735a4ffee5c96e23e936417a7801b3353a35b732280a5e9",
     "input/seed.java": "81ab7a37bfd380a46ca994cde412e4b1ccb915c11cffef8b9dfe3ecaac141296"
   }
 }

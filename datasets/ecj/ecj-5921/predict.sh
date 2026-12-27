@@ -89,27 +89,41 @@ python3 - "$SRC" "$TMP" <<'PY'
 import sys, subprocess, time
 src, tmp = sys.argv[1], sys.argv[2]
 bad = '/opt/ecj/ecj-3.47.0.jar'
+good_cmd = ['javac','-d',tmp+'/outj',src]
+need = ['MessageSend.isPolyExpression', 'TypeVariableBinding.mentionsAny', 'ParameterizedTypeBinding.mentionsAny']
+forbid = ''
 p = subprocess.Popen(['java','-jar',bad,'-17','-d',tmp+'/outb',src],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+hung = False
+prev = None
+streak = 0
+t0 = time.time()
 try:
-    time.sleep(4)
-    if p.poll() is not None:
-        sys.exit(1)
-    st = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True, timeout=20).stdout
-    p.kill(); p.wait()
-    need = [
-        'MessageSend.isPolyExpression',
-        'TypeVariableBinding.mentionsAny',
-        'ParameterizedTypeBinding.mentionsAny',
-    ]
-    if any(s not in st for s in need):
-        sys.exit(1)
+    while time.time() - t0 < 40:
+        if p.poll() is not None:
+            break
+        st = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True, timeout=20).stdout
+        ok = all(s in st for s in need) and (not forbid or forbid not in st)
+        sig = tuple(l.strip() for l in st.splitlines() if 'at org.eclipse.jdt' in l)[:3]
+        if ok and sig and sig == prev:
+            streak += 1
+        elif ok:
+            streak = 1
+        else:
+            streak = 0
+        prev = sig if ok else None
+        if streak >= 4 and time.time() - t0 >= 1.5:
+            hung = True
+            break
+        time.sleep(0.5)
 finally:
     if p.poll() is None:
-        p.kill(); p.wait()
+        p.kill()
+    p.wait()
+if not hung:
+    sys.exit(1)
 try:
-    r = subprocess.run(['javac','-d',tmp+'/outj',src],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+    r = subprocess.run(good_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
 except subprocess.TimeoutExpired:
     sys.exit(1)
 sys.exit(0 if r.returncode == 0 else 1)
