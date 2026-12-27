@@ -27,7 +27,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://youtrack.jetbrains.com/issue/KT-67383 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 487719ae8b5c58330ce8ddca0300a73316a8ec96cb28d1ec1b50602c14663fff),
+# compile stages scheduled concurrently (embedded oracle sha256 c7e70fb0d17f35df7209863e47b8b2b358c38f569fa3e5d5ca869c545fed17f1),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -77,7 +77,7 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/kt67383.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 [ -f "$SEED" ] || exit 1
 
-JAVA_HOME="$JAVA_HOME_DIR" timeout 120 bash "$BAD_HOME/bin/kotlinc" "$SEED" \
+JAVA_HOME="$JAVA_HOME_DIR" timeout 60 bash "$BAD_HOME/bin/kotlinc" "$SEED" \
   -include-runtime -d "$TMP/bad.jar" >"$TMP/bad.compile" 2>&1 || exit 1
 [ -f "$TMP/bad.jar" ] || exit 1
 BAD_OUT="$(timeout 10 "$JAVA" -jar "$TMP/bad.jar" 2>/dev/null | head -n 260)"
@@ -85,7 +85,7 @@ BAD_OUT="$(timeout 10 "$JAVA" -jar "$TMP/bad.jar" 2>/dev/null | head -n 260)"
 [ "$(printf '%s\n' "$BAD_OUT" | wc -l)" -ge 257 ] || exit 1
 [ "$(printf '%s\n' "$BAD_OUT" | head -n 256)" = "$(seq 0 255)" ] || exit 1
 
-JAVA_HOME="$JAVA_HOME_DIR" timeout 120 bash "$GOOD_HOME/bin/kotlinc" "$SEED" \
+JAVA_HOME="$JAVA_HOME_DIR" timeout 60 bash "$GOOD_HOME/bin/kotlinc" "$SEED" \
   -include-runtime -d "$TMP/good.jar" >"$TMP/good.compile" 2>&1 || exit 1
 [ -f "$TMP/good.jar" ] || exit 1
 GOOD_OUT="$(timeout 10 "$JAVA" -jar "$TMP/good.jar" 2>"$TMP/good.err")" || exit 1

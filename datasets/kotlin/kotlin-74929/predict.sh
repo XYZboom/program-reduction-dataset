@@ -27,7 +27,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://youtrack.jetbrains.com/issue/KT-74929 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 91ca6c008a4a21b8c58df16486b5b16b934a49e46539677e1f91abfd3cf4b67b),
+# compile stages scheduled concurrently (embedded oracle sha256 1c758b3641e164afe9c24c0737b158e9cb7ab4062bc42a8531e47c2a37c2bdbe),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -76,17 +76,17 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/kt74929.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 [ -f "$SEED" ] || exit 1
 
-JAVA_HOME="$JAVA_HOME_DIR" timeout 120 bash "$BAD_HOME/bin/kotlinc" "$SEED" \
+JAVA_HOME="$JAVA_HOME_DIR" timeout 60 bash "$BAD_HOME/bin/kotlinc" "$SEED" \
   -d "$TMP/bad.jar" >"$TMP/bad.log" 2>&1
 BAD_RC=$?
 [ "$BAD_RC" -ne 0 ] || exit 1
 grep -Fq "error: type parameter of a property must be used in its receiver type." "$TMP/bad.log" || exit 1
 
-JAVA_HOME="$JAVA_HOME_DIR" timeout 120 bash "$GOOD1_HOME/bin/kotlinc" "$SEED" \
+JAVA_HOME="$JAVA_HOME_DIR" timeout 60 bash "$GOOD1_HOME/bin/kotlinc" "$SEED" \
   -d "$TMP/good1.jar" >"$TMP/good1.log" 2>&1 || exit 1
 [ -f "$TMP/good1.jar" ] || exit 1
 
-JAVA_HOME="$JAVA_HOME_DIR" timeout 120 bash "$GOOD2_HOME/bin/kotlinc" "$SEED" \
+JAVA_HOME="$JAVA_HOME_DIR" timeout 60 bash "$GOOD2_HOME/bin/kotlinc" "$SEED" \
   -d "$TMP/good2.jar" >"$TMP/good2.log" 2>&1 || exit 1
 [ -f "$TMP/good2.jar" ] || exit 1
 exit 0
