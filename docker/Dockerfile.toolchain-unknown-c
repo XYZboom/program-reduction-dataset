@@ -10,3 +10,25 @@ COPY llvm/21.1.0-rc1 /opt/llvm/21.1.0-rc1
 RUN gcc --version | head -1 && clang --version | head -1 && clang-15 --version | head -1 && \
     /opt/llvm/21.1.0/bin/clang --version | head -1 && /opt/llvm/21.1.0-rc1/bin/clang --version | head -1 && \
     /opt/llvm/21.1.0/bin/opt --version | head -2 && /opt/llvm/21.1.0/bin/llc --version | head -2
+COPY llvm-symbolizer-21.1.0 /opt/llvm/21.1.0/bin/llvm-symbolizer
+COPY llvm-symbolizer-21.1.0-rc1 /opt/llvm/21.1.0-rc1/bin/llvm-symbolizer
+# old GCC releases for the unknown-location compile-time / ICE entries
+COPY --from=program-reduction/gcc-4.8.0:latest /compilers/gcc/4.8.0 /compilers/gcc/4.8.0
+COPY --from=program-reduction/gcc-4.8.2:latest /compilers/gcc/4.8.2 /compilers/gcc/4.8.2
+COPY --from=program-reduction/gcc-4.9.0:latest /compilers/gcc/4.9.0 /compilers/gcc/4.9.0
+COPY --from=program-reduction/gcc-5.1.0:latest /compilers/gcc/5.1.0 /compilers/gcc/5.1.0
+COPY --from=program-reduction/gcc-5.2.0:latest /compilers/gcc/5.2.0 /compilers/gcc/5.2.0
+COPY --from=program-reduction/gcc-7.1.0:latest /compilers/gcc/7.1.0 /compilers/gcc/7.1.0
+# shared libraries the 5.x gcc binaries link against (libisl.so.10 / libmpfr.so.4 / libmpc.so.3)
+COPY --from=program-reduction/runtime:14.04 /usr/lib/x86_64-linux-gnu/libisl.so.10* /usr/local/lib/
+COPY --from=program-reduction/runtime:14.04 /usr/lib/x86_64-linux-gnu/libmpfr.so.4* /usr/local/lib/
+COPY --from=program-reduction/runtime:14.04 /usr/lib/x86_64-linux-gnu/libmpc.so.3* /usr/local/lib/
+COPY --from=program-reduction/runtime:14.04 /usr/lib/x86_64-linux-gnu/libgmp.so.10* /usr/local/lib/
+RUN set -eux; ldconfig; for v in 4.8.0 4.8.2 4.9.0 5.1.0 5.2.0 7.1.0; do \
+      ln -sf /compilers/gcc/$v/bin/gcc /usr/bin/gcc-$v; \
+      ln -sf /compilers/gcc/$v/bin/g++ /usr/bin/g++-$v; \
+    done; \
+    ln -sf /usr/bin/gcc-4.8.0 /usr/bin/gcc-4.8; ln -sf /usr/bin/gcc-4.9.0 /usr/bin/gcc-4.9; \
+    ln -sf /usr/bin/gcc-5.1.0 /usr/bin/gcc-5.1; ln -sf /usr/bin/g++-4.8.0 /usr/bin/g++-4.8; \
+    ln -sf /usr/bin/g++-4.9.0 /usr/bin/g++-4.9; ln -sf /usr/bin/g++-5.1.0 /usr/bin/g++-5.1; \
+    chmod +x /opt/llvm/21.1.0/bin/llvm-symbolizer /opt/llvm/21.1.0-rc1/bin/llvm-symbolizer

@@ -11,3 +11,5 @@ RUN /opt/go/go1.22.5/bin/go version && /opt/go/go1.24.0/bin/go version && \
     /opt/go/go1.27.5/bin/go version && /opt/go/go1.28-devel-d695/bin/go version && \
     gccgo-14 --version | head -1 && qemu-riscv64 --version | head -1
 ENV GOCACHE=/tmp/gocache GOPATH=/tmp/gopath
+# extra Go release for the unknown-location compiler-ICE entry
+RUN curl -sfL -o /tmp/go1.25.5.tar.gz https://dl.google.com/go/go1.25.5.linux-amd64.tar.gz && mkdir -p /opt/go/go1.25.5 && tar -C /opt/go/go1.25.5 --strip-components=1 -xzf /tmp/go1.25.5.tar.gz && rm -f /tmp/go1.25.5.tar.gz && /opt/go/go1.25.5/bin/go version

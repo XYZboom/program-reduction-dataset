@@ -5,7 +5,7 @@
   "language": "go",
   "defect_class": "compiler-ice",
   "image": "program-reduction/toolchain-unknown-go:latest",
-  "image_id": "sha256:3f20a2b20bfc5b03e2bfb07350a368a2cadf5ac40b6129d9ca3716288b758dab",
+  "image_id": "sha256:bbdec51e6a377b004bdea77cda1a63f460ddfc4906f44a44676d417bcf8ab816",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
     "base_image": "ubuntu:24.04",
@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "54e8ac5844bcfd4ed3a61594fb2354b4d07497d79246bbec7c2ac551c7eedd3b",
+    "canonical_sha256": "f5e52a5c626457c69f4d928cf88e3ae1cf533aecba3c71069baac6c4c6cc3d62",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for go#76950 (producer-side)",
     "upstream_path": "go#76950",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "54e8ac5844bcfd4ed3a61594fb2354b4d07497d79246bbec7c2ac551c7eedd3b",
+    "predict.sh": "f5e52a5c626457c69f4d928cf88e3ae1cf533aecba3c71069baac6c4c6cc3d62",
     "input/seed.go": "222cb04025b0d01bfc6c2e86ff0494ae45a56a64e769a71c667e7908a587b83d"
   }
 }

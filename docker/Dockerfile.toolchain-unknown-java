@@ -15,3 +15,5 @@ ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 RUN java -version && javac -version && /opt/jdk/jdk8u40b25/bin/javac -version && \
     ls /usr/lib/jvm && ls /opt/ecj && ls /opt/cf && ls /opt/kotlin
 RUN ln -sfn java-8-openjdk-amd64 /usr/lib/jvm/java-1.8.0-openjdk-amd64
+# extra ECJ releases for the unknown-location entries (issue attachments / older compilers)
+RUN mkdir -p /opt/ecj_ext && cd /opt/ecj && for v in 3.26.0 3.36.0 3.46.0; do [ -f ecj-$v.jar ] || curl -sfL -o ecj-$v.jar https://repo1.maven.org/maven2/org/eclipse/jdt/ecj/$v/ecj-$v.jar; done

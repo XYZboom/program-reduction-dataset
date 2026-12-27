@@ -5,7 +5,7 @@
   "language": "java",
   "defect_class": "hang",
   "image": "program-reduction/toolchain-unknown-java:latest",
-  "image_id": "sha256:7fd13abd91dadaa6fa9167492f73e76c3a34eb575104e32b566be4c0d61442de",
+  "image_id": "sha256:6174ccfc7eca6fe2241b20bb78f71658b00b74b99a1f645375c13e306f59b1c9",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
     "base_image": "ubuntu:24.04",
@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "cd28341ddaa324af0747b7825ec557f68bede528bc1838ef13ec79b7df721032",
+    "canonical_sha256": "d4a8a153331d8be1f5e102af57e927905d346333e1c245a2dc5a5f0b2dd9412d",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for JDK-8396410 (producer-side)",
     "upstream_path": "JDK-8396410",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "cd28341ddaa324af0747b7825ec557f68bede528bc1838ef13ec79b7df721032",
+    "predict.sh": "d4a8a153331d8be1f5e102af57e927905d346333e1c245a2dc5a5f0b2dd9412d",
     "input/seed.java": "aeec310c074bee175730471b8f1e0b52ab0a9bb8ca4b6d18ae1480d5c3d20eab"
   }
 }

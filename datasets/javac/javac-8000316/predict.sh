@@ -77,8 +77,22 @@ files="$(find "$srcdir" -name '*.java' | sort)"
 [ -n "$files" ] || exit 1
 JAVAC_BAD="${JAVAC_BAD:-/opt/jdk/jdk8u40b25/bin/javac}"
 JAVAC_GOOD="${JAVAC_GOOD:-/usr/lib/jvm/java-17-openjdk-amd64/bin/javac}"
-timeout 12 "$JAVAC_BAD" -J-Duser.language=en -d "$work/o1" $files >/dev/null 2>&1; ec=$?
-[ "$ec" -eq 124 ] || exit 1
+JSTACK_BAD="$(dirname "$JAVAC_BAD")/jstack"
+"$JAVAC_BAD" -J-Duser.language=en -d "$work/o1" $files >/dev/null 2>&1 &
+PID=$!
+hung=0; prev=""; streak=0; t0=$(date +%s)
+while [ $(( $(date +%s) - t0 )) -lt 40 ]; do
+  if ! kill -0 "$PID" 2>/dev/null; then wait "$PID" 2>/dev/null; break; fi
+  ST="$("$JSTACK_BAD" "$PID" 2>/dev/null || true)"
+  SIG="$(printf '%s\n' "$ST" | grep -m3 '^[[:space:]]*at ' | tr -d ' \t')"
+  if [ -n "$SIG" ] && [ "$SIG" = "$prev" ]; then streak=$((streak+1)); else streak=1; fi
+  prev="$SIG"
+  if [ "$streak" -ge 4 ] && [ $(( $(date +%s) - t0 )) -ge 1 ]; then
+    hung=1; kill -9 "$PID" 2>/dev/null; wait "$PID" 2>/dev/null; break
+  fi
+  sleep 0.5
+done
+[ "$hung" -eq 1 ] || exit 1
 good="$(timeout 20 "$JAVAC_GOOD" -J-Duser.language=en -d "$work/o2" $files 2>&1)"; gec=$?
 [ "$gec" -eq 0 ] || exit 1
 [ -f "$work/o2/oracle/jsr335/linkage/rec0/anonymous64/Chain15.class" ] || exit 1

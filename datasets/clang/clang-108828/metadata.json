@@ -5,7 +5,7 @@
   "language": "c",
   "defect_class": "wrong-result",
   "image": "program-reduction/toolchain-unknown-c:latest",
-  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_id": "sha256:bae9a704a1d4da5a8b9ed977637889c9db92438632cb3e4314db0396219ceab0",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
     "base_image": "ubuntu:24.04",

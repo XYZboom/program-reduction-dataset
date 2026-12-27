@@ -5,7 +5,7 @@
   "language": "c",
   "defect_class": "compiler-ice",
   "image": "program-reduction/toolchain-unknown-c:latest",
-  "image_id": "sha256:9d364ad260eed86801a0c5486afbde1ba28427ae7770c970645a577fd82594c7",
+  "image_id": "sha256:bae9a704a1d4da5a8b9ed977637889c9db92438632cb3e4314db0396219ceab0",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
     "base_image": "ubuntu:24.04",
@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "d19ed133cd21587405a1ee393d3dc841fa64aa8d46a73181cfffab31953f00f1",
+    "canonical_sha256": "ebfecb48c0e074ca7882c0d8c7fa328ffd9a41dd67b10635d79936f4f087548b",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for gcc-pr70486 (producer-side)",
     "upstream_path": "gcc-pr70486",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "d19ed133cd21587405a1ee393d3dc841fa64aa8d46a73181cfffab31953f00f1",
+    "predict.sh": "ebfecb48c0e074ca7882c0d8c7fa328ffd9a41dd67b10635d79936f4f087548b",
     "input/seed.ii": "a5f65d6fc40990d03ce1f7ac3ea8b95fcfddbed7a4a111ebf6de71444d6b8763"
   }
 }

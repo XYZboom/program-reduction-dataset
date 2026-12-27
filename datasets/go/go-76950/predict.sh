@@ -70,18 +70,19 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 f=${1:-${CFILE:-$here/seed.go}}
 if [ ! -f "$f" ] || [ ! -s "$f" ]; then exit 1; fi
+f=$(readlink -f "$f")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 
 cp "$f" "$tmp/cand.go"
 printf 'module cand\n\ngo 1.25\n' > "$tmp/go.mod"
-timeout 180 env GOTOOLCHAIN=go1.25.5 GO111MODULE=on GOCACHE="$tmp/gc" GOFLAGS= /opt/go/go1.22.5/bin/go build -o /dev/null cand.go >"$tmp/bad" 2>&1
+timeout 180 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$tmp/gc" GOFLAGS= /opt/go/go1.25.5/bin/go build -o /dev/null cand.go >"$tmp/bad" 2>&1
 rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq "internal compiler error: 'MatchLog': panic during sccp while compiling MatchLog" "$tmp/bad" || exit 1
 grep -Fq "runtime error: index out of range [-157]" "$tmp/bad" || exit 1
-timeout 180 env GOTOOLCHAIN=go1.27.5 GO111MODULE=on GOCACHE="$tmp/gc" GOFLAGS= /opt/go/go1.22.5/bin/go build -o /dev/null cand.go >"$tmp/good" 2>&1
+timeout 180 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$tmp/gc" GOFLAGS= /opt/go/go1.27.5/bin/go build -o /dev/null cand.go >"$tmp/good" 2>&1
 if grep -Fq "internal compiler error" "$tmp/good"; then exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF

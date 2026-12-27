@@ -68,6 +68,34 @@ run_oracle() {
 # program aborts at the bug-specific assertion (numbers_static[0] == 42), while
 # g++-13 compiles and runs the same file cleanly (exit 0).
 set -u
+
+# --- local docker shim: the oracle's nested `docker run` is served by the compilers in this image ---
+mkdir -p /tmp/fakedocker
+cat > /tmp/fakedocker/docker <<'FAKEDOCKER_EOF'
+#!/bin/bash
+shift # run
+src=""; wd=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --rm|-it|-i|-t) shift ;;
+    -v) m="$2"; src="${m%%:*}"; shift 2 ;;
+    -w) wd="${2#/}"; shift 2 ;;
+    --entrypoint) shift 2 ;;
+    --network|--user|--cpus|--memory|--memory-swap|--pids-limit|--cap-drop|--security-opt|-e|--env) shift 2 ;;
+    --*) shift ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+image="$1"; shift
+dir="$src"
+[ -n "$wd" ] && [ -d "$src/$wd" ] && dir="$src/$wd"
+cd "$dir" || exit 125
+exec bash "$@"
+FAKEDOCKER_EOF
+chmod +x /tmp/fakedocker/docker
+export PATH=/tmp/fakedocker:$PATH
+
 HERE=$(cd "$(dirname "$0")" && pwd)
 if [ $# -ge 1 ]; then CFILE=$1; else CFILE=${CFILE:-$HERE/seed.ii}; fi
 [ -s "$CFILE" ] || exit 1

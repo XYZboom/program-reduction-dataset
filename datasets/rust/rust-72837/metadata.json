@@ -5,7 +5,7 @@
   "language": "rust",
   "defect_class": "hang",
   "image": "program-reduction/toolchain-unknown-rust:latest",
-  "image_id": "sha256:ee33a234ec9fcc039f24bed94198cd42ebd0c4ff729db4ac5849e4d416ee20d4",
+  "image_id": "sha256:fb34cfebf7e782b35903735631454ee4a4782fd5748224fbf5d77083e44215ac",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
     "base_image": "ubuntu:24.04",

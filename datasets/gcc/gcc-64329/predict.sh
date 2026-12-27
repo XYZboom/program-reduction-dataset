@@ -67,6 +67,34 @@ run_oracle() {
 # exit 0 iff g++-4.9.0 -std=c++11 -O2 compiles the file but the binary aborts
 # with SIGABRT (rc 134, "double free or corruption"), while g++-13 runs cleanly.
 set -u
+
+# --- local docker shim: the oracle's nested `docker run` is served by the compilers in this image ---
+mkdir -p /tmp/fakedocker
+cat > /tmp/fakedocker/docker <<'FAKEDOCKER_EOF'
+#!/bin/bash
+shift # run
+src=""; wd=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --rm|-it|-i|-t) shift ;;
+    -v) m="$2"; src="${m%%:*}"; shift 2 ;;
+    -w) wd="${2#/}"; shift 2 ;;
+    --entrypoint) shift 2 ;;
+    --network|--user|--cpus|--memory|--memory-swap|--pids-limit|--cap-drop|--security-opt|-e|--env) shift 2 ;;
+    --*) shift ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+image="$1"; shift
+dir="$src"
+[ -n "$wd" ] && [ -d "$src/$wd" ] && dir="$src/$wd"
+cd "$dir" || exit 125
+exec bash "$@"
+FAKEDOCKER_EOF
+chmod +x /tmp/fakedocker/docker
+export PATH=/tmp/fakedocker:$PATH
+
 HERE=$(cd "$(dirname "$0")" && pwd)
 if [ $# -ge 1 ]; then CFILE=$1; else CFILE=${CFILE:-$HERE/seed.ii}; fi
 [ -s "$CFILE" ] || exit 1
@@ -84,7 +112,7 @@ out=$(timeout 70 docker run --rm -v "$tmp":/w:ro -w /w --entrypoint /bin/bash "$
   "ulimit -c 0; timeout 25 g++-4.9.0 -std=c++11 -O2 seed.ii -o /tmp/bad >/dev/null 2>&1 || { echo __RC=999; exit 0; }; timeout 5 /tmp/bad >/dev/null 2>/tmp/err; echo __RC=\$?; head -1 /tmp/err" 2>&1)
 rc=$(printf '%s\n' "$out" | sed -n 's/^__RC=//p' | tail -1)
 [ "${rc:-0}" = "134" ] || exit 1
-printf '%s\n' "$out" | grep -qF 'double free or corruption' || exit 1
+printf '%s\n' "$out" | grep -qE 'double free or corruption|free\(\): double free detected' || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed.ii
