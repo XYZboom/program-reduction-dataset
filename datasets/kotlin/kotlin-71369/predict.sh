@@ -77,6 +77,14 @@ BAD_RC=$?
 [ "$BAD_RC" -ne 0 ] || exit 1
 grep -Fq "exception: java.lang.StackOverflowError" "$TMP/bad.log" || exit 1
 grep -Fq "FirKotlinScopeProvider" "$TMP/bad.log" || exit 1
+# Reference: Kotlin 2.5.0 must analyze the same file normally (ordinary unresolved
+# references are expected because the snippet targets Kotlin/JS); it must not crash.
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx1g" timeout 90 bash "/opt/kotlin/2.5.0/kotlinc/bin/kotlinc" "$SEED" -d "$TMP/good.jar" >"$TMP/good.log" 2>&1
+GOOD_RC=$?
+[ "$GOOD_RC" -ne 124 ] || exit 1
+[ "$GOOD_RC" -ne 127 ] || exit 1
+if grep -Eq 'StackOverflowError|FirKotlinScopeProvider|Backend Internal error' "$TMP/good.log"; then exit 1; fi
+grep -Fq "unresolved reference" "$TMP/good.log" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed.kt
