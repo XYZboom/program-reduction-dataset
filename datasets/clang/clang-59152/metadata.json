@@ -2,12 +2,13 @@
   "entry_id": "clang-59152",
   "compiler": "clang",
   "bug_id": "59152",
-  "language": "c",
+  "language": "c++",
+  "source_language": "c++20",
   "defect_class": "hang",
   "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -44,7 +45,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "d9c2db2bf93b8628f3fd26b5b522acdc6d454a3a6c2550cd749a148f008ae355",
+    "canonical_sha256": "c3a52cf62d276aa8a27ea31bffe5b98d9458b74d6f15f9f8e7ce6454a5c5896f",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#59152 (producer-side)",
     "upstream_path": "clang#59152",
@@ -55,11 +56,12 @@
       "125": "infrastructure failure: harness or container problem"
     },
     "defect_class": "compile-hang",
-    "observed": "clang++-15 -O1 -DNDEBUG compile cppfront.cpp hangs (timeout rc=124); -O0 exits 0",
+    "observed": "clang++-15 -O1 -DNDEBUG hangs (gdb stack in LLVM LoopRotate/MemorySSA); -O0 exits 0",
+    "hang_stack": "gdb interrupt after 12s; requires live stack with llvm::LoopRotatePass::run/LoopRotation and llvm::MemorySSAUpdater frames; then clang++-15 -O0 rc=0",
     "variants": []
   },
   "files": {
-    "predict.sh": "d9c2db2bf93b8628f3fd26b5b522acdc6d454a3a6c2550cd749a148f008ae355",
+    "predict.sh": "c3a52cf62d276aa8a27ea31bffe5b98d9458b74d6f15f9f8e7ce6454a5c5896f",
     "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
     "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
     "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",

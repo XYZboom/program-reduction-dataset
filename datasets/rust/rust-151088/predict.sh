@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/151088 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 8d5df79a57baed628090616345b7cd9f9c600319a041a7a636e8fe45677a1e52),
+# compile stages scheduled concurrently (embedded oracle sha256 c5fda6fa667f626c3b13b853343cfa683fe450a97d6b34e4cf44948806148dd8),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -71,7 +71,8 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Oracle for rust#151088: rustc 1.94.1 hangs/OOMs building original columnar repro at --release.
+# Oracle for rust#151088: rustc 1.94.1 --release hangs in LLVM opt thread ("opt cgu.*");
+# wait, inspect gdb stack, require LLVM/opt thread evidence; 1.99.1 completes.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 arg="${1:-$HERE/seed}"
@@ -82,13 +83,30 @@ while [ "$R" != "/" ] && [ ! -f "$R/repro/Cargo.toml" ]; do R=$(dirname "$R"); d
 [ -f "$R/columnar/Cargo.toml" ] || exit 1
 TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
+cat > "$TMP/wrap.sh" <<'WRAP'
+#!/bin/bash
+for a in "$@"; do
+  if [ "$a" = "repro" ]; then
+    timeout -s INT 22 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
+      -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' --args "$@" > "$STACKLOG" 2>&1
+    exit 1
+  fi
+done
+exec "$@"
+WRAP
+chmod +x "$TMP/wrap.sh"
 cd "$R/repro" || exit 1
-timeout 30 env CARGO_TARGET_DIR="$TMP/badt" cargo +1.94.1 build --release --offline --locked >"$TMP/bad" 2>&1
-rc=$?
-[ "$rc" -eq 124 ] || exit 1
-timeout 90 env CARGO_TARGET_DIR="$TMP/goodt" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1
-rc2=$?
-[ "$rc2" -eq 0 ] || exit 1
+ok=0
+for attempt in 1 2; do
+  rm -rf "$TMP/badt"
+  timeout 120 env CARGO_TARGET_DIR="$TMP/badt" RUSTC_WRAPPER="$TMP/wrap.sh" STACKLOG="$TMP/stack.log" \
+    cargo +1.94.1 build --release --offline --locked >"$TMP/bad" 2>&1
+  if grep -q 'LlvmCodegenBackend' "$TMP/stack.log" && grep -q 'join_codegen' "$TMP/stack.log" && grep -q 'start_executing_work' "$TMP/stack.log"; then ok=1; break; fi
+done
+[ "$ok" -eq 1 ] || exit 1
+# Good compiler completes.
+timeout 120 env CARGO_TARGET_DIR="$TMP/goodt" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1
+[ "$?" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed/columnar/src

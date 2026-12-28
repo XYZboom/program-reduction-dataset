@@ -3,11 +3,12 @@
   "compiler": "clang",
   "bug_id": "140584",
   "language": "c",
+  "source_language": "c",
   "defect_class": "compiler-ice",
   "image": "program-reduction/toolchain-c-cpp:2026-new",
   "image_id": "sha256:dfc1c02ae5a3080cc41d1eddbe156da7a56ed75504bda9f184bb7ff96b89273a",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -80,7 +81,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "7e15b742ef39d5fdba01a11fde8dac921b9e8766537f9ab0bb2294ddb9f1985e",
+    "canonical_sha256": "e346e88a4975a4e9990f62b16f019f1cdcf59fa17c5108cc052081b2e29352b7",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#140584 (producer-side)",
     "upstream_path": "clang#140584",
@@ -92,10 +93,11 @@
     },
     "defect_class": "compile-crash",
     "observed": "clang-19 crashes (frontend exit 139 reported by driver as rc=1): PLEASE submit a bug report, parser token 'stack' at lib/topology.bpf.c:234:4, frame clang::Sema::CorrectDelayedTyposInExpr. clang-18 with identical flags gives ordinary error use of undeclared identifier 'topo_parent' (rc=1) with no crash.",
+    "hang_stack": "",
     "variants": []
   },
   "files": {
-    "predict.sh": "7e15b742ef39d5fdba01a11fde8dac921b9e8766537f9ab0bb2294ddb9f1985e",
+    "predict.sh": "e346e88a4975a4e9990f62b16f019f1cdcf59fa17c5108cc052081b2e29352b7",
     "input/seed/scx/lib/topology.bpf.c": "6306cecfcb43c0b434c84a1e5c59f4a6eabeb7fd07e4755ca996ce42101e9b5a",
     "input/seed/libbpf/src/bpf_core_read.h": "ffd0d663cb7f3a5c243c7dfc13313438bb83c73d6646da92ef1e912a8d5d9e35",
     "input/seed/libbpf/src/bpf_helper_defs.h": "b41f55d8df80b0e85d1b4ffcc1147627f39794360b3b1728e2631f17dff2652b",

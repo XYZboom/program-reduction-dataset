@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/72837 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 1320c51e70b311ea3bc3ce93d6aeb04e7e61932d09efb32dfb94bcf4675c3d49),
+# compile stages scheduled concurrently (embedded oracle sha256 88c535fee837a7fc1b2e3d9df066b741500eca9828298f10c0391bec19d957fc),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -71,7 +71,8 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Oracle for rust#72837: rustc 1.45.0 memory blow-up compiling original issue crate.
+# Oracle for rust#72837: rustc 1.45.0 recurses in rustc_middle::ty::fold while
+# compiling original crate; wait, inspect live stack with gdb, require frames.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 arg="${1:-$HERE/seed.rs}"
@@ -81,7 +82,7 @@ while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/Cargo.toml" ]; do ROOT=$(dirname "$ROO
 [ -f "$ROOT/Cargo.toml" ] || exit 1
 [ -f "$F" ] || F="$ROOT/seed.rs"
 [ -f "$F" ] || exit 1
-TMP=$(mktemp -d)
+TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/src" "$TMP/.cargo"
 cp "$ROOT/Cargo.toml" "$ROOT/Cargo.lock" "$TMP/"
@@ -89,17 +90,32 @@ cp -r "$ROOT/vendor" "$TMP/vendor"
 cat > "$TMP/.cargo/config" <<'CFG'
 [source.crates-io]
 replace-with = "vendored-sources"
-
 [source.vendored-sources]
 directory = "vendor"
 CFG
 echo 'pub fn dummy() {}' > "$TMP/src/lib.rs"
 ( cd "$TMP" && timeout 120 cargo +1.45.0 build --offline >/dev/null 2>&1 )
+cat > "$TMP/wrap.sh" <<'WRAP'
+#!/bin/bash
+for a in "$@"; do
+  if [ "$a" = "z" ]; then
+    timeout -s INT 14 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
+      -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' --args "$@" > "$STACKLOG" 2>&1
+    exit 1
+  fi
+done
+exec "$@"
+WRAP
+chmod +x "$TMP/wrap.sh"
 cp "$F" "$TMP/src/lib.rs"
-( cd "$TMP" && ulimit -v 4000000 && timeout 60 cargo +1.45.0 build --offline ) >"$TMP/log" 2>&1
-rc=$?
-[ "$rc" -eq 101 ] || exit 1
-grep -Fq "memory allocation of 1476395008 bytes failed" "$TMP/log" || exit 1
+ok=0
+for attempt in 1 2; do
+  rm -rf "$TMP/t"
+  ( cd "$TMP" && RUSTC_WRAPPER="$TMP/wrap.sh" STACKLOG="$TMP/stack.log" CARGO_TARGET_DIR="$TMP/t" \
+    timeout 90 cargo +1.45.0 build --offline >"$TMP/bad" 2>&1 )
+  if grep -q 'rustc_middle::ty::fold' "$TMP/stack.log" && grep -q 'TypeFoldable' "$TMP/stack.log"; then ok=1; break; fi
+done
+[ "$ok" -eq 1 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh .

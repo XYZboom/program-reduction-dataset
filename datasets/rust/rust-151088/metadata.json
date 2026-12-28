@@ -3,11 +3,12 @@
   "compiler": "rust",
   "bug_id": "151088",
   "language": "rust",
+  "source_language": "rust",
   "defect_class": "hang",
-  "image": "program-reduction/toolchain-rustc-compilers:latest",
-  "image_id": "sha256:c296ee78a02015d15a292192543d0531bdcf028941dc09fc9cccf87544e68afd",
+  "image": "program-reduction/toolchain-rustc-compilers:stack",
+  "image_id": "sha256:4658257d1f3cd53dbe659f6a8f22a9b6536d20c457abad85bf9d28d5bb7c8725",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -12426,7 +12427,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "3d5801dc58a67bb196eca3e013dcdde949768767701bc52f8fbd3040c714caba",
+    "canonical_sha256": "29bcd5d8d8f67a69310a7c1a090850ce3699d416d141208cf50fb8eea417a61d",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#151088 (producer-side)",
     "upstream_path": "rust#151088",
@@ -12437,11 +12438,12 @@
       "125": "infrastructure failure: harness or container problem"
     },
     "defect_class": "compile-hang",
-    "observed": "cargo +1.94.1 build --release times out (>30s) compiling repro against patched columnar crate; cargo +1.99.1 build --release succeeds ~7s",
+    "observed": "rustc 1.94.1 --release leaves live opt cgu.* LLVM thread (gdb stack sample); rustc 1.99.1 --release finishes",
+    "hang_stack": "RUSTC_WRAPPER captures rustc --crate-name repro under gdb after 22s; requires live LlvmCodegenBackend join_codegen/start_executing_work stack frames; cargo +1.94.1 --release hangs; cargo +1.99.1 --release rc=0",
     "variants": []
   },
   "files": {
-    "predict.sh": "3d5801dc58a67bb196eca3e013dcdde949768767701bc52f8fbd3040c714caba",
+    "predict.sh": "29bcd5d8d8f67a69310a7c1a090850ce3699d416d141208cf50fb8eea417a61d",
     "input/seed/columnar/src/lib.rs": "3279ec568e161c3afb7a4117537fecf6084196d17fac80a6cb3c2efe0a94e817",
     "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
     "input/seed/columnar/columnar_derive/CHANGELOG.md": "b9faf48f3f5ee80bc55f604bc48f12d37934c09659a516ab291dab0ae86ab596",

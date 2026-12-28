@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/llvm/llvm-project/issues/59152 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 d264fe129e01871d93f66d9e3a0e1334335a1e1a7da1bcfca8d1cebaaf096f23),
+# compile stages scheduled concurrently (embedded oracle sha256 54caff0523b6d8c5f6d409aaa717c8d866c17f9c5723e51a8198abb6123961e8),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -71,7 +71,8 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Oracle for clang#59152: cppfront -O1 -DNDEBUG compile-hang.
+# Oracle for clang#59152 (cppfront -O1 -DNDEBUG compile-hang):
+# wait then inspect live stack with gdb; require LLVM LoopRotate/MemorySSA stack.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 seed=${1:-${CFILE:-$here/seed}}
@@ -81,12 +82,18 @@ while [ "$seed" != "/" ] && [ ! -f "$seed/cppfront.cpp" ]; do seed=$(dirname "$s
 seed=$(cd "$seed" && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
-timeout 25 clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" >"$tmp/bad.log" 2>&1
-rc=$?
-[ "$rc" -eq 124 ] || exit 1
-timeout 30 clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1
-rc2=$?
-[ "$rc2" -eq 0 ] || exit 1
+timeout -s INT 12 gdb -q -batch \
+  -ex 'set pagination off' -ex 'set confirm off' \
+  -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' \
+  --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" \
+  >"$tmp/stack.log" 2>&1
+# Must have been interrupted while compiling, and stack must hit issue's LLVM frames.
+grep -q 'Program received signal SIGINT' "$tmp/stack.log" || exit 1
+grep -Eq 'llvm::LoopRotatePass::run|llvm::LoopRotation' "$tmp/stack.log" || exit 1
+grep -q 'llvm::MemorySSAUpdater' "$tmp/stack.log" || exit 1
+# Reference: -O0 completes normally.
+timeout 60 clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1
+[ "$?" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed/source

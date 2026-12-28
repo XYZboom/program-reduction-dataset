@@ -2,12 +2,13 @@
   "entry_id": "clang-25650",
   "compiler": "clang",
   "bug_id": "25650",
-  "language": "c",
+  "language": "c++",
+  "source_language": "c++11",
   "defect_class": "wrong-result",
   "image": "program-reduction/toolchain-c-cpp:latest",
-  "image_id": "sha256:dff868e2ebd101eaf15978e1b570ef58929be891f68e33b23195c52c5799e459",
+  "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -34,7 +35,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "9c429d542c7dcfab1ba9172d06d45988536a4d16ff41f385310ab9c06862da09",
+    "canonical_sha256": "1e8cf51eecfe4ae0bd676af04bb9f2606643013d5211e8fbb2f89e77f4fec6c1",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#25650 (producer-side)",
     "upstream_path": "clang#25650",
@@ -46,10 +47,11 @@
     },
     "defect_class": "wrong-code",
     "observed": "clang++-3.5.0 -O1 prints 'checksum = EBADD88A' while g++-4.8.0 -O2 and clang++-3.5.0 -O0 print 'checksum = A988DFF7'",
+    "hang_stack": "",
     "variants": []
   },
   "files": {
-    "predict.sh": "9c429d542c7dcfab1ba9172d06d45988536a4d16ff41f385310ab9c06862da09",
+    "predict.sh": "1e8cf51eecfe4ae0bd676af04bb9f2606643013d5211e8fbb2f89e77f4fec6c1",
     "input/seed.cpp": "e13a90433ae26d937c71c4a3ceaed8afa15dbc5f9c795f0f2fba40a13ea4bf92"
   }
 }

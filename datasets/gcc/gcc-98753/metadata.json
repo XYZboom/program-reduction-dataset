@@ -2,12 +2,13 @@
   "entry_id": "gcc-98753",
   "compiler": "gcc",
   "bug_id": "98753",
-  "language": "c",
+  "language": "c++",
+  "source_language": "c++17",
   "defect_class": "diagnostic",
   "image": "program-reduction/toolchain-c-cpp:2026-new",
   "image_id": "sha256:dfc1c02ae5a3080cc41d1eddbe156da7a56ed75504bda9f184bb7ff96b89273a",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -46,6 +47,7 @@
     },
     "defect_class": "diagnostic",
     "observed": "g++-13 -O2 -Wall -std=c++17 emits false -Wfree-nonheap-object on void operator delete; g++-10 no warning",
+    "hang_stack": "",
     "variants": []
   },
   "files": {

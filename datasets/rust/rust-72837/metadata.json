@@ -3,11 +3,12 @@
   "compiler": "rust",
   "bug_id": "72837",
   "language": "rust",
+  "source_language": "rust",
   "defect_class": "hang",
-  "image": "program-reduction/toolchain-rustc-compilers:latest",
-  "image_id": "sha256:c296ee78a02015d15a292192543d0531bdcf028941dc09fc9cccf87544e68afd",
+  "image": "program-reduction/toolchain-rustc-compilers:stack",
+  "image_id": "sha256:4658257d1f3cd53dbe659f6a8f22a9b6536d20c457abad85bf9d28d5bb7c8725",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -1428,7 +1429,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8738614ab0985d8b4fad582273861fde68fbe2158af63f695496a89c6fa15e40",
+    "canonical_sha256": "c1d945778484951a26a8113aee08365222616709a58ffc0705414ed3a3e1aa78",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#72837 (producer-side)",
     "upstream_path": "rust#72837",
@@ -1439,11 +1440,12 @@
       "125": "infrastructure failure: harness or container problem"
     },
     "defect_class": "compile-hang",
-    "observed": "compiler exhausts 4GiB and aborts (exit 101) with 'memory allocation of 1476395008 bytes failed'",
+    "observed": "rustc 1.45.0 recurses in rustc_middle::ty::fold (gdb live stack) on original issue crate",
+    "hang_stack": "RUSTC_WRAPPER captures rustc 1.45.0 --crate-name z under gdb after 14s; requires rustc_middle::ty::fold + TypeFoldable stack frames",
     "variants": []
   },
   "files": {
-    "predict.sh": "8738614ab0985d8b4fad582273861fde68fbe2158af63f695496a89c6fa15e40",
+    "predict.sh": "c1d945778484951a26a8113aee08365222616709a58ffc0705414ed3a3e1aa78",
     "input/seed.rs": "7cde9d3b3696bb0a2d9f033da6a3f22301b8fb27068bd176c13cedc4f2788dd8",
     "input/Cargo.lock": "732afffd37c4deba60899dcf90964b2b514debe2e421df0cae70418083672e01",
     "input/Cargo.toml": "b6ebbe94f9d5c5f0c69c6ca61b533f53c1f869a3adb3695631a543fa3bfdcd41",

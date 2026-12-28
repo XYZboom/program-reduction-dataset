@@ -2,12 +2,13 @@
   "entry_id": "gcc-72845",
   "compiler": "gcc",
   "bug_id": "72845",
-  "language": "c",
+  "language": "c++",
+  "source_language": "c++11",
   "defect_class": "compiler-ice",
   "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -34,7 +35,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "2d17679e3b2f0e5f7c080cba578292027258375f222b1d7a0a8ddb0e02a5b224",
+    "canonical_sha256": "9bc12121fd237c96d750a533aaff2f2e9ebb13ffe14d1ec96c092ff1fc788c5c",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for gcc-pr72845 (producer-side)",
     "upstream_path": "gcc-pr72845",
@@ -46,10 +47,11 @@
     },
     "defect_class": "compile-crash",
     "observed": "g++-7.1.0 -std=gnu++11 -O0 ICE: in push_access_scope, at cp/pt.c:228; g++-13 reports ordinary error without ICE",
+    "hang_stack": "",
     "variants": []
   },
   "files": {
-    "predict.sh": "2d17679e3b2f0e5f7c080cba578292027258375f222b1d7a0a8ddb0e02a5b224",
+    "predict.sh": "9bc12121fd237c96d750a533aaff2f2e9ebb13ffe14d1ec96c092ff1fc788c5c",
     "input/seed.cpp": "e048348dbe45e590f8cd0c1f740e440e86eb647b9a6598b4a1385b83c84dea26"
   }
 }

@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/golang/go/issues/52180 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 0b25ceb4e99f0ba26fbf6dc3a63722ce90e4bc3b3accbda6b6c841f2165229db),
+# compile stages scheduled concurrently (embedded oracle sha256 663ae166b897a00a74797a4e90651cbc808e858eeb0f838e71f1dddc2944d9b5),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -71,7 +71,8 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Oracle for go#52180: original pioz/faker huge package hangs go1.18.10 compiler, go1.22.5 passes.
+# Oracle for go#52180: go1.18.10 compile hangs in SSA regalloc on pioz/faker;
+# wait, inspect live gdb stack requiring regalloc frames; go1.22.5 builds.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 seed=${1:-$here/seed}
@@ -85,15 +86,21 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cd "$seed" || exit 1
 files=$(ls *.go | sort | tr '\n' ' ')
-timeout 20 env GOCACHE="$tmp/gc1" GOTOOLCHAIN=local GOPROXY=off /opt/go/go1.18.10/bin/go tool compile -o "$tmp/faker.a" -lang=go1.14 -goversion go1.18.10 -N -l -c 4 -complete -shared -nolocalimports -pack $files >"$tmp/bad" 2>&1
-rc=$?
-if [ "$rc" -ne 124 ]; then
-  [ "$rc" -eq 1 ] || exit 1
-  grep -Fq "signal: killed" "$tmp/bad" || exit 1
-fi
-timeout 60 env GOCACHE="$tmp/gc2" GOTOOLCHAIN=local GOPROXY=off /opt/go/go1.22.5/bin/go build -gcflags=-N . >"$tmp/good" 2>&1
-rc2=$?
-[ "$rc2" -eq 0 ] || exit 1
+ok=0
+for attempt in 1 2 3 4 5; do
+  timeout -s INT 4 env GOROOT=/opt/go/go1.18.10 gdb -q -batch \
+    -ex 'set pagination off' -ex 'set confirm off' \
+    -ex 'run' -ex 'thread apply all bt 25' -ex 'kill' \
+    --args /opt/go/go1.18.10/pkg/tool/linux_amd64/compile -o "$tmp/faker.a" \
+    -lang=go1.14 -goversion go1.18.10 -N -l -c 4 -complete -shared -nolocalimports -pack $files \
+    >"$tmp/stack.log" 2>&1
+  if grep -q 'received signal SIGINT' "$tmp/stack.log" && \
+     grep -Fq 'cmd/compile/internal/ssa.Compile' "$tmp/stack.log" && \
+     grep -Fq 'cmd/compile/internal/ssagen.buildssa' "$tmp/stack.log"; then ok=1; break; fi
+done
+[ "$ok" -eq 1 ] || exit 1
+timeout 90 env GOCACHE="$tmp/gc2" GOTOOLCHAIN=local GOPROXY=off /opt/go/go1.22.5/bin/go build -gcflags=-N . >"$tmp/good" 2>&1
+[ "$?" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

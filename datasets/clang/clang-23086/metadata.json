@@ -3,11 +3,12 @@
   "compiler": "clang",
   "bug_id": "23086",
   "language": "c",
+  "source_language": "c",
   "defect_class": "diagnostic",
   "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
   "image_build": {
-    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
     "base_image": "ubuntu:24.04",
     "build_script": "docker/build-all.sh",
     "note": "shared toolchain image; entries with the same environment use it directly"
@@ -232,7 +233,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "2c6d6fd5cab1fa66434c5ecbe158ed063523df9ff8280fade910930517fb5345",
+    "canonical_sha256": "7b035c6a05b10c4cbec2d3ac5510d573442dcf16b59a0db59268fbe39a4f4004",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#23086 (producer-side)",
     "upstream_path": "clang#23086",
@@ -244,10 +245,11 @@
     },
     "defect_class": "diagnostic",
     "observed": "emits exactly 48 spurious 'warning: unused function' diagnostics (48 distinct functions, e.g. VEC_thread_item_t_embedded_size, VEC_thread_item_t_embedded_init, VEC_thread_item_t_pop, VEC_remote_g_packet_guess_s_safe_insert); without -Wunused-function exit 0 with 0 such warnings.",
+    "hang_stack": "",
     "variants": []
   },
   "files": {
-    "predict.sh": "2c6d6fd5cab1fa66434c5ecbe158ed063523df9ff8280fade910930517fb5345",
+    "predict.sh": "7b035c6a05b10c4cbec2d3ac5510d573442dcf16b59a0db59268fbe39a4f4004",
     "input/seed/gdb/remote.c": "e56c60d09ac2722b306d4607f88723f45e34cf367dbe554e201e4f68180ace42",
     "input/seed/build/bfd/bfd.h": "8d4f0ac7cdfe220b9d35dd9fb68632712fdddb6927e7d236e56bfb49ca080aab",
     "input/seed/build/gdb/build-gnulib/config.h": "fd2199444da178eca44f28748c5ac6205cae51854c75803400ea31403b998fae",

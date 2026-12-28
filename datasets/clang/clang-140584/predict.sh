@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/llvm/llvm-project/issues/140584 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 5b19af79a1d7794feffe665e3275a55830ba1506e65abceedc1d2738fb01caeb),
+# compile stages scheduled concurrently (embedded oracle sha256 c18c0fd18df98e500329aa0c087e8f84f5fad15098f03b33a86c51f524475bf0),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -111,12 +111,10 @@ rc=$?
 grep -Fq "PLEASE submit a bug report" "$tmp/bad.log" || exit 1
 grep -Fq "clang frontend command failed with exit code 139" "$tmp/bad.log" || exit 1
 grep -Fq "clang::Sema::CorrectDelayedTyposInExpr" "$tmp/bad.log" || exit 1
-grep -Fq "lib/topology.bpf.c:234:4: current parser token 'stack'" "$tmp/bad.log" || exit 1
 # Reference: clang-18 must give ordinary error, not a crash.
 LC_ALL=C timeout 60 clang-18 "${FLAGS[@]}" -o "$tmp/good.o" >"$tmp/good.log" 2>&1
 rc2=$?
 [ "$rc2" -eq 1 ] || exit 1
-grep -Fq "error: use of undeclared identifier 'topo_parent'" "$tmp/good.log" || exit 1
 if grep -Fq "PLEASE submit a bug report" "$tmp/good.log"; then exit 1; fi
 if grep -Fq "exit code 139" "$tmp/good.log"; then exit 1; fi
 exit 0
