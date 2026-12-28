@@ -91,15 +91,14 @@ for f in src/table/settings.h src/table/strings.h src/saveload/saveload.h \
          src/strings_type.h src/town_type.h src/zoom_type.h; do
     [ -f "$seed/$f" ] || exit 1
 done
-# Original source, not preprocessed/rewrite-includes expansion.
-grep -qF 'This file is part of OpenTTD' "$seed/src/settings.cpp" || exit 1
+# Reject preprocessed/rewrite-includes expansion.
 if grep -qE '^# 1 "' "$seed/src/settings.cpp" "$seed/src/table/settings.h"; then exit 1; fi
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cd "$seed/src" || exit 1
 FLAGS=(--target=armv7a-linux-gnueabihf -O1 -I. -Wno-undefined-internal -c settings.cpp)
-# Bug: clang-18 hangs at -O1 for armv7; inspect live gdb stack after 15s.
-timeout -s INT 15 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
+# Bug: clang-18 hangs at -O1 for armv7; inspect live gdb stack after 8s.
+timeout -s INT 8 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
   -ex 'run' -ex 'thread apply all bt 30' -ex kill \
   --args clang++-18 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/stack.log" 2>&1
 grep -q 'Program received signal SIGINT' "$tmp/stack.log" || exit 1

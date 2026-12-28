@@ -86,7 +86,7 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "6e0ce7ae149f2d6d301bd823851f28261405125fa3aef29c97646b8882688690",
+  "canonical_sha256": "d6c0148b37539104d7673ba5333f5396e0ab25600f171ff681921b9ba4097f02",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for clang#55798 (producer-side)",
   "upstream_path": "clang#55798",
@@ -102,7 +102,7 @@
   "variants": []
  },
  "files": {
-  "predict.sh": "6e0ce7ae149f2d6d301bd823851f28261405125fa3aef29c97646b8882688690",
+  "predict.sh": "d6c0148b37539104d7673ba5333f5396e0ab25600f171ff681921b9ba4097f02",
   "input/seed/src/settings.cpp": "a5b4d11745008f91880ce1e699946c095511c82f2c44e5f1cd7d98bfc4a4a22c",
   "input/seed/src/cargotype.h": "5a01431a82a2f64ba5a5e1217d4f1f3152b4b1a7708e11d7a4fe0e6190656740",
   "input/seed/src/company_type.h": "37044a7a5678047661ed2afe87cb44f5b3ac7c7e6068dc80517b5eba942203c4",
