@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-53692",
+  "compiler": "go",
+  "bug_id": "53692",
+  "language": "go",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-go:latest",
+  "image_id": "sha256:43184222aa9f79acb8fd9444dec0b580b9b40bd4a3a2f6399a7da217299b2c0e",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#53692",
+    "notes": "bug report https://github.com/golang/go/issues/53692; reproducer extracted from the report, verified with go1.18.10 (bad); go1.27.5 reference"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "239ecdf6963c9131eed557f903db6c315383c6916f8dfc509e6b5f246739fc98"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "d6b9f6fedc0d4c18f45ff2a29a560b411bfe7328c63fd17637637cf0ef02f9d9",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#53692 (producer-side)",
+    "upstream_path": "go#53692",
+    "upstream_note": "Provisional (>1KB, <5000 tokens) diagnostic candidate for the replace4 round. Original 1283-byte Go program extracted verbatim from issue body go code block. The issue reports inconsistent error messages based on type constraints; go1.18.10 also reports spurious 'cannot infer' errors at the one-explicit-type-arg calls where go1.27.5 reports corrected messages. Oracle requires the exact go1.18.10 diagnostic lines and the corrected go1.27.5 lines. Found by replace4 screening of 20,002 distinct golang/go issues (created 2020-08..2023-12).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "go1.18.10: inconsistent type-inference diagnostics including spurious './main.go:28:22: cannot infer V (/tmp/.../main.go:16:33)' and 'type *LRU[string, int] of &lru does not match Cache[string, V]' (exit 2); go1.27.5: corrected 'in call to WithLocking2[string], type ... does not match ...' diagnostics and no error at line 28 (exit 1)",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "d6b9f6fedc0d4c18f45ff2a29a560b411bfe7328c63fd17637637cf0ef02f9d9",
+    "input/seed.go": "239ecdf6963c9131eed557f903db6c315383c6916f8dfc509e6b5f246739fc98"
+  }
+}

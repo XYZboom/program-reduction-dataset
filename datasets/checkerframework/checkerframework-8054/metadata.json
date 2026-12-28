@@ -1,0 +1,55 @@
+{
+  "entry_id": "checkerframework-8054",
+  "compiler": "checkerframework",
+  "bug_id": "8054",
+  "language": "java",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-jvm-compilers:latest",
+  "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/typetools/checker-framework/issues",
+    "path": "cf#8054",
+    "notes": "bug report https://github.com/typetools/checker-framework/issues/8054; reproducer extracted from the report, verified with 3.43.0"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "d741bd052cb22c345a8e3458048299ba32416888d3ea5685f5c0dd268e41e55d"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "a818091275e9b301a8f520247d9d5e9bee08f0036a689fa7c8484e3f23aceab0",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for cf#8054 (producer-side)",
+    "upstream_path": "cf#8054",
+    "upstream_note": "issue #8054 body fenced code block (raw receiver + diamond argument). Token count measured with /usr/bin/python3 tiktoken cl100k_base on the exact seed file. Strict oracle requires the specific crash/hang stack/timeout/diagnostic signature (and a working comparison version/flag where applicable) plus plain-javac acceptance where the source must be valid; negative tests: seed=0, empty=1, two other same-class seeds=1. Fallback size: original reproducer <5000 tokens; see verify/replace3/CheckerFramework_screening.md (entire tracker screened: 2,160 issues + 6,797 PRs = 8,957 items; the repository contains no other issues and no other self-contained >5000-token original reproducer).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "CF 3.43.0 aborts with 'The Checker Framework crashed' + 'StructuralEqualityComparer: unexpected combination: type: [DECLARED ...AnnotatedDeclaredType] String supertype: [TYPEVAR ...AnnotatedTypeVariable] T extends Object' at line 41 raw.get(new Desc<>(ser)); plain javac 17 accepts the file",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "a818091275e9b301a8f520247d9d5e9bee08f0036a689fa7c8484e3f23aceab0",
+    "input/seed.java": "d741bd052cb22c345a8e3458048299ba32416888d3ea5685f5c0dd268e41e55d"
+  }
+}

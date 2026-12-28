@@ -1,0 +1,55 @@
+{
+  "entry_id": "ecj-480886",
+  "compiler": "ecj",
+  "bug_id": "480886",
+  "language": "java",
+  "defect_class": "crash",
+  "image": "program-reduction/toolchain-jvm-compilers:latest",
+  "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://bugs.eclipse.org/bugs/show_bug.cgi?id=480886",
+    "path": "ecj-bz480886",
+    "notes": "bug report https://bugs.eclipse.org/bugs/show_bug.cgi?id=480886; reproducer extracted from the report, verified with 3.12.3"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "2dd722d88457fd2431e9cd5938deba98cb52519e5a1c061e82345efd941dd3b4"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "96d003906e506e252829ef26e6c5ad17468fed2bd4c0fd9e759e08722e7d87eb",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for ecj-bz480886 (producer-side)",
+    "upstream_path": "ecj-bz480886",
+    "upstream_note": "Original Bugzilla inline reproducer from bug 480886 ([1.8] VerifyError when method reference is used as a lambda body), 2102 bytes, 626 cl100k tokens. Provisional:true.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "exec-crash",
+    "observed": "ECJ 3.12.3 compiles List2.java; JVM aborts with java.lang.VerifyError: Bad return type in List2.concat(LList2;LList2;)LList2; @13 areturn; ECJ 3.47.0 and javac both compile and run it with exit 0",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "96d003906e506e252829ef26e6c5ad17468fed2bd4c0fd9e759e08722e7d87eb",
+    "input/seed.java": "2dd722d88457fd2431e9cd5938deba98cb52519e5a1c061e82345efd941dd3b4"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-155708",
+  "compiler": "rust",
+  "bug_id": "155708",
+  "language": "rust",
+  "defect_class": "crash",
+  "image": "program-reduction/toolchain-rustc-compilers:latest",
+  "image_id": "sha256:c296ee78a02015d15a292192543d0531bdcf028941dc09fc9cccf87544e68afd",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#155708",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/155708; reproducer extracted from the report, verified with rustc 1.94.1 (e408947bf 2026-03-25) bad; rustc 1.99.1 (58cf8f9c3 2026-10-13) reference"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "273fb2f2dc427e0ac020da439c256d99bf5a69b7a9ddb2678a609c4a69e51e87"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "1d567e3d0e1faaad678ef634a0461ad077f5884c691cd5e24bda014aa8e2b7a5",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#155708 (producer-side)",
+    "upstream_path": "rust#155708",
+    "upstream_note": "Provisional: no >5000-token original reproducer found in 20000 newly screened issues/PRs; seed is unmodified original PR comment code block, 3887 bytes / 1044 cl100k_base tokens. Bug is in std slice::join on a safe but inconsistent Borrow impl, fixed by 1.99.1 (safe panic instead of heap corruption/SIGABRT).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "exec-crash",
+    "observed": "1.94.1 program aborts SIGABRT (exit 134) with unsafe-precondition violation slice::get_unchecked_mut in slice/index.rs; 1.99.1 exits 101 with safe panic \"mid > len\"",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "1d567e3d0e1faaad678ef634a0461ad077f5884c691cd5e24bda014aa8e2b7a5",
+    "input/seed.rs": "273fb2f2dc427e0ac020da439c256d99bf5a69b7a9ddb2678a609c4a69e51e87"
+  }
+}

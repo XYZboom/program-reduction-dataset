@@ -1,0 +1,55 @@
+{
+  "entry_id": "javac-8152340",
+  "compiler": "javac",
+  "bug_id": "8152340",
+  "language": "java",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-jvm-compilers:latest",
+  "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-java",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://bugs.openjdk.org/browse/JDK-8152340",
+    "path": "JDK-8152340",
+    "notes": "bug report https://bugs.openjdk.org/browse/JDK-8152340; reproducer extracted from the report, verified with javac 1.8.0_40 (bad, unfixed)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.java"
+    ],
+    "primary": "input/seed.java",
+    "sha256": {
+      "input/seed.java": "1736fea7bc72a1212e710f57086ac4deb4c0b2b80c30eac3b5a2f1c3cf083aca"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "cf845a188de23d4d716a8a01f9772f106d6fcb8d2a92432c7347d1270a4f683b",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for JDK-8152340 (producer-side)",
+    "upstream_path": "JDK-8152340",
+    "upstream_note": "Original JBS attachment Class1.java (3993 bytes, 821 cl100k tokens; JSR199 DiagnosticListener harness), issue Open affects 8u121. Source: supplementary attachment-gap re-scan of the old 13,523 javac pool this round; not found in the 20,000 new-pool issues. Oracle runs the original harness with javac 8u40 and requires the exact message plus end==start malformed span. provisional fallback >=1024B (no >5000-token original found).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "javac 8u40 embedded via ToolProvider reports diagnostic 'integer number too large: 1234567890123456789012345' with End position ( 68 ) of diagnostic is not more than start position ( 68 ); same malformed span still present in 17/24",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "cf845a188de23d4d716a8a01f9772f106d6fcb8d2a92432c7347d1270a4f683b",
+    "input/seed.java": "1736fea7bc72a1212e710f57086ac4deb4c0b2b80c30eac3b5a2f1c3cf083aca"
+  }
+}

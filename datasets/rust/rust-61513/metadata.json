@@ -5,7 +5,7 @@
   "language": "rust",
   "defect_class": "hang",
   "image": "program-reduction/toolchain-rustc-compilers:latest",
-  "image_id": "sha256:21ac0a205bb345034226a49a581ad42d519b731df69c97536ecb9b97e4790824",
+  "image_id": "sha256:c296ee78a02015d15a292192543d0531bdcf028941dc09fc9cccf87544e68afd",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",

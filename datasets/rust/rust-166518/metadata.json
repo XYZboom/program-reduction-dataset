@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-166518",
+  "compiler": "rust",
+  "bug_id": "166518",
+  "language": "rust",
+  "defect_class": "diagnostic",
+  "image": "program-reduction/toolchain-rustc-compilers:latest",
+  "image_id": "sha256:c296ee78a02015d15a292192543d0531bdcf028941dc09fc9cccf87544e68afd",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#166518",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/166518; reproducer extracted from the report, verified with rustc 1.99.1 (58cf8f9c3 2026-10-13) bad; rustc 1.102.0-nightly (75a3786af 2026-11-30) reference"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "9b70b355ca74563c7c062371393aae736ed7074e2c19375930c47cde9688fe72"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "24e8745f00e2c0eb5477dfe903709f08a4e5840f9d0e744a1c6788fc9a01ba3e",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#166518 (producer-side)",
+    "upstream_path": "rust#166518",
+    "upstream_note": "Provisional: no >5000-token original reproducer found; seed is unmodified original PR comment code block, 10229 bytes / 879 cl100k_base tokens. Diagnostic text/count difference for collapsed tuple-impl suggestions.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "diagnostic",
+    "observed": "1.99.1 diagnostics list each tuple impl separately in unsatisfied-trait help; nightly collapses them to \"for tuples of arity 1 to 5 implements MyTrait<U>\"",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "24e8745f00e2c0eb5477dfe903709f08a4e5840f9d0e744a1c6788fc9a01ba3e",
+    "input/seed.rs": "9b70b355ca74563c7c062371393aae736ed7074e2c19375930c47cde9688fe72"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "entry_id": "rust-153620",
+  "compiler": "rust",
+  "bug_id": "153620",
+  "language": "rust",
+  "defect_class": "reject-valid",
+  "image": "program-reduction/toolchain-rustc-compilers:latest",
+  "image_id": "sha256:c296ee78a02015d15a292192543d0531bdcf028941dc09fc9cccf87544e68afd",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "rust#153620",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/153620; reproducer extracted from the report, verified with rustc 1.99.1 (58cf8f9c3 2026-10-13) bad; rustc 1.102.0-nightly (75a3786af 2026-11-30) reference"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.rs"
+    ],
+    "primary": "input/seed.rs",
+    "sha256": {
+      "input/seed.rs": "2b369cc577735d36a89fec7af55399d84feca5851b8a17839aed5c178662d2ad"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "5eda0f897918fedbfb7507ca74b18525b67436aafae21861f135f1dc54902330",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for rust#153620 (producer-side)",
+    "upstream_path": "rust#153620",
+    "upstream_note": "Provisional: no >5000-token original reproducer found; seed is unmodified original PR comment code block, 1130 bytes / 400 cl100k_base tokens. Valid async function chain rejected by 1.99.1 with query depth overflow; nightly accepts.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "reject-valid",
+    "observed": "1.99.1 rejects valid 35-level async chain with \"queries overflow the depth limit\" on layout of {async fn body of l1()}; nightly compiles and runs exit 0",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "5eda0f897918fedbfb7507ca74b18525b67436aafae21861f135f1dc54902330",
+    "input/seed.rs": "2b369cc577735d36a89fec7af55399d84feca5851b8a17839aed5c178662d2ad"
+  }
+}
