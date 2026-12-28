@@ -13,8 +13,8 @@ RUN /opt/go/go1.22.5/bin/go version && /opt/go/go1.24.0/bin/go version && \
 ENV GOCACHE=/tmp/gocache GOPATH=/tmp/gopath
 # extra Go release for the unknown-location compiler-ICE entry
 RUN curl -sfL -o /tmp/go1.25.5.tar.gz https://dl.google.com/go/go1.25.5.linux-amd64.tar.gz && mkdir -p /opt/go/go1.25.5 && tar -C /opt/go/go1.25.5 --strip-components=1 -xzf /tmp/go1.25.5.tar.gz && rm -f /tmp/go1.25.5.tar.gz && /opt/go/go1.25.5/bin/go version
-# older Go releases for the unknown-location compiler-ICE entries (go#44155, go#49249)
-RUN for v in 1.15.15 1.17 1.18.10; do \
+# older Go releases for the unknown-location compiler-ICE entries (go#44155, go#32680, go#32681)
+RUN for v in 1.12.6 1.15.15 1.17 1.18.10; do \
       curl -sfL -o /tmp/go$v.tar.gz https://dl.google.com/go/go$v.linux-amd64.tar.gz && \
       mkdir -p /opt/go/go$v && tar -C /opt/go/go$v --strip-components=1 -xzf /tmp/go$v.tar.gz && \
       rm -f /tmp/go$v.tar.gz && /opt/go/go$v/bin/go version; \
