@@ -181,7 +181,7 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "3dd78110415b0505961731761fec3f634ea101bd26faa5d972c61fbb38ed0029",
+  "canonical_sha256": "7ededf31e8840f72372e96c7f1ba4cf0b4d4979117fead351985bca2d65b7daf",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for cf#6430 (producer-side)",
   "upstream_path": "cf#6430",
@@ -197,7 +197,7 @@
   "variants": []
  },
  "files": {
-  "predict.sh": "3dd78110415b0505961731761fec3f634ea101bd26faa5d972c61fbb38ed0029",
+  "predict.sh": "7ededf31e8840f72372e96c7f1ba4cf0b4d4979117fead351985bca2d65b7daf",
   "input/seed/pingpongnet/src/test/java/ping/pong/net/client/io/TestClientNonPPNServer.java": "2ebf35bce363f6c674821550078d6db092cf6675fc5a08e728c5e95dfbe30f1f",
   "input/deps/hamcrest-core-1.1.jar": "0361d1493ff0d94f861359efea91200720635072134792efb7217f6e09d5cffb",
   "input/deps/junit-4.10.jar": "36a747ca1e0b86f6ea88055b8723bb87030d627766da6288bf077afdeeb0f75a",
@@ -272,8 +272,5 @@
   "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/ServerConnectionManagerTest.java": "011635b72dce70b1e7bc36d0da6ec34dc0762e312128df32f5463e91d6f2ed89",
   "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/ServerIoConnectionTest.java": "70d6aa7abd1354f976a64bec9afd500abbebe07e3fb60aeec92307f756eecd64",
   "input/seed/pingpongnet/src/test/resources/logback-test.xml": "79ad2bc094070c2d1ec7c71c37ba76d27278850869e43263929b15e0219f6a92"
- },
- "resources": {
-  "pids_limit": 512
  }
 }
