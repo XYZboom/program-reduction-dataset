@@ -1,0 +1,55 @@
+{
+  "entry_id": "go-76950",
+  "compiler": "go",
+  "bug_id": "76950",
+  "language": "go",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-go:latest",
+  "image_id": "sha256:57a25763e116021d2a93a20a74cac5278993ac8a6f9ba0da88e181678bb3dd61",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/golang/go/issues",
+    "path": "go#76950",
+    "notes": "bug report https://github.com/golang/go/issues/76950; reproducer extracted from the report, verified with go1.25.5"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.go"
+    ],
+    "primary": "input/seed.go",
+    "sha256": {
+      "input/seed.go": "222cb04025b0d01bfc6c2e86ff0494ae45a56a64e769a71c667e7908a587b83d"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "5165b0f79eb7a745125834b31d7cdaa5f59f409301ff5720557b3d474dc81519",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for go#76950 (producer-side)",
+    "upstream_path": "go#76950",
+    "upstream_note": "Original 49014-byte package main program extracted verbatim from issue body code block (first block). Only golang/go issue among 16008 issues (2024-01..2026-12) whose body/comments contain an original Go code block >5000 tokens (19194 tokens). Reproduces deterministically on go1.25.5; fixed by go1.27.5. Seed: 49014 bytes, 19194 cl100k_base tokens. Screening: 16008 distinct golang/go issues created 2024-01..2026-12 scanned (all issue bodies/code blocks; 334 issues had >4000-token code-like blocks, only go#76950 was an original Go compiler reproducer >5000 tokens); 1608 compiler-titled issue comment threads scraped (1 hit = go#76950); 469 gccgo GCC Bugzilla bugs' attachments checked (none >6KB).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "go1.25.5: internal compiler error: 'MatchLog': panic during sccp while compiling MatchLog / runtime error: index out of range [-157] (exit 1); go1.27.5: no ICE",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "5165b0f79eb7a745125834b31d7cdaa5f59f409301ff5720557b3d474dc81519",
+    "input/seed.go": "222cb04025b0d01bfc6c2e86ff0494ae45a56a64e769a71c667e7908a587b83d"
+  }
+}
