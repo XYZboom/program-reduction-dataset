@@ -1,0 +1,1403 @@
+Index: verifier-cli/src/main/java/com/jetbrains/pluginverifier/PluginVerifierMain.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+--- verifier-cli/src/main/java/com/jetbrains/pluginverifier/PluginVerifierMain.kt	(date 1467636061000)
++++ verifier-cli/src/main/java/com/jetbrains/pluginverifier/PluginVerifierMain.kt	(revision )
+@@ -1,15 +1,16 @@
+ package com.jetbrains.pluginverifier
+ 
+-import com.jetbrains.pluginverifier.commands.CheckIdeCommand
+-import com.jetbrains.pluginverifier.commands.CheckPluginCommand
+-import com.jetbrains.pluginverifier.commands.NewProblemsCommand
++//import com.jetbrains.pluginverifier.commands.CheckIdeCommand
++//import com.jetbrains.pluginverifier.commands.CheckPluginCommand
++//import com.jetbrains.pluginverifier.commands.NewProblemsCommand
+ import com.jetbrains.pluginverifier.commands.VerifierCommand
+ import com.jetbrains.pluginverifier.utils.Opts
+ import com.sampullara.cli.Args
+ 
+ object PluginVerifierMain {
+ 
+-  val COMMAND_MAP = listOf<VerifierCommand>(CheckIdeCommand(), NewProblemsCommand(), CheckPluginCommand()).associateBy { it.name }
++  //  val COMMAND_MAP = listOf<VerifierCommand>(CheckIdeCommand(), NewProblemsCommand(), CheckPluginCommand()).associateBy { it.name }
++  val COMMAND_MAP = listOf<VerifierCommand>().associateBy { it.name }
+ 
+   @JvmStatic fun main(args: Array<String>) {
+     val opts = Opts()
+Index: verifier-cli/src/main/java/com/jetbrains/pluginverifier/utils/Util.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+--- verifier-cli/src/main/java/com/jetbrains/pluginverifier/utils/Util.kt	(date 1467636061000)
++++ verifier-cli/src/main/java/com/jetbrains/pluginverifier/utils/Util.kt	(revision )
+@@ -69,7 +69,6 @@
+     @set:Argument("externalClasspath", alias = "ex-cp", delimiter = ":", description = "Classes from external libraries. Error will not be reported if class not found. Delimited by ':'")
+     var externalClasspath: Array<String> = arrayOf(),
+ 
+-
+     @set:Argument("external-prefixes", alias = "ex-prefixes", delimiter = ":", description = "The classes from the external libraries. The Verifier doesn't report 'No such class' for such classes.")
+     var externalClassesPrefixes: Array<String> = arrayOf()
+ 
+Index: verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/NewProblemsCommand.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+--- verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/NewProblemsCommand.java	(date 1467636061000)
++++ verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/NewProblemsCommand.java	(revision )
+@@ -1,300 +1,300 @@
+-package com.jetbrains.pluginverifier.commands;
+-
+-import com.google.common.base.Joiner;
+-import com.google.common.collect.*;
+-import com.intellij.structure.domain.IdeVersion;
+-import com.jetbrains.pluginverifier.format.UpdateInfo;
+-import com.jetbrains.pluginverifier.problems.MissingDependencyProblem;
+-import com.jetbrains.pluginverifier.problems.Problem;
+-import com.jetbrains.pluginverifier.results.GlobalResultsRepository;
+-import com.jetbrains.pluginverifier.results.ProblemSet;
+-import com.jetbrains.pluginverifier.results.ResultsElement;
+-import com.jetbrains.pluginverifier.results.ResultsRepository;
+-import com.jetbrains.pluginverifier.utils.MessageUtils;
+-import com.jetbrains.pluginverifier.utils.Opts;
+-import com.jetbrains.pluginverifier.utils.ProblemUtils;
+-import com.jetbrains.pluginverifier.utils.StringUtil;
+-import com.jetbrains.pluginverifier.utils.teamcity.TeamCityLog;
+-import com.jetbrains.pluginverifier.utils.teamcity.TeamCityUtil;
+-import com.jetbrains.pluginverifier.utils.teamcity.TeamCityVPrinter;
+-import org.jetbrains.annotations.NotNull;
+-
+-import java.io.File;
+-import java.io.IOException;
+-import java.util.*;
+-import java.util.stream.Collectors;
+-
+-/**
+- * Prints new problems of current plugins verification compared to all
+- * the previous verifications of the same trunk builds (i.e. all IDEs 143.*)
+- *
+- * @author Sergey Evdokimov
+- */
+-public class NewProblemsCommand extends VerifierCommand {
+-
+-  public NewProblemsCommand() {
+-    super("new-problems");
+-  }
+-
+-  /**
+-   * @return list of IDEA builds for which check is already performed and its trunk number equals to the given trunk
+-   * number (e.g. 141 and 141) and the build number is LESS than the given build number. NOTE: in ascending order, i.e.
+-   * 141.01, 141.05, 141.264...
+-   */
+-  @NotNull
+-  public static List<IdeVersion> findPreviousBuilds(@NotNull IdeVersion currentBuild,
+-                                                    @NotNull ResultsRepository resultsRepository) throws IOException {
+-
+-    List<IdeVersion> resultsInPluginRepository = resultsRepository.getAvailableReportsList();
+-    Collections.sort(resultsInPluginRepository);
+-
+-    String firstBuildProp = System.getProperty("firstBuild");
+-    if (firstBuildProp != null) {
+-      IdeVersion firstBuild = IdeVersion.createIdeVersion(firstBuildProp);
+-      int idx = -1;
+-      for (int i = 0; i < resultsInPluginRepository.size(); i++) {
+-        IdeVersion build = resultsInPluginRepository.get(i);
+-        if (firstBuild.compareTo(build) == 0) {
+-          idx = i;
+-          break;
+-        }
+-      }
+-      if (idx != -1) {
+-        resultsInPluginRepository = resultsInPluginRepository.subList(idx, resultsInPluginRepository.size());
+-      }
+-    }
+-
+-    //NOTE: compares only IDEAs of the same branch! that is 141.* between each others
+-
+-    return resultsInPluginRepository.stream()
+-        .filter(build -> build.getBaselineVersion() == currentBuild.getBaselineVersion() && build.compareTo(currentBuild) < 0)
+-        .collect(Collectors.toList());
+-  }
+-
+-  private static void printTcProblems(@NotNull Multimap<Problem, UpdateInfo> currentProblems,
+-                                      @NotNull Multimap<Problem, UpdateInfo> missingDependenciesProblems,
+-                                      @NotNull Multimap<IdeVersion, Problem> firstOccurrence,
+-                                      @NotNull Iterable<IdeVersion> allBuilds,
+-                                      @NotNull TeamCityVPrinter.GroupBy reportGrouping,
+-                                      @NotNull IdeVersion ideBuild,
+-                                      @NotNull TeamCityLog tc) {
+-    for (IdeVersion prevBuild : allBuilds) {
+-      Collection<Problem> problemsInBuild = firstOccurrence.get(prevBuild);
+-
+-      TeamCityLog.TestSuite suite = tc.testSuiteStarted("since " + prevBuild);
+-
+-      if (!problemsInBuild.isEmpty()) {
+-        System.out.printf("\nIn %s found %d new problems:\n", prevBuild, problemsInBuild.size());
+-
+-        Multimap<Problem, UpdateInfo> prevBuildProblems = ArrayListMultimap.create();
+-        for (Problem problem : problemsInBuild) {
+-          Collection<UpdateInfo> affectedUpdates = ProblemUtils.sortUpdatesWithDescendingVersionsOrder(currentProblems.get(problem));
+-          prevBuildProblems.putAll(problem, affectedUpdates);
+-
+-          String problemDescription = MessageUtils.cutCommonPackages(problem.getDescription());
+-
+-          System.out.print("    ");
+-          System.out.println(problemDescription);
+-          System.out.println("        in " + Joiner.on(", ").join(affectedUpdates));
+-
+-        }
+-
+-        Map<UpdateInfo, ProblemSet> map = TeamCityUtil.INSTANCE.convertToProblemSet(prevBuildProblems);
+-        new TeamCityVPrinter(tc, reportGrouping).printResults(TeamCityUtil.INSTANCE.convertOldResultsToNewResults(map, ideBuild));
+-      }
+-
+-      suite.close();
+-
+-    }
+-
+-    printDependenciesProblems(tc, ideBuild, missingDependenciesProblems);
+-  }
+-
+-  private static void printDependenciesProblems(TeamCityLog tc, IdeVersion ideBuild, Multimap<Problem, UpdateInfo> missingDependenciesProblems) {
+-    Multimap<String, UpdateInfo> missingIdToAffectedPlugins = HashMultimap.create();
+-
+-    missingDependenciesProblems.entries().stream().filter(x -> x.getKey() instanceof MissingDependencyProblem).forEach(x -> missingIdToAffectedPlugins.put(((MissingDependencyProblem) x.getKey()).getMissingId(), x.getValue()));
+-
+-    if (!missingIdToAffectedPlugins.isEmpty()) {
+-      TeamCityLog.TestSuite suite = tc.testSuiteStarted("missing plugin dependencies");
+-      for (String missingId : missingIdToAffectedPlugins.keySet()) {
+-        String pluginOrModule = missingId.startsWith("com.intellij.modules") ? "module" : "plugin";
+-        String testName = "(missing " + pluginOrModule + " " + missingId + ")";
+-        TeamCityLog.Test test = tc.testStarted(testName);
+-        tc.testFailed(testName, "", pluginOrModule + " " + missingId + " is not found in " + ideBuild + " but it is required for the following plugins: " + missingIdToAffectedPlugins.get(missingId));
+-        test.close();
+-      }
+-      suite.close();
+-    }
+-
+-  }
+-
+-  @Override
+-  public int execute(@NotNull Opts opts, @NotNull List<String> freeArgs) throws Exception {
+-    if (freeArgs.isEmpty()) {
+-      throw new RuntimeException("You have to specify a report to compare and print. For example: \"java -jar verifier.jar new-problems report-133.439.xml\"");
+-    }
+-
+-    TeamCityVPrinter.GroupBy reportGrouping = TeamCityVPrinter.GroupBy.parse(opts);
+-
+-    File reportToCheck = new File(freeArgs.get(0));
+-    if (!reportToCheck.isFile()) {
+-      throw new RuntimeException("Report not found: " + reportToCheck);
+-    }
+-
+-    ResultsElement checkResult = ProblemUtils.loadProblems(reportToCheck);
+-
+-    final Map<UpdateInfo, Collection<Problem>> updateToProblems = checkResult.asMap();
+-    final IdeVersion ideBuild = IdeVersion.createIdeVersion(checkResult.getIde());
+-
+-
+-    //--------------Load previous checks-------------------
+-
+-    ResultsRepository resultsRepository = new GlobalResultsRepository();
+-
+-    List<IdeVersion> checkedBuilds;
+-    try {
+-      checkedBuilds = findPreviousBuilds(ideBuild, resultsRepository);
+-    } catch (IOException e) {
+-      throw new RuntimeException("Couldn't get check results list from the server " + resultsRepository.getRepositoryUrl(), e);
+-    }
+-
+-    List<ResultsElement> checks = new ArrayList<>();
+-    try {
+-      for (IdeVersion build : checkedBuilds) {
+-        checks.add(ProblemUtils.loadProblems(resultsRepository.getReportFile(build)));
+-      }
+-    } catch (IOException e) {
+-      throw new RuntimeException("Couldn't get check from the server " + resultsRepository.getRepositoryUrl(), e);
+-    }
+-
+-    if (checks.isEmpty()) {
+-      System.err.println("Plugin repository does not contain check result to compare.");
+-      return 0;
+-    }
+-
+-    //--------------Drop out old API problems------------------
+-
+-    dropUnrelatedProblems(updateToProblems, checks);
+-
+-    Multimap<Problem, UpdateInfo> allProblems = ProblemUtils.flipProblemsMap(updateToProblems);
+-
+-    Multimap<Problem, UpdateInfo> missingDependenciesProblems = Multimaps.filterKeys(allProblems, input -> input instanceof MissingDependencyProblem);
+-    Multimap<Problem, UpdateInfo> currentProblems = Multimaps.filterKeys(allProblems, input -> !(input instanceof MissingDependencyProblem));
+-
+-    //Problems of this check
+-    Set<Problem> currProblems = new HashSet<>(currentProblems.keySet());
+-
+-    //remove old API problems
+-    currProblems.removeAll(checks.get(0).getProblems());
+-
+-    //Map: <Build Number -> List[Problem for which this problem occurred first]>
+-    Multimap<IdeVersion, Problem> firstOccurrence = ArrayListMultimap.create();
+-
+-    for (int i = 1; i < checkedBuilds.size(); i++) {
+-      IdeVersion prevBuild = checkedBuilds.get(i);
+-
+-      checks.get(i).getProblems().stream().filter(currProblems::remove).forEach(problem -> firstOccurrence.put(prevBuild, problem));
+-    }
+-
+-    //map of unresolved problems: <IDEA-build -> All the problems of this build (in which these problems were met first)>
+-    firstOccurrence.putAll(ideBuild, currProblems);
+-
+-    //---------------Print new API problems-------------------
+-
+-    //ALL the checked builds (excluding the EARLIEST one)
+-    Iterable<IdeVersion> allBuilds = Iterables.concat(checkedBuilds.subList(1, checkedBuilds.size()), Collections.singleton(ideBuild));
+-
+-    TeamCityLog tc = TeamCityLog.Companion.getInstance(opts.getNeedTeamCityLog());
+-
+-    printTcProblems(currentProblems, missingDependenciesProblems, firstOccurrence, allBuilds, reportGrouping, ideBuild, tc);
+-
+-
+-    //number of problems appeared in the trunk (e.g. in 144.* builds)
+-    final int totalTrunkProblems = firstOccurrence.values().size();
+-
+-    //number of the newest problems (of the last IDEA build)
+-    final int newProblemsCount = currProblems.size();
+-
+-    final String text = String.format("Done, %d new %s in %s; %d problems between %s and %s",
+-        newProblemsCount,
+-        StringUtil.pluralize("problem", newProblemsCount),
+-        ideBuild,
+-        totalTrunkProblems,
+-        checkedBuilds.get(0),
+-        checkedBuilds.get(checkedBuilds.size() - 1)
+-    );
+-
+-    if (newProblemsCount > 0) {
+-      tc.buildStatusFailure(text);
+-    } else {
+-      tc.buildStatusSuccess(text);
+-    }
+-
+-    return 0;
+-  }
+-
+-  /**
+-   * Drops out all the problems of plugins which were detected in
+-   * the previous corresponding plugin-builds
+-   * (because it's probably not the API breakage, but plugin severe incompatibility):
+-   * e.g. plugin requires JDK 1.7 but check was performed against JDK 1.6 and some
+-   * referenced classes (java.nio.file.Files etc.) were not found - so this is not a problem of the IntelliJ API
+-   *
+-   * @param updateToProblems current check result
+-   * @param checks           all the previous checks
+-   */
+-  private void dropUnrelatedProblems(@NotNull Map<UpdateInfo, Collection<Problem>> updateToProblems,
+-                                     @NotNull List<ResultsElement> checks) {
+-    Multimap<String, UpdateInfo> idToUpdates = fillPluginIdToUpdates(updateToProblems, checks);
+-
+-    for (Map.Entry<UpdateInfo, Collection<Problem>> entry : updateToProblems.entrySet()) {
+-      UpdateInfo update = entry.getKey();
+-      Collection<Problem> problems = entry.getValue();
+-
+-      Collection<Problem> prevBuildProblems = getPreviousBuildProblems(update, idToUpdates, checks);
+-
+-      problems.removeAll(prevBuildProblems);
+-    }
+-  }
+-
+-  @NotNull
+-  private Collection<Problem> getPreviousBuildProblems(@NotNull UpdateInfo curUpdate,
+-                                                       @NotNull Multimap<String, UpdateInfo> idToUpdates,
+-                                                       @NotNull List<ResultsElement> checks) {
+-    List<UpdateInfo> allUpdates = new ArrayList<>(idToUpdates.get(curUpdate.getPluginId()));
+-    Collections.sort(allUpdates, UpdateInfo.UPDATE_NUMBER_COMPARATOR);
+-
+-    List<Problem> allProblems = new ArrayList<>();
+-
+-    Lists.reverse(allUpdates).stream().filter(update -> UpdateInfo.UPDATE_NUMBER_COMPARATOR.compare(update, curUpdate) < 0).forEach(update -> {
+-
+-      for (ResultsElement check : checks) {
+-        Collection<Problem> problems = check.asMap().get(update);
+-        if (problems != null) {
+-          allProblems.addAll(problems);
+-        }
+-      }
+-    });
+-
+-    return allProblems;
+-  }
+-
+-  @NotNull
+-  private Multimap<String, UpdateInfo> fillPluginIdToUpdates(@NotNull Map<UpdateInfo, Collection<Problem>> updateToProblems,
+-                                                             @NotNull List<ResultsElement> checks) {
+-    Multimap<String, UpdateInfo> idToUpdates = ArrayListMultimap.create();
+-
+-    for (UpdateInfo updateInfo : updateToProblems.keySet()) {
+-      idToUpdates.put(updateInfo.getPluginId(), updateInfo);
+-    }
+-
+-    for (ResultsElement check : checks) {
+-      for (UpdateInfo updateInfo : check.asMap().keySet()) {
+-        idToUpdates.put(updateInfo.getPluginId(), updateInfo);
+-      }
+-    }
+-    return idToUpdates;
+-  }
+-
+-}
++//package com.jetbrains.pluginverifier.commands;
++//
++//import com.google.common.base.Joiner;
++//import com.google.common.collect.*;
++//import com.intellij.structure.domain.IdeVersion;
++//import com.jetbrains.pluginverifier.format.UpdateInfo;
++//import com.jetbrains.pluginverifier.problems.MissingDependencyProblem;
++//import com.jetbrains.pluginverifier.problems.Problem;
++//import com.jetbrains.pluginverifier.results.GlobalResultsRepository;
++//import com.jetbrains.pluginverifier.results.ProblemSet;
++//import com.jetbrains.pluginverifier.results.ResultsElement;
++//import com.jetbrains.pluginverifier.results.ResultsRepository;
++//import com.jetbrains.pluginverifier.utils.MessageUtils;
++//import com.jetbrains.pluginverifier.utils.Opts;
++//import com.jetbrains.pluginverifier.utils.ProblemUtils;
++//import com.jetbrains.pluginverifier.utils.StringUtil;
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityLog;
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityUtil;
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityVPrinter;
++//import org.jetbrains.annotations.NotNull;
++//
++//import java.io.File;
++//import java.io.IOException;
++//import java.util.*;
++//import java.util.stream.Collectors;
++//
++///**
++// * Prints new problems of current plugins verification compared to all
++// * the previous verifications of the same trunk builds (i.e. all IDEs 143.*)
++// *
++// * @author Sergey Evdokimov
++// */
++//public class NewProblemsCommand extends VerifierCommand {
++//
++//  public NewProblemsCommand() {
++//    super("new-problems");
++//  }
++//
++//  /**
++//   * @return list of IDEA builds for which check is already performed and its trunk number equals to the given trunk
++//   * number (e.g. 141 and 141) and the build number is LESS than the given build number. NOTE: in ascending order, i.e.
++//   * 141.01, 141.05, 141.264...
++//   */
++//  @NotNull
++//  public static List<IdeVersion> findPreviousBuilds(@NotNull IdeVersion currentBuild,
++//                                                    @NotNull ResultsRepository resultsRepository) throws IOException {
++//
++//    List<IdeVersion> resultsInPluginRepository = resultsRepository.getAvailableReportsList();
++//    Collections.sort(resultsInPluginRepository);
++//
++//    String firstBuildProp = System.getProperty("firstBuild");
++//    if (firstBuildProp != null) {
++//      IdeVersion firstBuild = IdeVersion.createIdeVersion(firstBuildProp);
++//      int idx = -1;
++//      for (int i = 0; i < resultsInPluginRepository.size(); i++) {
++//        IdeVersion build = resultsInPluginRepository.get(i);
++//        if (firstBuild.compareTo(build) == 0) {
++//          idx = i;
++//          break;
++//        }
++//      }
++//      if (idx != -1) {
++//        resultsInPluginRepository = resultsInPluginRepository.subList(idx, resultsInPluginRepository.size());
++//      }
++//    }
++//
++//    //NOTE: compares only IDEAs of the same branch! that is 141.* between each others
++//
++//    return resultsInPluginRepository.stream()
++//        .filter(build -> build.getBaselineVersion() == currentBuild.getBaselineVersion() && build.compareTo(currentBuild) < 0)
++//        .collect(Collectors.toList());
++//  }
++//
++//  private static void printTcProblems(@NotNull Multimap<Problem, UpdateInfo> currentProblems,
++//                                      @NotNull Multimap<Problem, UpdateInfo> missingDependenciesProblems,
++//                                      @NotNull Multimap<IdeVersion, Problem> firstOccurrence,
++//                                      @NotNull Iterable<IdeVersion> allBuilds,
++//                                      @NotNull TeamCityVPrinter.GroupBy reportGrouping,
++//                                      @NotNull IdeVersion ideBuild,
++//                                      @NotNull TeamCityLog tc) {
++//    for (IdeVersion prevBuild : allBuilds) {
++//      Collection<Problem> problemsInBuild = firstOccurrence.get(prevBuild);
++//
++//      TeamCityLog.TestSuite suite = tc.testSuiteStarted("since " + prevBuild);
++//
++//      if (!problemsInBuild.isEmpty()) {
++//        System.out.printf("\nIn %s found %d new problems:\n", prevBuild, problemsInBuild.size());
++//
++//        Multimap<Problem, UpdateInfo> prevBuildProblems = ArrayListMultimap.create();
++//        for (Problem problem : problemsInBuild) {
++//          Collection<UpdateInfo> affectedUpdates = ProblemUtils.sortUpdatesWithDescendingVersionsOrder(currentProblems.get(problem));
++//          prevBuildProblems.putAll(problem, affectedUpdates);
++//
++//          String problemDescription = MessageUtils.cutCommonPackages(problem.getDescription());
++//
++//          System.out.print("    ");
++//          System.out.println(problemDescription);
++//          System.out.println("        in " + Joiner.on(", ").join(affectedUpdates));
++//
++//        }
++//
++//        Map<UpdateInfo, ProblemSet> map = TeamCityUtil.INSTANCE.convertToProblemSet(prevBuildProblems);
++//        new TeamCityVPrinter(tc, reportGrouping).printResults(TeamCityUtil.INSTANCE.convertOldResultsToNewResults(map, ideBuild));
++//      }
++//
++//      suite.close();
++//
++//    }
++//
++//    printDependenciesProblems(tc, ideBuild, missingDependenciesProblems);
++//  }
++//
++//  private static void printDependenciesProblems(TeamCityLog tc, IdeVersion ideBuild, Multimap<Problem, UpdateInfo> missingDependenciesProblems) {
++//    Multimap<String, UpdateInfo> missingIdToAffectedPlugins = HashMultimap.create();
++//
++//    missingDependenciesProblems.entries().stream().filter(x -> x.getKey() instanceof MissingDependencyProblem).forEach(x -> missingIdToAffectedPlugins.put(((MissingDependencyProblem) x.getKey()).getMissingId(), x.getValue()));
++//
++//    if (!missingIdToAffectedPlugins.isEmpty()) {
++//      TeamCityLog.TestSuite suite = tc.testSuiteStarted("missing plugin dependencies");
++//      for (String missingId : missingIdToAffectedPlugins.keySet()) {
++//        String pluginOrModule = missingId.startsWith("com.intellij.modules") ? "module" : "plugin";
++//        String testName = "(missing " + pluginOrModule + " " + missingId + ")";
++//        TeamCityLog.Test test = tc.testStarted(testName);
++//        tc.testFailed(testName, "", pluginOrModule + " " + missingId + " is not found in " + ideBuild + " but it is required for the following plugins: " + missingIdToAffectedPlugins.get(missingId));
++//        test.close();
++//      }
++//      suite.close();
++//    }
++//
++//  }
++//
++//  @Override
++//  public int execute(@NotNull Opts opts, @NotNull List<String> freeArgs) throws Exception {
++//    if (freeArgs.isEmpty()) {
++//      throw new RuntimeException("You have to specify a report to compare and print. For example: \"java -jar verifier.jar new-problems report-133.439.xml\"");
++//    }
++//
++//    TeamCityVPrinter.GroupBy reportGrouping = TeamCityVPrinter.GroupBy.parse(opts);
++//
++//    File reportToCheck = new File(freeArgs.get(0));
++//    if (!reportToCheck.isFile()) {
++//      throw new RuntimeException("Report not found: " + reportToCheck);
++//    }
++//
++//    ResultsElement checkResult = ProblemUtils.loadProblems(reportToCheck);
++//
++//    final Map<UpdateInfo, Collection<Problem>> updateToProblems = checkResult.asMap();
++//    final IdeVersion ideBuild = IdeVersion.createIdeVersion(checkResult.getIde());
++//
++//
++//    //--------------Load previous checks-------------------
++//
++//    ResultsRepository resultsRepository = new GlobalResultsRepository();
++//
++//    List<IdeVersion> checkedBuilds;
++//    try {
++//      checkedBuilds = findPreviousBuilds(ideBuild, resultsRepository);
++//    } catch (IOException e) {
++//      throw new RuntimeException("Couldn't get check results list from the server " + resultsRepository.getRepositoryUrl(), e);
++//    }
++//
++//    List<ResultsElement> checks = new ArrayList<>();
++//    try {
++//      for (IdeVersion build : checkedBuilds) {
++//        checks.add(ProblemUtils.loadProblems(resultsRepository.getReportFile(build)));
++//      }
++//    } catch (IOException e) {
++//      throw new RuntimeException("Couldn't get check from the server " + resultsRepository.getRepositoryUrl(), e);
++//    }
++//
++//    if (checks.isEmpty()) {
++//      System.err.println("Plugin repository does not contain check result to compare.");
++//      return 0;
++//    }
++//
++//    //--------------Drop out old API problems------------------
++//
++//    dropUnrelatedProblems(updateToProblems, checks);
++//
++//    Multimap<Problem, UpdateInfo> allProblems = ProblemUtils.flipProblemsMap(updateToProblems);
++//
++//    Multimap<Problem, UpdateInfo> missingDependenciesProblems = Multimaps.filterKeys(allProblems, input -> input instanceof MissingDependencyProblem);
++//    Multimap<Problem, UpdateInfo> currentProblems = Multimaps.filterKeys(allProblems, input -> !(input instanceof MissingDependencyProblem));
++//
++//    //Problems of this check
++//    Set<Problem> currProblems = new HashSet<>(currentProblems.keySet());
++//
++//    //remove old API problems
++//    currProblems.removeAll(checks.get(0).getProblems());
++//
++//    //Map: <Build Number -> List[Problem for which this problem occurred first]>
++//    Multimap<IdeVersion, Problem> firstOccurrence = ArrayListMultimap.create();
++//
++//    for (int i = 1; i < checkedBuilds.size(); i++) {
++//      IdeVersion prevBuild = checkedBuilds.get(i);
++//
++//      checks.get(i).getProblems().stream().filter(currProblems::remove).forEach(problem -> firstOccurrence.put(prevBuild, problem));
++//    }
++//
++//    //map of unresolved problems: <IDEA-build -> All the problems of this build (in which these problems were met first)>
++//    firstOccurrence.putAll(ideBuild, currProblems);
++//
++//    //---------------Print new API problems-------------------
++//
++//    //ALL the checked builds (excluding the EARLIEST one)
++//    Iterable<IdeVersion> allBuilds = Iterables.concat(checkedBuilds.subList(1, checkedBuilds.size()), Collections.singleton(ideBuild));
++//
++//    TeamCityLog tc = TeamCityLog.Companion.getInstance(opts.getNeedTeamCityLog());
++//
++//    printTcProblems(currentProblems, missingDependenciesProblems, firstOccurrence, allBuilds, reportGrouping, ideBuild, tc);
++//
++//
++//    //number of problems appeared in the trunk (e.g. in 144.* builds)
++//    final int totalTrunkProblems = firstOccurrence.values().size();
++//
++//    //number of the newest problems (of the last IDEA build)
++//    final int newProblemsCount = currProblems.size();
++//
++//    final String text = String.format("Done, %d new %s in %s; %d problems between %s and %s",
++//        newProblemsCount,
++//        StringUtil.pluralize("problem", newProblemsCount),
++//        ideBuild,
++//        totalTrunkProblems,
++//        checkedBuilds.get(0),
++//        checkedBuilds.get(checkedBuilds.size() - 1)
++//    );
++//
++//    if (newProblemsCount > 0) {
++//      tc.buildStatusFailure(text);
++//    } else {
++//      tc.buildStatusSuccess(text);
++//    }
++//
++//    return 0;
++//  }
++//
++//  /**
++//   * Drops out all the problems of plugins which were detected in
++//   * the previous corresponding plugin-builds
++//   * (because it's probably not the API breakage, but plugin severe incompatibility):
++//   * e.g. plugin requires JDK 1.7 but check was performed against JDK 1.6 and some
++//   * referenced classes (java.nio.file.Files etc.) were not found - so this is not a problem of the IntelliJ API
++//   *
++//   * @param updateToProblems current check result
++//   * @param checks           all the previous checks
++//   */
++//  private void dropUnrelatedProblems(@NotNull Map<UpdateInfo, Collection<Problem>> updateToProblems,
++//                                     @NotNull List<ResultsElement> checks) {
++//    Multimap<String, UpdateInfo> idToUpdates = fillPluginIdToUpdates(updateToProblems, checks);
++//
++//    for (Map.Entry<UpdateInfo, Collection<Problem>> entry : updateToProblems.entrySet()) {
++//      UpdateInfo update = entry.getKey();
++//      Collection<Problem> problems = entry.getValue();
++//
++//      Collection<Problem> prevBuildProblems = getPreviousBuildProblems(update, idToUpdates, checks);
++//
++//      problems.removeAll(prevBuildProblems);
++//    }
++//  }
++//
++//  @NotNull
++//  private Collection<Problem> getPreviousBuildProblems(@NotNull UpdateInfo curUpdate,
++//                                                       @NotNull Multimap<String, UpdateInfo> idToUpdates,
++//                                                       @NotNull List<ResultsElement> checks) {
++//    List<UpdateInfo> allUpdates = new ArrayList<>(idToUpdates.get(curUpdate.getPluginId()));
++//    Collections.sort(allUpdates, UpdateInfo.UPDATE_NUMBER_COMPARATOR);
++//
++//    List<Problem> allProblems = new ArrayList<>();
++//
++//    Lists.reverse(allUpdates).stream().filter(update -> UpdateInfo.UPDATE_NUMBER_COMPARATOR.compare(update, curUpdate) < 0).forEach(update -> {
++//
++//      for (ResultsElement check : checks) {
++//        Collection<Problem> problems = check.asMap().get(update);
++//        if (problems != null) {
++//          allProblems.addAll(problems);
++//        }
++//      }
++//    });
++//
++//    return allProblems;
++//  }
++//
++//  @NotNull
++//  private Multimap<String, UpdateInfo> fillPluginIdToUpdates(@NotNull Map<UpdateInfo, Collection<Problem>> updateToProblems,
++//                                                             @NotNull List<ResultsElement> checks) {
++//    Multimap<String, UpdateInfo> idToUpdates = ArrayListMultimap.create();
++//
++//    for (UpdateInfo updateInfo : updateToProblems.keySet()) {
++//      idToUpdates.put(updateInfo.getPluginId(), updateInfo);
++//    }
++//
++//    for (ResultsElement check : checks) {
++//      for (UpdateInfo updateInfo : check.asMap().keySet()) {
++//        idToUpdates.put(updateInfo.getPluginId(), updateInfo);
++//      }
++//    }
++//    return idToUpdates;
++//  }
++//
++//}
+Index: verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckPluginCommand.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+--- verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckPluginCommand.java	(date 1467636061000)
++++ verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckPluginCommand.java	(revision )
+@@ -1,208 +1,208 @@
+-package com.jetbrains.pluginverifier.commands;
+-
+-import com.intellij.structure.domain.Ide;
+-import com.intellij.structure.domain.IdeVersion;
+-import com.intellij.structure.domain.Plugin;
+-import com.intellij.structure.resolvers.Resolver;
+-import com.jetbrains.pluginverifier.api.VOptions;
+-import com.jetbrains.pluginverifier.api.VResults;
+-import com.jetbrains.pluginverifier.format.UpdateInfo;
+-import com.jetbrains.pluginverifier.location.ProblemLocation;
+-import com.jetbrains.pluginverifier.misc.PluginCache;
+-import com.jetbrains.pluginverifier.problems.Problem;
+-import com.jetbrains.pluginverifier.results.ProblemSet;
+-import com.jetbrains.pluginverifier.utils.Opts;
+-import com.jetbrains.pluginverifier.utils.Util;
+-import com.jetbrains.pluginverifier.utils.VOptionsUtil;
+-import com.jetbrains.pluginverifier.utils.VerificationProblem;
+-import com.jetbrains.pluginverifier.utils.teamcity.TeamCityLog;
+-import com.jetbrains.pluginverifier.utils.teamcity.TeamCityUtil;
+-import com.jetbrains.pluginverifier.utils.teamcity.TeamCityVPrinter;
+-import kotlin.Pair;
+-import org.jetbrains.annotations.NotNull;
+-import org.jetbrains.annotations.TestOnly;
+-
+-import java.io.File;
+-import java.util.*;
+-
+-/**
+- * Default command
+- *
+- * @author Sergey Evdokimov
+- */
+-public class CheckPluginCommand extends VerifierCommand {
+-
+-  private ProblemSet myLastProblemSet;
+-
+-  public CheckPluginCommand() {
+-    super("check-plugin");
+-  }
+-
+-  @Override
+-  public int execute(@NotNull Opts opts, @NotNull List<String> freeArgs) throws Exception {
+-    if (freeArgs.isEmpty()) {
+-      // User run command 'check-plugin' without parameters
+-      throw new RuntimeException("You must specify plugin to check and IDE, example:\n" +
+-          "java -jar verifier.jar check-plugin ~/work/myPlugin/myPlugin.zip ~/EAPs/idea-IU-117.963\n" +
+-          "java -jar verifier.jar check-plugin #14986 ~/EAPs/idea-IU-117.963");
+-    }
+-
+-    String pluginsToTestArg = freeArgs.get(0);
+-
+-    if (freeArgs.size() == 1) {
+-      throw new RuntimeException("You must specify IDE directory/directories, example:\n" +
+-          "java -jar verifier.jar check-plugin ~/work/myPlugin/myPlugin.zip ~/EAPs/idea-IU-117.963");
+-    }
+-
+-    VOptions options = VOptionsUtil.parseOpts(opts);
+-
+-    long startTime = System.currentTimeMillis();
+-
+-    //updateInfo -> (IDEA-build -> Problems)
+-    final Map<UpdateInfo, Map<IdeVersion, ProblemSet>> results = new HashMap<>();
+-
+-    TeamCityLog tc = TeamCityLog.Companion.getInstance(opts.getNeedTeamCityLog());
+-
+-
+-    List<Pair<UpdateInfo, ? extends Problem>> brokenPlugins = new ArrayList<>();
+-
+-    File jdkDir = Util.INSTANCE.getJdkDir(opts);
+-
+-    for (int i = 1; i < freeArgs.size(); i++) {
+-      File ideaDirectory = new File(freeArgs.get(i));
+-      verifyIdeaDirectory(ideaDirectory);
+-
+-      Ide ide = Util.INSTANCE.createIde(ideaDirectory, opts);
+-      try (Resolver ideResolver = Resolver.createIdeResolver(ide)) {
+-
+-        List<Pair<UpdateInfo, File>> pluginFiles = Util.INSTANCE.loadPluginFiles(pluginsToTestArg, ide.getVersion());
+-
+-        for (Pair<UpdateInfo, File> pluginFile : pluginFiles) {
+-          try {
+-            Plugin plugin = PluginCache.getInstance().createPlugin(pluginFile.getSecond());
+-
+-            String text = "Verifying " + plugin.getPluginId() + ":" + plugin.getPluginVersion() + " against " + ide.getVersion() + "... ";
+-            System.out.print(text);
+-            tc.message(text);
+-
+-            ProblemSet problemSet;
+-            try (TeamCityLog.Block block = tc.blockOpen(plugin.getPluginId())) {
+-              problemSet = Util.INSTANCE.verify(plugin, ide, ideResolver, jdkDir, Util.INSTANCE.getExternalClassPath(opts), options);
+-            }
+-
+-            myLastProblemSet = problemSet;
+-            System.out.println(problemSet.isEmpty() ? "is OK" : "has " + problemSet.count() + " errors");
+-            problemSet.printProblems(System.out, "");
+-
+-            final UpdateInfo updateInfo = new UpdateInfo(plugin.getPluginId(), plugin.getPluginName(), plugin.getPluginVersion());
+-
+-
+-            Map<IdeVersion, ProblemSet> ideaToProblems = results.get(updateInfo);
+-            if (ideaToProblems == null) {
+-              ideaToProblems = new HashMap<>();
+-              results.put(updateInfo, ideaToProblems);
+-            }
+-
+-            ideaToProblems.put(ide.getVersion(), problemSet);
+-
+-            ide = ide.getExpandedIde(plugin);
+-
+-          } catch (Exception e) {
+-
+-            String localizedMessage = e.getLocalizedMessage() != null ? e.getLocalizedMessage() : e.getClass().getName();
+-            brokenPlugins.add(new Pair<>(pluginFile.getFirst(), new VerificationProblem(localizedMessage, pluginFile.getFirst().toString())));
+-
+-            final String message = "failed to verify plugin " + pluginFile.getFirst();
+-            System.err.println(message);
+-            e.printStackTrace();
+-            tc.messageError(message, Util.INSTANCE.getStackTrace(e));
+-          }
+-        }
+-      }
+-    }
+-
+-    System.out.println("Plugin verification took " + (System.currentTimeMillis() - startTime) + "ms");
+-
+-
+-    Map<UpdateInfo, ProblemSet> pluginsProblems = mergeIdeResults(results);
+-    appendBrokenPluginProblems(pluginsProblems, brokenPlugins);
+-
+-    //TODO: get rid of it.
+-    IdeVersion someIdeVersion = results.entrySet().iterator().next().getValue().entrySet().iterator().next().getKey();
+-    VResults vResults = TeamCityUtil.INSTANCE.convertOldResultsToNewResults(pluginsProblems, someIdeVersion);
+-    new TeamCityVPrinter(tc, TeamCityVPrinter.GroupBy.parse(opts)).printResults(vResults);
+-
+-
+-    final int problemsCnt = countTotalProblems(pluginsProblems);
+-
+-    boolean hasProblems = problemsCnt > 0;
+-    System.out.println("Plugin compatibility " + (hasProblems ? "FAILED" : "OK"));
+-    if (hasProblems) {
+-      tc.buildStatus(problemsCnt > 1 ? problemsCnt + " problems" : "1 problem");
+-    }
+-
+-    return hasProblems ? 2 : 0;
+-  }
+-
+-  private int countTotalProblems(Map<UpdateInfo, ProblemSet> problems) {
+-    Set<Problem> set = new HashSet<>();
+-    for (ProblemSet problemSet : problems.values()) {
+-      set.addAll(problemSet.getAllProblems());
+-    }
+-    return set.size();
+-  }
+-
+-  @NotNull
+-  private Map<UpdateInfo, ProblemSet> mergeIdeResults(@NotNull Map<UpdateInfo, Map<IdeVersion, ProblemSet>> idesResults) {
+-    Map<UpdateInfo, ProblemSet> result = new HashMap<>();
+-
+-    //update --> (idea --> problems) ===> (update --> merged problems)
+-    for (Map.Entry<UpdateInfo, Map<IdeVersion, ProblemSet>> entry : idesResults.entrySet()) {
+-      UpdateInfo info = entry.getKey();
+-
+-      ProblemSet set = result.get(info);
+-      if (set == null) {
+-        set = new ProblemSet();
+-        result.put(info, set);
+-      }
+-
+-      for (Map.Entry<IdeVersion, ProblemSet> setEntry : entry.getValue().entrySet()) {
+-        set.appendProblems(setEntry.getValue());
+-      }
+-    }
+-    return result;
+-  }
+-
+-  private void appendBrokenPluginProblems(@NotNull Map<UpdateInfo, ProblemSet> problems,
+-                                          @NotNull List<Pair<UpdateInfo, ? extends Problem>> brokenPlugins) {
+-    for (Pair<UpdateInfo, ? extends Problem> brokenPlugin : brokenPlugins) {
+-      ProblemSet set = problems.get(brokenPlugin.getFirst());
+-      if (set == null) {
+-        set = new ProblemSet();
+-        problems.put(brokenPlugin.getFirst(), set);
+-      }
+-
+-      String id = brokenPlugin.getFirst().getPluginId();
+-      if (id == null) {
+-        id = brokenPlugin.getFirst().getPluginName();
+-      }
+-      set.addProblem(brokenPlugin.getSecond(), ProblemLocation.fromPlugin(id));
+-    }
+-  }
+-
+-
+-  private void verifyIdeaDirectory(@NotNull File ideaDirectory) {
+-    if (!ideaDirectory.exists()) {
+-      throw new RuntimeException("IDE directory is not found: " + ideaDirectory);
+-    }
+-
+-    if (!ideaDirectory.isDirectory()) {
+-      throw new RuntimeException("IDE directory is not a directory: " + ideaDirectory);
+-    }
+-  }
+-
+-  @TestOnly
+-  public ProblemSet getLastProblemSet() {
+-    return myLastProblemSet;
+-  }
+-}
++//package com.jetbrains.pluginverifier.commands;
++//
++//import com.intellij.structure.domain.Ide;
++//import com.intellij.structure.domain.IdeVersion;
++//import com.intellij.structure.domain.Plugin;
++//import com.intellij.structure.resolvers.Resolver;
++//import com.jetbrains.pluginverifier.api.VOptions;
++//import com.jetbrains.pluginverifier.api.VResults;
++//import com.jetbrains.pluginverifier.format.UpdateInfo;
++//import com.jetbrains.pluginverifier.location.ProblemLocation;
++//import com.jetbrains.pluginverifier.misc.PluginCache;
++//import com.jetbrains.pluginverifier.problems.Problem;
++//import com.jetbrains.pluginverifier.results.ProblemSet;
++//import com.jetbrains.pluginverifier.utils.Opts;
++//import com.jetbrains.pluginverifier.utils.Util;
++//import com.jetbrains.pluginverifier.utils.VOptionsUtil;
++//import com.jetbrains.pluginverifier.utils.VerificationProblem;
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityLog;
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityUtil;
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityVPrinter;
++//import kotlin.Pair;
++//import org.jetbrains.annotations.NotNull;
++//import org.jetbrains.annotations.TestOnly;
++//
++//import java.io.File;
++//import java.util.*;
++//
++///**
++// * Default command
++// *
++// * @author Sergey Evdokimov
++// */
++//public class CheckPluginCommand extends VerifierCommand {
++//
++//  private ProblemSet myLastProblemSet;
++//
++//  public CheckPluginCommand() {
++//    super("check-plugin");
++//  }
++//
++//  @Override
++//  public int execute(@NotNull Opts opts, @NotNull List<String> freeArgs) throws Exception {
++//    if (freeArgs.isEmpty()) {
++//      // User run command 'check-plugin' without parameters
++//      throw new RuntimeException("You must specify plugin to check and IDE, example:\n" +
++//          "java -jar verifier.jar check-plugin ~/work/myPlugin/myPlugin.zip ~/EAPs/idea-IU-117.963\n" +
++//          "java -jar verifier.jar check-plugin #14986 ~/EAPs/idea-IU-117.963");
++//    }
++//
++//    String pluginsToTestArg = freeArgs.get(0);
++//
++//    if (freeArgs.size() == 1) {
++//      throw new RuntimeException("You must specify IDE directory/directories, example:\n" +
++//          "java -jar verifier.jar check-plugin ~/work/myPlugin/myPlugin.zip ~/EAPs/idea-IU-117.963");
++//    }
++//
++//    VOptions options = VOptionsUtil.parseOpts(opts);
++//
++//    long startTime = System.currentTimeMillis();
++//
++//    //updateInfo -> (IDEA-build -> Problems)
++//    final Map<UpdateInfo, Map<IdeVersion, ProblemSet>> results = new HashMap<>();
++//
++//    TeamCityLog tc = TeamCityLog.Companion.getInstance(opts.getNeedTeamCityLog());
++//
++//
++//    List<Pair<UpdateInfo, ? extends Problem>> brokenPlugins = new ArrayList<>();
++//
++//    File jdkDir = Util.INSTANCE.getJdkDir(opts);
++//
++//    for (int i = 1; i < freeArgs.size(); i++) {
++//      File ideaDirectory = new File(freeArgs.get(i));
++//      verifyIdeaDirectory(ideaDirectory);
++//
++//      Ide ide = Util.INSTANCE.createIde(ideaDirectory, opts);
++//      try (Resolver ideResolver = Resolver.createIdeResolver(ide)) {
++//
++//        List<Pair<UpdateInfo, File>> pluginFiles = Util.INSTANCE.loadPluginFiles(pluginsToTestArg, ide.getVersion());
++//
++//        for (Pair<UpdateInfo, File> pluginFile : pluginFiles) {
++//          try {
++//            Plugin plugin = PluginCache.getInstance().createPlugin(pluginFile.getSecond());
++//
++//            String text = "Verifying " + plugin.getPluginId() + ":" + plugin.getPluginVersion() + " against " + ide.getVersion() + "... ";
++//            System.out.print(text);
++//            tc.message(text);
++//
++//            ProblemSet problemSet;
++//            try (TeamCityLog.Block block = tc.blockOpen(plugin.getPluginId())) {
++//              problemSet = Util.INSTANCE.verify(plugin, ide, ideResolver, jdkDir, Util.INSTANCE.getExternalClassPath(opts), options);
++//            }
++//
++//            myLastProblemSet = problemSet;
++//            System.out.println(problemSet.isEmpty() ? "is OK" : "has " + problemSet.count() + " errors");
++//            problemSet.printProblems(System.out, "");
++//
++//            final UpdateInfo updateInfo = new UpdateInfo(plugin.getPluginId(), plugin.getPluginName(), plugin.getPluginVersion());
++//
++//
++//            Map<IdeVersion, ProblemSet> ideaToProblems = results.get(updateInfo);
++//            if (ideaToProblems == null) {
++//              ideaToProblems = new HashMap<>();
++//              results.put(updateInfo, ideaToProblems);
++//            }
++//
++//            ideaToProblems.put(ide.getVersion(), problemSet);
++//
++//            ide = ide.getExpandedIde(plugin);
++//
++//          } catch (Exception e) {
++//
++//            String localizedMessage = e.getLocalizedMessage() != null ? e.getLocalizedMessage() : e.getClass().getName();
++//            brokenPlugins.add(new Pair<>(pluginFile.getFirst(), new VerificationProblem(localizedMessage, pluginFile.getFirst().toString())));
++//
++//            final String message = "failed to verify plugin " + pluginFile.getFirst();
++//            System.err.println(message);
++//            e.printStackTrace();
++//            tc.messageError(message, Util.INSTANCE.getStackTrace(e));
++//          }
++//        }
++//      }
++//    }
++//
++//    System.out.println("Plugin verification took " + (System.currentTimeMillis() - startTime) + "ms");
++//
++//
++//    Map<UpdateInfo, ProblemSet> pluginsProblems = mergeIdeResults(results);
++//    appendBrokenPluginProblems(pluginsProblems, brokenPlugins);
++//
++//    //TODO: get rid of it.
++//    IdeVersion someIdeVersion = results.entrySet().iterator().next().getValue().entrySet().iterator().next().getKey();
++//    VResults vResults = TeamCityUtil.INSTANCE.convertOldResultsToNewResults(pluginsProblems, someIdeVersion);
++//    new TeamCityVPrinter(tc, TeamCityVPrinter.GroupBy.parse(opts)).printResults(vResults);
++//
++//
++//    final int problemsCnt = countTotalProblems(pluginsProblems);
++//
++//    boolean hasProblems = problemsCnt > 0;
++//    System.out.println("Plugin compatibility " + (hasProblems ? "FAILED" : "OK"));
++//    if (hasProblems) {
++//      tc.buildStatus(problemsCnt > 1 ? problemsCnt + " problems" : "1 problem");
++//    }
++//
++//    return hasProblems ? 2 : 0;
++//  }
++//
++//  private int countTotalProblems(Map<UpdateInfo, ProblemSet> problems) {
++//    Set<Problem> set = new HashSet<>();
++//    for (ProblemSet problemSet : problems.values()) {
++//      set.addAll(problemSet.getAllProblems());
++//    }
++//    return set.size();
++//  }
++//
++//  @NotNull
++//  private Map<UpdateInfo, ProblemSet> mergeIdeResults(@NotNull Map<UpdateInfo, Map<IdeVersion, ProblemSet>> idesResults) {
++//    Map<UpdateInfo, ProblemSet> result = new HashMap<>();
++//
++//    //update --> (idea --> problems) ===> (update --> merged problems)
++//    for (Map.Entry<UpdateInfo, Map<IdeVersion, ProblemSet>> entry : idesResults.entrySet()) {
++//      UpdateInfo info = entry.getKey();
++//
++//      ProblemSet set = result.get(info);
++//      if (set == null) {
++//        set = new ProblemSet();
++//        result.put(info, set);
++//      }
++//
++//      for (Map.Entry<IdeVersion, ProblemSet> setEntry : entry.getValue().entrySet()) {
++//        set.appendProblems(setEntry.getValue());
++//      }
++//    }
++//    return result;
++//  }
++//
++//  private void appendBrokenPluginProblems(@NotNull Map<UpdateInfo, ProblemSet> problems,
++//                                          @NotNull List<Pair<UpdateInfo, ? extends Problem>> brokenPlugins) {
++//    for (Pair<UpdateInfo, ? extends Problem> brokenPlugin : brokenPlugins) {
++//      ProblemSet set = problems.get(brokenPlugin.getFirst());
++//      if (set == null) {
++//        set = new ProblemSet();
++//        problems.put(brokenPlugin.getFirst(), set);
++//      }
++//
++//      String id = brokenPlugin.getFirst().getPluginId();
++//      if (id == null) {
++//        id = brokenPlugin.getFirst().getPluginName();
++//      }
++//      set.addProblem(brokenPlugin.getSecond(), ProblemLocation.fromPlugin(id));
++//    }
++//  }
++//
++//
++//  private void verifyIdeaDirectory(@NotNull File ideaDirectory) {
++//    if (!ideaDirectory.exists()) {
++//      throw new RuntimeException("IDE directory is not found: " + ideaDirectory);
++//    }
++//
++//    if (!ideaDirectory.isDirectory()) {
++//      throw new RuntimeException("IDE directory is not a directory: " + ideaDirectory);
++//    }
++//  }
++//
++//  @TestOnly
++//  public ProblemSet getLastProblemSet() {
++//    return myLastProblemSet;
++//  }
++//}
+Index: verifier-cli/src/main/java/com/jetbrains/pluginverifier/utils/HtmlReportBuilder.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+--- verifier-cli/src/main/java/com/jetbrains/pluginverifier/utils/HtmlReportBuilder.kt	(date 1467636061000)
++++ verifier-cli/src/main/java/com/jetbrains/pluginverifier/utils/HtmlReportBuilder.kt	(revision )
+@@ -1,160 +1,160 @@
+-package com.jetbrains.pluginverifier.utils
+-
+-import com.google.common.html.HtmlEscapers
+-import com.google.common.io.Resources
+-import com.intellij.structure.domain.IdeVersion
+-import com.jetbrains.pluginverifier.format.UpdateInfo
+-import com.jetbrains.pluginverifier.location.ProblemLocation
+-import com.jetbrains.pluginverifier.results.ProblemSet
+-import java.io.File
+-import java.io.IOException
+-import java.io.PrintWriter
+-import java.nio.charset.Charset
+-import java.text.SimpleDateFormat
+-import java.util.*
+-import java.util.function.Predicate
+-import kotlin.comparisons.compareByDescending
+-
+-//TODO: rewrite using VPrinter
+-object HtmlReportBuilder {
+-
+-  private val UPDATE_DATE_FORMAT = SimpleDateFormat("yyyy.MM.dd HH:mm")
+-
+-  @SuppressWarnings("StringConcatenationInsideStringBufferAppend")
+-  @Throws(IOException::class)
+-  fun build(report: File,
+-            ideVersion: IdeVersion,
+-            updateFilter: Predicate<UpdateInfo>,
+-            results: Map<UpdateInfo, ProblemSet>) {
+-    println("Saving report to " + report.absolutePath)
+-
+-    //pluginId -> [list of all its checked builds]
+-    val pidToBuilds: Map<String, List<UpdateInfo>> = results.keys
+-        .groupBy { it.pluginId!! }
+-        .mapValues { it.value.sortedWith(compareByDescending(VersionComparatorUtil.COMPARATOR, { it.version })) }
+-
+-    PrintWriter(report).use { out ->
+-
+-      out.append("<html>\n<head>\n  <title>Result of checking $ideVersion</title>\n\n  " +
+-          "<link rel='stylesheet' href='http://code.jquery.com/ui/1.10.4/themes/smoothness/jquery-ui.css'>\n  " +
+-          "<script src='http://code.jquery.com/jquery-1.9.1.js'></script>\n  " +
+-          "<script src='http://code.jquery.com/ui/1.10.4/jquery-ui.js'></script>\n  " +
+-          "<style type='text/css'>\n${Resources.toString(HtmlReportBuilder::class.java.getResource("/reportCss.css"), Charset.forName("UTF-8"))}  " +
+-          "</style>\n" +
+-          "</head>\n\n" +
+-          "<body>\n\n<h2>$ideVersion</h2>\n<label>\n  <input id='problematicOnlyCB' type='checkbox' onchange=\"" +
+-          "if ($('#problematicOnlyCB').is(':checked')) {$('body').addClass('problematicOnly')} else {$('body').removeClass('problematicOnly')} \">\n  " +
+-          "Show problematic plugins only\n</label>\n")
+-
+-      //"<div id='tabs'>\n" +
+-      //"  <ul>\n" +
+-      //"    <li><a href='#tab-plugins'>Plugins</a></li>\n" +
+-      //"    <li><a href='#tab-problems'>Problems</a></li>\n" +
+-      //"  </ul>\n" +
+-      //"  <div id='tab-plugins'>\n");
+-      if (pidToBuilds.isEmpty()) {
+-        out.print("No plugins checked.\n")
+-      } else {
+-        for ((pluginId, checkedBuilds) in pidToBuilds) {
+-
+-          out.printf("<div class='plugin %s'>\n", if (pluginHasProblems(checkedBuilds, results, updateFilter)) "pluginHasProblem" else "pluginOk")
+-
+-
+-          var pluginName: String? = null
+-
+-          if (!checkedBuilds.isEmpty()) {
+-            pluginName = checkedBuilds[0].pluginName
+-          }
+-
+-          if (StringUtil.isEmpty(pluginName)) {
+-            pluginName = pluginId
+-          }
+-
+-          out.printf("  <h3><span class='pMarker'>   </span> %s</h3>\n", HtmlEscapers.htmlEscaper().escape(pluginName))
+-          out.printf("  <div>\n")
+-
+-          if (checkedBuilds.isEmpty()) {
+-            out.printf("There are no updates compatible with %s in the Plugin Repository\n", ideVersion)
+-          } else {
+-            for (update in checkedBuilds) {
+-              val problems = results[update]!!
+-
+-              out.printf("<div class='update %s %s'>\n",
+-                  if (problems.isEmpty) "updateOk" else "updateHasProblems",
+-                  if (updateFilter.test(update)) "" else "excluded")
+-
+-              out.printf("  <h3><span class='uMarker'>   </span> %s <small>(#%d%s)</small> %s</h3>\n",
+-                  HtmlEscapers.htmlEscaper().escape(update.version),
+-                  update.updateId,
+-                  if (update.cdate == null) "" else ", " + UPDATE_DATE_FORMAT.format(Date(update.cdate!!)),
+-                  if (problems.isEmpty) "" else "<small>" + problems.count() + " problems found</small>")
+-
+-              out.printf("  <div>\n")
+-
+-              if (problems.isEmpty) {
+-                out.printf("No problems.\n")
+-              } else {
+-                val problemList = ProblemUtils.sortProblems(problems.allProblems)
+-
+-                for (problem in problemList) {
+-                  out.append("    <div class='errorDetails'>").append(HtmlEscapers.htmlEscaper().escape(problem.description)).append(' ').append("<a href=\"#\" class='detailsLink'>details</a>\n")
+-
+-
+-                  out.append("<div class='errLoc'>")
+-
+-                  val locationList = ArrayList(problems.getLocations(problem))
+-                  Collections.sort(locationList, ToStringCachedComparator<ProblemLocation>())
+-
+-                  var isFirst = true
+-                  for (location in locationList) {
+-                    if (isFirst) {
+-                      isFirst = false
+-                    } else {
+-                      out.append("<br>")
+-                    }
+-
+-                    out.append(HtmlEscapers.htmlEscaper().escape(location.toString()))
+-                  }
+-
+-                  out.append("</div></div>")
+-                }
+-              }
+-
+-              out.printf("  </div>\n")
+-              out.printf("  </div>\n") // <div class='update'>
+-            }
+-          }
+-
+-          out.printf("  </div>\n")
+-          out.printf("</div>\n") //  <div class='plugin'>
+-        }
+-      }
+-
+-      //out.append("  </div>\n" + // tab-plugins
+-      //           "  <div id='tab-problems'>\n");
++//package com.jetbrains.pluginverifier.utils
+-      //
++//
+-      //out.println("    Problems\n");
++//import com.google.common.html.HtmlEscapers
++//import com.google.common.io.Resources
++//import com.intellij.structure.domain.IdeVersion
++//import com.jetbrains.pluginverifier.format.UpdateInfo
++//import com.jetbrains.pluginverifier.location.ProblemLocation
++//import com.jetbrains.pluginverifier.results.ProblemSet
++//import java.io.File
++//import java.io.IOException
++//import java.io.PrintWriter
++//import java.nio.charset.Charset
++//import java.text.SimpleDateFormat
++//import java.util.*
++//import java.util.function.Predicate
++//import kotlin.comparisons.compareByDescending
+-      //
++//
+-      //out.append("  </div>\n"); // tab-problems
+-      //out.append("</div>\n"); // tabs
+-
+-      out.append("<script>\n")
+-      out.append(Resources.toString(HtmlReportBuilder::class.java.getResource("/reportScript.js"), Charset.forName("UTF-8")))
+-      out.append("</script>\n")
+-
+-      out.append("</body>\n")
+-      out.append("</html>")
+-
+-    }
+-
+-  }
+-
+-  private fun pluginHasProblems(checkedUpdates: List<UpdateInfo>,
+-                                results: Map<UpdateInfo, ProblemSet>,
+-                                updateFilter: Predicate<UpdateInfo>): Boolean =
+-      checkedUpdates
+-          .filter { updateFilter.test(it) }
+-          .filter { !results[it]!!.isEmpty }
+-          .isNotEmpty()
+-
+-}
++////TODO: rewrite using VPrinter
++//object HtmlReportBuilder {
++//
++//  private val UPDATE_DATE_FORMAT = SimpleDateFormat("yyyy.MM.dd HH:mm")
++//
++//  @SuppressWarnings("StringConcatenationInsideStringBufferAppend")
++//  @Throws(IOException::class)
++//  fun build(report: File,
++//            ideVersion: IdeVersion,
++//            updateFilter: Predicate<UpdateInfo>,
++//            results: Map<UpdateInfo, ProblemSet>) {
++//    println("Saving report to " + report.absolutePath)
++//
++//    //pluginId -> [list of all its checked builds]
++//    val pidToBuilds: Map<String, List<UpdateInfo>> = results.keys
++//        .groupBy { it.pluginId!! }
++//        .mapValues { it.value.sortedWith(compareByDescending(VersionComparatorUtil.COMPARATOR, { it.version })) }
++//
++//    PrintWriter(report).use { out ->
++//
++//      out.append("<html>\n<head>\n  <title>Result of checking $ideVersion</title>\n\n  " +
++//          "<link rel='stylesheet' href='http://code.jquery.com/ui/1.10.4/themes/smoothness/jquery-ui.css'>\n  " +
++//          "<script src='http://code.jquery.com/jquery-1.9.1.js'></script>\n  " +
++//          "<script src='http://code.jquery.com/ui/1.10.4/jquery-ui.js'></script>\n  " +
++//          "<style type='text/css'>\n${Resources.toString(HtmlReportBuilder::class.java.getResource("/reportCss.css"), Charset.forName("UTF-8"))}  " +
++//          "</style>\n" +
++//          "</head>\n\n" +
++//          "<body>\n\n<h2>$ideVersion</h2>\n<label>\n  <input id='problematicOnlyCB' type='checkbox' onchange=\"" +
++//          "if ($('#problematicOnlyCB').is(':checked')) {$('body').addClass('problematicOnly')} else {$('body').removeClass('problematicOnly')} \">\n  " +
++//          "Show problematic plugins only\n</label>\n")
++//
++//      //"<div id='tabs'>\n" +
++//      //"  <ul>\n" +
++//      //"    <li><a href='#tab-plugins'>Plugins</a></li>\n" +
++//      //"    <li><a href='#tab-problems'>Problems</a></li>\n" +
++//      //"  </ul>\n" +
++//      //"  <div id='tab-plugins'>\n");
++//      if (pidToBuilds.isEmpty()) {
++//        out.print("No plugins checked.\n")
++//      } else {
++//        for ((pluginId, checkedBuilds) in pidToBuilds) {
++//
++//          out.printf("<div class='plugin %s'>\n", if (pluginHasProblems(checkedBuilds, results, updateFilter)) "pluginHasProblem" else "pluginOk")
++//
++//
++//          var pluginName: String? = null
++//
++//          if (!checkedBuilds.isEmpty()) {
++//            pluginName = checkedBuilds[0].pluginName
++//          }
++//
++//          if (StringUtil.isEmpty(pluginName)) {
++//            pluginName = pluginId
++//          }
++//
++//          out.printf("  <h3><span class='pMarker'>   </span> %s</h3>\n", HtmlEscapers.htmlEscaper().escape(pluginName))
++//          out.printf("  <div>\n")
++//
++//          if (checkedBuilds.isEmpty()) {
++//            out.printf("There are no updates compatible with %s in the Plugin Repository\n", ideVersion)
++//          } else {
++//            for (update in checkedBuilds) {
++//              val problems = results[update]!!
++//
++//              out.printf("<div class='update %s %s'>\n",
++//                  if (problems.isEmpty) "updateOk" else "updateHasProblems",
++//                  if (updateFilter.test(update)) "" else "excluded")
++//
++//              out.printf("  <h3><span class='uMarker'>   </span> %s <small>(#%d%s)</small> %s</h3>\n",
++//                  HtmlEscapers.htmlEscaper().escape(update.version),
++//                  update.updateId,
++//                  if (update.cdate == null) "" else ", " + UPDATE_DATE_FORMAT.format(Date(update.cdate!!)),
++//                  if (problems.isEmpty) "" else "<small>" + problems.count() + " problems found</small>")
++//
++//              out.printf("  <div>\n")
++//
++//              if (problems.isEmpty) {
++//                out.printf("No problems.\n")
++//              } else {
++//                val problemList = problems.allProblems.sortedWith(ToStringProblemComparator())
++//
++//                for (problem in problemList) {
++//                  out.append("    <div class='errorDetails'>").append(HtmlEscapers.htmlEscaper().escape(problem.description)).append(' ').append("<a href=\"#\" class='detailsLink'>details</a>\n")
++//
++//
++//                  out.append("<div class='errLoc'>")
++//
++//                  val locationList = ArrayList(problems.getLocations(problem))
++//                  Collections.sort(locationList, ToStringCachedComparator<ProblemLocation>())
++//
++//                  var isFirst = true
++//                  for (location in locationList) {
++//                    if (isFirst) {
++//                      isFirst = false
++//                    } else {
++//                      out.append("<br>")
++//                    }
++//
++//                    out.append(HtmlEscapers.htmlEscaper().escape(location.toString()))
++//                  }
++//
++//                  out.append("</div></div>")
++//                }
++//              }
++//
++//              out.printf("  </div>\n")
++//              out.printf("  </div>\n") // <div class='update'>
++//            }
++//          }
++//
++//          out.printf("  </div>\n")
++//          out.printf("</div>\n") //  <div class='plugin'>
++//        }
++//      }
++//
++//      //out.append("  </div>\n" + // tab-plugins
++//      //           "  <div id='tab-problems'>\n");
++//      //
++//      //out.println("    Problems\n");
++//      //
++//      //out.append("  </div>\n"); // tab-problems
++//      //out.append("</div>\n"); // tabs
++//
++//      out.append("<script>\n")
++//      out.append(Resources.toString(HtmlReportBuilder::class.java.getResource("/reportScript.js"), Charset.forName("UTF-8")))
++//      out.append("</script>\n")
++//
++//      out.append("</body>\n")
++//      out.append("</html>")
++//
++//    }
++//
++//  }
++//
++//  private fun pluginHasProblems(checkedUpdates: List<UpdateInfo>,
++//                                results: Map<UpdateInfo, ProblemSet>,
++//                                updateFilter: Predicate<UpdateInfo>): Boolean =
++//      checkedUpdates
++//          .filter { updateFilter.test(it) }
++//          .filter { !results[it]!!.isEmpty }
++//          .isNotEmpty()
++//
++//}

@@ -1,0 +1,441 @@
+Index: verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckPluginCommand.kt
+===================================================================
+--- verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckPluginCommand.kt	
++++ verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckPluginCommand.kt	
+@@ -0,0 +1,126 @@
++//package com.jetbrains.pluginverifier.commands
++//
++//import com.intellij.structure.domain.IdeManager
++//import com.jetbrains.pluginverifier.api.*
++//import com.jetbrains.pluginverifier.utils.Util
++//import com.jetbrains.pluginverifier.utils.VOptionsUtil
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityLog
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityVPrinter
++//import org.apache.commons.cli.CommandLine
++//import java.io.File
++//
++//class CheckPluginCommand : VerifierCommand("check-plugin") {
++//
++//  @Throws(Exception::class)
++//  override fun execute(commandLine: CommandLine, freeArgs: List<String>): Int {
++//    if (freeArgs.isEmpty()) {
++//      // User run command 'check-plugin' without parameters
++//      throw RuntimeException("You must specify plugin to check and IDE, example:\n" +
++//          "java -jar verifier.jar check-plugin ~/work/myPlugin/myPlugin.zip ~/EAPs/idea-IU-117.963\n" +
++//          "java -jar verifier.jar check-plugin #14986 ~/EAPs/idea-IU-117.963")
++//    }
++//
++//    val pluginsToTestArg = freeArgs[0]
++//
++//    if (freeArgs.size == 1) {
++//      throw RuntimeException("You must specify IDE directory/directories, example:\n" + "java -jar verifier.jar check-plugin ~/work/myPlugin/myPlugin.zip ~/EAPs/idea-IU-117.963")
++//    }
++//
++//    val options = VOptionsUtil.parseOpts(commandLine)
++//
++//    val tcLog = TeamCityLog.getInstance(commandLine.hasOption("tc"))
++//
++//    val jdkDir = Util.getJdkDir(commandLine)
++//
++//    val pluginsToCheck = freeArgs.drop(1)
++//        .map { File(it) }
++//        .map { IdeManager.getInstance().createIde(it) }
++//        .map { IdeDescriptor.ByInstance(it) }
++//        .flatMap { ideDescriptor ->
++//          Util
++//              .loadPluginFiles(pluginsToTestArg, ideDescriptor.ide.version)
++//              .map { PluginDescriptor.ByFile(it.first.pluginId ?: "<unknownId>", it.first.version ?: "<unknownVersion>", it.second) }
++//              .map { it to ideDescriptor }
++//        }
++//
++//    val results = VManager.verify(VParams(JdkDescriptor.ByFile(jdkDir), pluginsToCheck, options, Util.getExternalClassPath(commandLine)))
++//
++//    TeamCityVPrinter(tcLog, TeamCityVPrinter.GroupBy.parse(commandLine)).printResults(results)
++//    return 0
++//
++//    /*
++//    val results: MutableMap<UpdateInfo, MutableMap<IdeVersion, ProblemSet>> = hashMapOf()
++//
++//
++//    val brokenPlugins = ArrayList<Pair<UpdateInfo, Problem>>()
++//
++//
++//
++//    for (i in 1..freeArgs.size - 1) {
++//      val ideaDirectory = File(freeArgs[i])
++//      verifyIdeaDirectory(ideaDirectory)
++//
++//      var ide = Util.createIde(ideaDirectory, commandLine)
++//      Resolver.createIdeResolver(ide).use { ideResolver ->
++//
++//        val pluginFiles = Util.loadPluginFiles(pluginsToTestArg, ide.version)
++//
++//        for (pluginFile in pluginFiles) {
++//          try {
++//            val plugin = PluginCache.getInstance().createPlugin(pluginFile.second)
++//
++//            val text = "Verifying " + plugin.pluginId + ":" + plugin.pluginVersion + " against " + ide.version + "... "
++//            print(text)
++//            tc.message(text)
++//
++//            var problemSet: ProblemSet
++//            tc.blockOpen(plugin.pluginId).use {
++//              problemSet = Util.verify(plugin, ide, ideResolver, jdkDir, Util.getExternalClassPath(commandLine), options)
++//
++//              println(if (problemSet.isEmpty) "is OK" else "has " + problemSet.count() + " errors")
++//              problemSet.printProblems(System.out, "")
++//
++//              val updateInfo = UpdateInfo(plugin.pluginId, plugin.pluginName, plugin.pluginVersion)
++//
++//              results.getOrPut(updateInfo, { hashMapOf() }).put(ide.version, problemSet)
++//            }
++//
++//
++//            ide = ide.getExpandedIde(plugin)
++//
++//          } catch (e: Exception) {
++//
++//            brokenPlugins.add(Pair(pluginFile.first, VerificationProblem(e.message ?: e.javaClass.name, pluginFile.first.toString())))
++//
++//            val message = "failed to verify plugin " + pluginFile.first
++//            System.err.println(message)
++//            e.printStackTrace()
++//            tc.messageError(message, Util.getStackTrace(e))
++//          }
++//
++//        }
++//      }
++//    }
++//
++//    val pluginsProblems = mergeIdeResults(results)
++//    appendBrokenPluginProblems(pluginsProblems, brokenPlugins)
++//
++//    //TODO: get rid of it.
++//    val someIdeVersion = results.entries.iterator().next().value.entries.iterator().next().key
++//    val vResults = TeamCityUtil.convertOldResultsToNewResults(pluginsProblems, someIdeVersion)
++//    TeamCityVPrinter(tc, TeamCityVPrinter.GroupBy.parse(commandLine)).printResults(vResults)
++//
++//
++//    val problemsCnt = countTotalProblems(pluginsProblems)
++//
++//    val hasProblems = problemsCnt > 0
++//    println("Plugin compatibility " + if (hasProblems) "FAILED" else "OK")
++//    if (hasProblems) {
++//      tc.buildStatus(if (problemsCnt > 1) problemsCnt.toString() + " problems" else "1 problem")
++//    }
++//
++//    return if (hasProblems) 2 else 0
++//    */
++//  }
++//
++//}
+Index: verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckIdeCommand.kt
+===================================================================
+--- verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckIdeCommand.kt	
++++ verifier-cli/src/main/java/com/jetbrains/pluginverifier/commands/CheckIdeCommand.kt	
+@@ -0,0 +1,304 @@
++//package com.jetbrains.pluginverifier.commands
++//
++//import com.google.common.collect.*
++//import com.intellij.structure.domain.Ide
++//import com.intellij.structure.domain.IdeVersion
++//import com.intellij.structure.domain.Plugin
++//import com.intellij.structure.errors.IncorrectPluginException
++//import com.intellij.structure.resolvers.Resolver
++//import com.jetbrains.pluginverifier.api.*
++//import com.jetbrains.pluginverifier.format.UpdateInfo
++//import com.jetbrains.pluginverifier.location.ProblemLocation
++//import com.jetbrains.pluginverifier.misc.PluginCache
++//import com.jetbrains.pluginverifier.problems.BrokenPluginProblem
++//import com.jetbrains.pluginverifier.problems.NoCompatibleUpdatesProblem
++//import com.jetbrains.pluginverifier.problems.Problem
++//import com.jetbrains.pluginverifier.repository.RepositoryManager
++//import com.jetbrains.pluginverifier.results.ProblemSet
++//import com.jetbrains.pluginverifier.utils.*
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityLog
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityUtil
++//import com.jetbrains.pluginverifier.utils.teamcity.TeamCityVPrinter
++//import org.apache.commons.cli.CommandLine
++//import org.jdom2.JDOMException
++//import java.io.File
++//import java.io.IOException
++//import java.util.*
++//import java.util.function.Predicate
++//
++//data class Args(
++//    val myTc: TeamCityLog,
++//    val myOptions: VOptions,
++//    val myJdkDir: File,
++//    val myVerifierOptions: VOptions,
++//    val myExternalClassPath: Resolver,
++//    val myIde: Ide,
++//    val myActualUpdatesToCheck: List<UpdateInfo>,
++//    val myInitialIdsToCheck: List<String>,
++//    val myDumpBrokenPluginsFile: String?,
++//    val myReportFile: String?,
++//    val myCheckExcludedBuilds: Boolean,
++//    val myExcludedUpdatesFilter: Predicate<UpdateInfo>,
++//    val myResults: MutableMap<UpdateInfo, ProblemSet>,
++//    val myImportantUpdates: Set<UpdateInfo>,
++//    val myMissingUpdatesProblems: Multimap<Problem, UpdateInfo>,
++//    val mySaveResultsToXmlFile: File? = null,
++//    val myBrokenPluginsProblems: Multimap<Problem, ProblemLocation> = ArrayListMultimap.create()
++//)
++//
++//private object Helper {
++//
++//  /**
++//   * List of IntelliJ plugins which define some modules.
++//   * (e.g. plugin "org.jetbrains.plugins.ruby" defines "com.intellij.modules.ruby")
++//   */
++//  private val INTELLIJ_MODULES_PLUGIN_IDS = ImmutableList.of("org.jetbrains.plugins.ruby", "com.jetbrains.php", "org.jetbrains.android", "Pythonid", "PythonCore")
++//
++//
++//  @Throws(IOException::class, JDOMException::class)
++//  fun fillArguments(commandLine: CommandLine, freeArgs: List<String>): Args {
++//    if (freeArgs.isEmpty()) {
++//      throw RuntimeException("You have to specify IDE to check. For example: \"java -jar verifier.jar check-ide ~/EAPs/idea-IU-133.439\"")
++//    }
++//
++//    val ideToCheck = File(freeArgs[0])
++//    if (!ideToCheck.isDirectory) {
++//      throw RuntimeException("IDE home is not a directory: " + ideToCheck)
++//    }
++//
++//    val myTc = TeamCityLog.getInstance(commandLine)
++//    val myJdkDir = Util.getJdkDir(commandLine)
++//    val myVerifierOptions = VOptionsUtil.parseOpts(commandLine)
++//    val myExternalClassPath = Util.getExternalClassPath(commandLine)
++//    val myIde = Util.createIde(ideToCheck, commandLine)
++//
++//    val (checkAllBuilds, checkLastBuilds) = Util.extractPluginToCheckList(commandLine)
++//    val myInitialIdsToCheck = Util.concat(checkAllBuilds, checkLastBuilds)
++//
++//    var myActualUpdatesToCheck: MutableList<UpdateInfo> = updates(checkAllBuilds, checkLastBuilds, myIde.version)
++//
++//    val myDumpBrokenPluginsFile = commandLine.getOptionValue("d") //dump-broken-plugin-list
++//    val myReportFile = commandLine.getOptionValue("report")
++//
++//    val myExcludedPlugins: Multimap<String, String> = Util.getExcludedPlugins(commandLine)
++//    val myExcludedUpdatesFilter: Predicate<UpdateInfo> = Predicate { input -> !myExcludedPlugins.containsEntry(input.pluginId, input.version) }
++//
++//    val myMissingUpdatesProblems = fillMissingUpdatesProblems(myInitialIdsToCheck, myActualUpdatesToCheck, myExcludedUpdatesFilter, myIde.version)
++//
++//    //whether to check excluded builds or not
++//    val myCheckExcludedBuilds = myDumpBrokenPluginsFile != null || myReportFile != null
++//
++//    if (!myCheckExcludedBuilds || commandLine.hasOption("dce")) {
++//      //drop out excluded plugins and don't check them
++//      myActualUpdatesToCheck.filter { myExcludedUpdatesFilter.test(it) }
++//    }
++//
++//    println("The following updates will be checked: ${myActualUpdatesToCheck.joinToString()}")
++//
++//    //move important IntelliJ plugins to the beginning of check-list
++//    //(those plugins which contain defined IntelliJ module inside)
++//    myActualUpdatesToCheck = prepareUpdates(myActualUpdatesToCheck).toMutableList()
++//
++//    //the last versions of the plugins which define some intellij module.
++//    val myImportantUpdates = myActualUpdatesToCheck
++//        .filter { INTELLIJ_MODULES_PLUGIN_IDS.contains(it.pluginId) }
++//        .sortedByDescending { it.updateId ?: -1 }
++//        .distinctBy { it.pluginId }
++//        .toSet()
++//
++//    val mySaveResultsToXmlFile: File?
++//    if (commandLine.hasOption("xr")) {
++//      mySaveResultsToXmlFile = File(commandLine.getOptionValue("xr"))
++//    } else {
++//      mySaveResultsToXmlFile = null
++//    }
++//
++//    val myResults = HashMap<UpdateInfo, ProblemSet>()
++//    return Args(
++//        myTc,
++//        VOptionsUtil.parseOpts(commandLine),
++//        myJdkDir,
++//        myVerifierOptions,
++//        myExternalClassPath,
++//        myIde,
++//        myActualUpdatesToCheck,
++//        myInitialIdsToCheck,
++//        myDumpBrokenPluginsFile,
++//        myReportFile,
++//        myCheckExcludedBuilds,
++//        myExcludedUpdatesFilter,
++//        myResults,
++//        myImportantUpdates,
++//        myMissingUpdatesProblems,
++//        mySaveResultsToXmlFile
++//    )
++//  }
++//
++//  private fun updates(checkAllBuilds: List<String>, checkLastBuilds: List<String>, ideVersion: IdeVersion): MutableList<UpdateInfo> {
++//    if (checkAllBuilds.isEmpty() && checkLastBuilds.isEmpty()) {
++//      return RepositoryManager.getInstance().getLastCompatibleUpdates(ideVersion)
++//    } else {
++//      val myActualUpdatesToCheck: MutableList<UpdateInfo> = arrayListOf()
++//
++//      checkAllBuilds.forEach {
++//        myActualUpdatesToCheck.addAll(RepositoryManager.getInstance().getAllCompatibleUpdatesOfPlugin(ideVersion, it))
++//      }
++//
++//      checkLastBuilds.distinct().map {
++//        RepositoryManager.getInstance()
++//            .getAllCompatibleUpdatesOfPlugin(ideVersion, it)
++//            .sortedByDescending { it.updateId ?: -1 }
++//            .firstOrNull()
++//      }.filterNotNull().forEach { myActualUpdatesToCheck.add(it) }
++//
++//      return myActualUpdatesToCheck
++//    }
++//  }
++//
++//
++//  private fun getUpdateCompatibleWithCommunityEdition(pluginId: String, version: IdeVersion): UpdateInfo? {
++//    val ideVersion = version.asString()
++//    if (ideVersion.startsWith("IU-")) {
++//      val communityVersion = "IC-" + StringUtil.trimStart(ideVersion, "IU-")
++//      try {
++//        return RepositoryManager.getInstance().getLastCompatibleUpdateOfPlugin(IdeVersion.createIdeVersion(communityVersion), pluginId)
++//      } catch (e: Exception) {
++//        return null
++//      }
++//
++//    }
++//    return null
++//  }
++//
++//  private fun fillMissingUpdatesProblems(myInitialIdsToCheck: List<String>,
++//                                         myActualUpdatesToCheck: MutableList<UpdateInfo>,
++//                                         myExcludedUpdatesFilter: Predicate<UpdateInfo>,
++//                                         version: IdeVersion): Multimap<Problem, UpdateInfo> {
++//    val myMissingUpdatesProblems: Multimap<Problem, UpdateInfo> = ArrayListMultimap.create()
++//
++//    val existing = RepositoryManager.getInstance().getLastCompatibleUpdates(version).filter { myExcludedUpdatesFilter.test(it) }.map { it.pluginId }.distinct().toSet()
++//
++//    myInitialIdsToCheck.filterNot { existing.contains(it) }.forEach { pluginId ->
++//      //this pluginId doesn't have a build compatible with the IDE version.
++//
++//      val missingUpdate = UpdateInfo(pluginId, pluginId, "no compatible update")
++//
++//      val buildForCommunity = getUpdateCompatibleWithCommunityEdition(pluginId, version)
++//      if (buildForCommunity != null) {
++//        val details = "\nNote: there is an update (#" + buildForCommunity.updateId + ") compatible with IDEA Community Edition, " +
++//            "\nbut the Plugin repository does not offer to install it if you run the IDEA Ultimate" +
++//            "\nThis update has been checked on API compatibility problems too. The present problems (if any) are about it."
++//        myMissingUpdatesProblems.put(NoCompatibleUpdatesProblem(pluginId, version.asString(), details), missingUpdate)
++//
++//        //check the community build instead
++//        myActualUpdatesToCheck.add(buildForCommunity)
++//
++//      } else {
++//        myMissingUpdatesProblems.put(NoCompatibleUpdatesProblem(pluginId, version.asString(), ""), missingUpdate)
++//      }
++//    }
++//    return myMissingUpdatesProblems
++//  }
++//
++//
++//  private fun prepareUpdates(updates: List<UpdateInfo>): List<UpdateInfo> {
++//    val important = ArrayList<UpdateInfo>()
++//    val notImportant = ArrayList<UpdateInfo>()
++//    for (update in updates) {
++//      val pluginId = update.pluginId
++//      if (INTELLIJ_MODULES_PLUGIN_IDS.contains(pluginId)) {
++//        important.add(update)
++//      } else {
++//        notImportant.add(update)
++//      }
++//    }
++//    important.addAll(notImportant)
++//    return important
++//  }
++//
++//}
++//
++//class CheckIdeCommand : VerifierCommand("check-ide") {
++//
++//
++//  @Throws(Exception::class)
++//  override fun execute(commandLine: CommandLine, freeArgs: List<String>): Int {
++//    val args = Helper.fillArguments(commandLine, freeArgs)
++//    return Impl(args).execute()
++//  }
++//
++//
++//}
++//
++//class Impl(val args: Args) {
++//
++//  fun execute(): Int {
++//    val ideDescriptor = IdeDescriptor.ByInstance(args.myIde)
++//    val pluginsToCheck = args.myActualUpdatesToCheck.map { PluginDescriptor.ByUpdateInfo(it) }.map { it to ideDescriptor }
++//    val vParams = VParams(JdkDescriptor.ByFile(args.myJdkDir), pluginsToCheck, args.myOptions, args.myExternalClassPath)
++//    val results = VManager.verify(vParams)
++//
++//
++//    if (args.mySaveResultsToXmlFile != null) {
++//      Util.saveResultsToXml(args.mySaveResultsToXmlFile, args.myIde.version, args.myResults)
++//    }
++//
++//    //if all the builds were checked (including excluded builds from brokenPlugins.txt)
++//    if (args.myCheckExcludedBuilds) {
++//
++//      if (args.myDumpBrokenPluginsFile != null) {
++//        Util.dumbBrokenPluginsList(args.myDumpBrokenPluginsFile, args.myActualUpdatesToCheck.filter { args.myResults.containsKey(it) && !args.myResults[it]!!.isEmpty })
++//      }
++//
++//      if (args.myReportFile != null) {
++//        HtmlReportBuilder.build(File(args.myReportFile), args.myIde.version, args.myExcludedUpdatesFilter, args.myResults)
++//      }
++//    }
++//
++//    val myResults = args.myResults.filterKeys { args.myExcludedUpdatesFilter.test(it) }
++//
++//    val vResults = TeamCityUtil.convertOldResultsToNewResults(myResults, args.myIde.version)
++//    TeamCityVPrinter(args.myTc, TeamCityVPrinter.GroupBy.BY_PLUGIN).printResults(vResults)
++//
++//    var totalProblemsCnt = 0 //TODO: printMissingAndIncorrectPlugins(args)
++//
++//    val allProblems = myResults.values.flatMap { it.allProblems }.distinct()
++//
++//    totalProblemsCnt += allProblems.size
++//
++//    //-----------------------------PRINT CHECK STATUS----------------------------------------
++//
++//    if (totalProblemsCnt > 0) {
++//      args.myTc.buildStatusFailure("IDE " + args.myIde.version + " has " + totalProblemsCnt + StringUtil.pluralize(" problem", totalProblemsCnt))
++//      System.out.printf("IDE %s has %d problems", args.myIde.version, totalProblemsCnt)
++//      return 2
++//    } else {
++//      args.myTc.buildStatusSuccess("IDE " + args.myIde.version + " has no broken API problems!")
++//    }
++//
++//    return 0
++//  }
++//
++///*
++//  private fun printMissingAndIncorrectPlugins(args: Args): Int {
++//    if (args.myTc == TeamCityLog.NULL_LOG) return 0
++//    val printer = TeamCityVPrinter(args.myTc!!, TeamCityVPrinter.GroupBy.BY_PLUGIN)
++//
++//    val ideDescriptor = IdeDescriptor.ByVersion(args.myIde!!.version)
++//
++//    val broken = ArrayList<VResult>()
++//    args.myBrokenPluginsProblems.entries().forEach { it -> broken.add(VResult.BadPlugin(PluginDescriptor.ByUpdateInfo(it.value), ideDescriptor, it.key.description)) }
++//    val brokens = VResults(broken)
++//
++//    val missing = ArrayList<VResult>()
++//    myMissingUpdatesProblems.entries().forEach { it -> missing.add(VResult.BadPlugin(PluginDescriptor.ByUpdateInfo(it.value), ideDescriptor, it.key.description)) }
++//    val missings = VResults(missing)
++//
++//    printer.printResults(brokens)
++//    printer.printResults(missings)
++//    return myBrokenPluginsProblems.keySet().size + myMissingUpdatesProblems.keySet().size
++//  }
++//*/
++//
++//
++//}
+\ No newline at end of file

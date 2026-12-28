@@ -1,0 +1,32 @@
+Index: verifier-results/src/main/kotlin/com/jetbrains/pluginverifier/api/VResults.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+--- verifier-results/src/main/kotlin/com/jetbrains/pluginverifier/api/VResults.kt	(date 1470835454000)
++++ verifier-results/src/main/kotlin/com/jetbrains/pluginverifier/api/VResults.kt	(revision )
+@@ -4,8 +4,11 @@
+ import com.google.gson.annotations.SerializedName
+ import com.jetbrains.pluginverifier.dependencies.DependenciesGraph
+ import com.jetbrains.pluginverifier.location.ProblemLocation
++import com.jetbrains.pluginverifier.persistence.GsonHolder
+ import com.jetbrains.pluginverifier.problems.Problem
+ import com.jetbrains.pluginverifier.warnings.Warning
++import org.jgrapht.ext.JGraphModelAdapter
++import java.io.File
+ 
+ /**
+  * @author Sergey Patrikeev
+@@ -62,3 +65,11 @@
+ }
+ 
+ 
++fun main(args: Array<String>) {
++  val json = GsonHolder.GSON.fromJson(File("a.json").readText(), VResults::class.java)
++  println(json)
++  val dependenciesGraph = (json.results[0] as VResult.Problems).dependenciesGraph
++
++  JGraphModelAdapter()
++
++}
+\ No newline at end of file
