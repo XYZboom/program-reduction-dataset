@@ -102,21 +102,35 @@ bad = '/opt/ecj/ecj-3.26.0.jar'
 good = '/opt/ecj/ecj-3.36.0.jar'
 p = subprocess.Popen(['java','-Xmx1g','-jar',bad,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outb',src],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+need = [
+    'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding.isProperType(ParameterizedTypeBinding.java:1017)',
+    'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding.isProperType(TypeVariableBinding.java:629)',
+]
+found = False
+matches = 0
 try:
-    time.sleep(5)
-    if p.poll() is not None:
-        sys.exit(1)
-    st = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True, timeout=20).stdout
-    p.kill(); p.wait()
-    need = [
-        'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding.isProperType(ParameterizedTypeBinding.java:1017)',
-        'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding.isProperType(TypeVariableBinding.java:629)',
-    ]
-    if not all(s in st for s in need) or st.count('isProperType') < 20:
+    for _ in range(20):
+        time.sleep(1)
+        if p.poll() is not None:
+            break
+        try:
+            st = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True, timeout=20).stdout or ''
+        except subprocess.TimeoutExpired:
+            st = ''
+        ok = all(s in st for s in need) and st.count('isProperType') >= 20
+        if ok:
+            matches += 1
+            if matches >= 2:
+                found = True
+                break
+        else:
+            matches = 0
+    if not found or p.poll() is not None:
         sys.exit(1)
 finally:
     if p.poll() is None:
-        p.kill(); p.wait()
+        p.kill()
+    p.wait()
 try:
     r = subprocess.run(['java','-Xmx1g','-jar',good,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outg',src],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
@@ -126,6 +140,7 @@ if b'Internal compiler error' in (r.stderr or b''):
     sys.exit(1)
 sys.exit(0)
 PY
+
 PREDICT_ORACLE_EOF
   bash r.sh seed.java
 }
