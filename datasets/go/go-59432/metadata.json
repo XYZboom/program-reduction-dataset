@@ -376,7 +376,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "dd7285d71f106db68668b32b9a8c1eae82cfc2c6e51bb00fa2eddee3fc11b398",
+    "canonical_sha256": "67921b64d9b708c474c9ca31e786bc8a285e41007985bde32c88b41d3a873938",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for go#59432 (producer-side)",
     "upstream_path": "go#59432",
@@ -391,7 +391,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "dd7285d71f106db68668b32b9a8c1eae82cfc2c6e51bb00fa2eddee3fc11b398",
+    "predict.sh": "67921b64d9b708c474c9ca31e786bc8a285e41007985bde32c88b41d3a873938",
     "input/seed/cmd/star-tex/main_test.go": "0544937fdc070eecce06799330fa1b310c65cfe1c27fbee4913f68b4dc1f9c45",
     "input/seed/.builds/freebsd.yml": "2c4a950fae21355cc0922605410c8734219c5e68b1f1b093494cafe8d2cf3a5b",
     "input/seed/.builds/linux.yml": "22f1a5e61da20e0eb638815cb449cce07ac5217a804eb2ce28cf10347b128a18",

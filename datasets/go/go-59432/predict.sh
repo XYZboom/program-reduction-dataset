@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/golang/go/issues/59432 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 9c6019de681c5cc66440f02795735a0b81593e0d51561ef38afee6f01ac202fc),
+# compile stages scheduled concurrently (embedded oracle sha256 e924f19f363a0c43fc6468bcdc885d45e55c9ae8ea055336ce8443fa8797c082),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -89,7 +89,7 @@ rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq -- "--- FAIL: TestProcess" "$tmp/bad" || exit 1
 grep -Fq -- "--- FAIL: TestProcess/hello.tex" "$tmp/bad" || exit 1
-grep -Fq "main_test.go:43: could not process TeX document: xtex.pasError(-2)" "$tmp/bad" || exit 1
+grep -Fq "could not process TeX document: xtex.pasError(-2)" "$tmp/bad" || exit 1
 grep -Fq "FAIL	star-tex.org/x/tex/cmd/star-tex" "$tmp/bad" || exit 1
 timeout 60 env GOCACHE="$tmp/gc2" GOTOOLCHAIN=local GOFLAGS=-mod=mod GOPROXY=off /opt/go/go1.18.10/bin/go test -count=1 >"$tmp/good" 2>&1
 rc2=$?

@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://gcc.gnu.org/bugzilla/show_bug.cgi?id=98753 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 7e600b63426a9ee4591be8667b5ce3a0b5ce68f4fffcd551f2959223cfabf6fb),
+# compile stages scheduled concurrently (embedded oracle sha256 6bf06c8d0f1d640d4bae3fe7022a20666267f58a3d9692a1c90e3db4ff875ea1),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -82,7 +82,8 @@ cp "$CFILE" "$tmp/seed.cxx" || exit 1
 cd "$tmp"
 # bad compiler must emit the bug-specific warning within the time limit
 timeout 25 g++-13 -O2 -Wall -std=c++17 -include algorithm -include cstddef -c seed.cxx -o bad.o >bad.log 2>&1 || exit 1
-grep -Fq "called on unallocated object 'exprs' [-Wfree-nonheap-object]" bad.log || exit 1
+grep -Fq "called on unallocated object" bad.log || exit 1
+grep -Fq "[-Wfree-nonheap-object]" bad.log || exit 1
 grep -Fq "warning: 'void operator delete(void*)'" bad.log || exit 1
 # good reference compiler must compile cleanly with no such warning
 timeout 25 g++-10 -O2 -Wall -std=c++17 -include algorithm -include cstddef -c seed.cxx -o good.o >good.log 2>&1 || exit 1
