@@ -82,7 +82,7 @@ while [ "$seed" != "/" ] && [ ! -f "$seed/cppfront.cpp" ]; do seed=$(dirname "$s
 seed=$(cd "$seed" && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
-timeout -s INT 12 gdb -q -batch \
+timeout -s INT 8 gdb -q -batch \
   -ex 'set pagination off' -ex 'set confirm off' \
   -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' \
   --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" \
