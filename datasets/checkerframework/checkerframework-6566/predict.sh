@@ -88,6 +88,22 @@ JAVA17="${JAVA17:-/usr/lib/jvm/java-17-openjdk-amd64}"
 CF_BAD="${CF_BAD:-/opt/cf/3.43.0/checker-framework-3.43.0}"
 CF_GOOD="${CF_GOOD:-/opt/cf/4.5.0/checker-framework-4.5.0}"
 mkdir -p "$tmp/o_bad" "$tmp/wpi_bad" "$tmp/o_good" "$tmp/wpi_good"
+find_javac_desc() {
+  local root="$1" c
+  for c in $(pgrep -P "$root" 2>/dev/null); do
+    if tr '\0' ' ' < "/proc/$c/cmdline" 2>/dev/null | grep -q 'com\.sun\.tools\.javac\.Main'; then
+      echo "$c"
+      return 0
+    fi
+    find_javac_desc "$c" && return 0
+  done
+  return 1
+}
+kill_tree() {
+  local root="$1" c
+  for c in $(pgrep -P "$root" 2>/dev/null); do kill_tree "$c"; done
+  kill -9 "$root" 2>/dev/null || true
+}
 LC_ALL=C LANG=C JAVA_HOME="$JAVA11" PATH="$JAVA11/bin:$PATH" timeout 45 \
   "$CF_BAD/checker/bin/javac" \
   -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
@@ -95,14 +111,27 @@ LC_ALL=C LANG=C JAVA_HOME="$JAVA11" PATH="$JAVA11/bin:$PATH" timeout 45 \
   -AshowPrefixInWarningMessages -AdisableReturnsReceiver -J-Xmx2G \
   -d "$tmp/o_bad" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
 p=$!
-sleep 10
-jp=$(ps -eo pid,args | awk '/com.sun.tools.javac.Main/ && !/awk/ {print $1; exit}')
-[ -n "$jp" ] || { kill "$p" 2>/dev/null || true; exit 1; }
-"$JAVA11/bin/jstack" "$jp" >"$tmp/bad.stack" 2>&1 || true
-grep -Fq 'MustCallInference.runInference' "$tmp/bad.stack" || { kill "$p" 2>/dev/null || true; exit 1; }
-wait "$p"; brc=$?
-[ "$brc" -eq 124 ] || exit 1
-LC_ALL=C LANG=C JAVA_HOME="$JAVA17" PATH="$JAVA17/bin:$PATH" timeout 180 \
+found=0
+matches=0
+for i in $(seq 1 30); do
+  sleep 1
+  if ! kill -0 "$p" 2>/dev/null; then break; fi
+  jp="$(find_javac_desc "$p" || true)"
+  [ -n "$jp" ] || continue
+  "$JAVA11/bin/jstack" "$jp" >"$tmp/bad.stack" 2>&1 || true
+  if grep -Fq 'MustCallInference.runInference' "$tmp/bad.stack"; then
+    matches=$((matches + 1))
+    if [ "$matches" -ge 2 ]; then found=1; break; fi
+  else
+    matches=0
+  fi
+done
+if [ "$found" -ne 1 ] || ! kill -0 "$p" 2>/dev/null; then
+  kill_tree "$p"; wait "$p" 2>/dev/null || true
+  exit 1
+fi
+kill_tree "$p"; wait "$p" 2>/dev/null || true
+LC_ALL=C LANG=C JAVA_HOME="$JAVA17" PATH="$JAVA17/bin:$PATH" timeout 90 \
   "$CF_GOOD/checker/bin/javac" \
   -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
   -Adetailedmsgtext -Ainfer=ajava -Aajava="$tmp/wpi_good" -Awarns \
@@ -112,6 +141,7 @@ grc=$?
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o_good" -type f -name '*.class' | grep -q . || exit 1
 exit 0
+
 PREDICT_ORACLE_EOF
   bash r.sh seed
 }
