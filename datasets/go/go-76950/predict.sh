@@ -83,7 +83,13 @@ grep -Fq "cmd/compile/internal/ssa.(*worklist).propagate" "$tmp/bad" || exit 1
 grep -Fq "cmd/compile/internal/ssa.sccp(" "$tmp/bad" || exit 1
 grep -Fq "runtime error: index out of range [-157]" "$tmp/bad" || exit 1
 timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$tmp/gc" GOFLAGS= /opt/go/go1.27.5/bin/go build -o /dev/null cand.go >"$tmp/good" 2>&1
+grc=$?
+[ "$grc" -ne 124 ] || exit 1
+[ "$grc" -ne 127 ] || exit 1
 if grep -Fq "internal compiler error" "$tmp/good"; then exit 1; fi
+if [ "$grc" -ne 0 ]; then
+  grep -Fq "function main is undeclared" "$tmp/good" || exit 1
+fi
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed.go
