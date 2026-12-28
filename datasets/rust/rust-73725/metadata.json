@@ -5,7 +5,7 @@
   "language": "rust",
   "defect_class": "hang",
   "image": "program-reduction/toolchain-rustc-compilers:latest",
-  "image_id": "sha256:fb34cfebf7e782b35903735631454ee4a4782fd5748224fbf5d77083e44215ac",
+  "image_id": "sha256:21ac0a205bb345034226a49a581ad42d519b731df69c97536ecb9b97e4790824",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",
@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "2bd9d0dc0377b9de91de028c7e2755a9a6832c26cc2556eafad8a2f7f28cdb45",
+    "canonical_sha256": "7ce6ebad21a7a27bfe52fb0307e3582720ef9aef51c0a8360ea1dc36c0c86176",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#73725 (producer-side)",
     "upstream_path": "rust#73725",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "2bd9d0dc0377b9de91de028c7e2755a9a6832c26cc2556eafad8a2f7f28cdb45",
+    "predict.sh": "7ce6ebad21a7a27bfe52fb0307e3582720ef9aef51c0a8360ea1dc36c0c86176",
     "input/seed.rs": "cafea01da33047f738a220f29c48e453fea1b21f80d4210d617096aa683ee0c8"
   }
 }

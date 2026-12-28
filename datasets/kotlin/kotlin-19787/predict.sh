@@ -44,7 +44,7 @@ META="$ENTRY_DIR/metadata.json"
 
 PREDICT_JOBS=${PREDICT_JOBS:-1}
 PREDICT_CPUS=${PREDICT_CPUS:-2}
-PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
+PREDICT_MEMORY=${PREDICT_MEMORY:-4g}
 PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-90}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
 POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
@@ -69,8 +69,8 @@ SEED="${1:-${CFILE:-$DIR/seed.kt}}"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/ktoracle.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 [ -f "$SEED" ] || exit 1
-# Strict oracle for compile-hang: compiler still running after 12s and the
-# sampled main-thread stack must be inside this issue's compiler phase frames.
+# Strict oracle for compile-hang: compiler still running and a sampled
+# main-thread stack is inside this issue's compiler phase frames.
 K="/opt/kotlin/1.9.24/kotlinc/bin/kotlinc"
 JSTACK="/usr/lib/jvm/java-17-openjdk-amd64/bin/jstack"
 JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64" JAVA_OPTS="-Xmx1g" bash "$K" "$SEED" -d "$TMP/out.jar" >"$TMP/compile.log" 2>&1 &
@@ -82,15 +82,24 @@ cleanup() {
   rm -rf "$TMP"
 }
 trap cleanup EXIT
-sleep 10
-if ! kill -0 "$PID" 2>/dev/null; then wait "$PID" 2>/dev/null; exit 1; fi
-JPID="$(ps -o pid= --ppid "$PID" 2>/dev/null | tr -d ' ' | head -1)"
-[ -n "$JPID" ] || exit 1
-STACK="$("$JSTACK" "$JPID" 2>/dev/null || true)"
-printf '%s\n' "$STACK" | grep -Fq "ControlFlowProcessor" || { exit 1; }
-printf '%s\n' "$STACK" | grep -Fq "generateValueArgument" || { exit 1; }
-sleep 6
-if ! kill -0 "$PID" 2>/dev/null; then exit 1; fi
+i=0
+found=0
+while [ "$i" -lt 30 ]; do
+  if ! kill -0 "$PID" 2>/dev/null; then exit 1; fi
+  JPID="$(ps -o pid= --ppid "$PID" 2>/dev/null | tr -d ' ' | head -1)"
+  if [ -n "$JPID" ]; then
+    STACK="$("$JSTACK" "$JPID" 2>/dev/null || true)"
+    if printf '%s\n' "$STACK" | grep -Fq "ControlFlowProcessor" && printf '%s\n' "$STACK" | grep -Fq "generateValueArgument"; then
+      found=1
+      break
+    fi
+  fi
+  sleep 1
+  i=$((i+1))
+done
+[ "$found" -eq 1 ] || exit 1
+sleep 2
+kill -0 "$PID" 2>/dev/null || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed.kt

@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "a7f8e9d2e8769ac18ceee5cde6baa3f42f503b551be9fc8bafd2d5a555ec7b50",
+    "canonical_sha256": "dea0700102268d395d5797248ce67c376df23967b4009099ef258886a88100c4",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for KT-19787 (producer-side)",
     "upstream_path": "KT-19787",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "a7f8e9d2e8769ac18ceee5cde6baa3f42f503b551be9fc8bafd2d5a555ec7b50",
+    "predict.sh": "dea0700102268d395d5797248ce67c376df23967b4009099ef258886a88100c4",
     "input/seed.kt": "e09f846826d9abf6d02a55763f075d99350865aab95129029e61b2c8464fe623"
   }
 }

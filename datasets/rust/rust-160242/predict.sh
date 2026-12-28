@@ -84,6 +84,16 @@ embassy-time = "0.5.1"
 embedded-io-async = "0.7.0"
 heapless = "0.9.3"
 EOF
+mkdir -p "$TMP/.cargo"
+cp "$HERE/Cargo.lock" "$TMP/Cargo.lock" || exit 1
+cp -r "$HERE/vendor" "$TMP/vendor" || exit 1
+cat > "$TMP/.cargo/config" <<'EOF2'
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor"
+EOF2
 ( cd "$TMP" && timeout 180 cargo +nightly-2026-08-01 build --offline >"$TMP/log" 2>&1 )
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
@@ -203,6 +213,7 @@ judge_in_pool() {
   mkdir -p "$dir" "$pool_dir"
   cp "$candidate" "$pool_dir/seed.rs" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
+  for x in Cargo.toml Cargo.lock vendor; do if [ -e "$ENTRY_DIR/input/$x" ]; then cp -r "$ENTRY_DIR/input/$x" "$pool_dir/" || return 125; fi; done
 
   local start end code
   start=$(date +%s%N)
@@ -233,6 +244,7 @@ judge_in_fresh_container() {
   mkdir -p "$dir"
   cp "$candidate" "$dir/seed.rs" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
+  for x in Cargo.toml Cargo.lock vendor; do if [ -e "$ENTRY_DIR/input/$x" ]; then cp -r "$ENTRY_DIR/input/$x" "$dir/" || return 125; fi; done
 
   local container="predict-${label}-$$"
   local start end code

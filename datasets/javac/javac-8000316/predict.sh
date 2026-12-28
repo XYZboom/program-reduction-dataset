@@ -209,6 +209,7 @@ judge_in_pool() {
   mkdir -p "$dir" "$pool_dir"
   cp "$candidate" "$pool_dir/seed.java" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
+  if [ -d "$ENTRY_DIR/input/support" ]; then cp -r "$ENTRY_DIR/input/support" "$pool_dir/" || return 125; fi
 
   local start end code
   start=$(date +%s%N)
@@ -239,6 +240,7 @@ judge_in_fresh_container() {
   mkdir -p "$dir"
   cp "$candidate" "$dir/seed.java" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
+  if [ -d "$ENTRY_DIR/input/support" ]; then cp -r "$ENTRY_DIR/input/support" "$dir/" || return 125; fi
 
   local container="predict-${label}-$$"
   local start end code

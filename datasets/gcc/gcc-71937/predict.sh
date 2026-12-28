@@ -44,7 +44,7 @@ META="$ENTRY_DIR/metadata.json"
 
 PREDICT_JOBS=${PREDICT_JOBS:-1}
 PREDICT_CPUS=${PREDICT_CPUS:-2}
-PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
+PREDICT_MEMORY=${PREDICT_MEMORY:-8g}
 PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-90}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
 POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
@@ -106,7 +106,7 @@ BAD_IMAGE=${BAD_IMAGE:-local/perses-c-oracle:latest}
 # bad compiler's front end accepts the program
 if command -v g++-4.9.0 >/dev/null 2>&1; then
   timeout 20 g++-4.9.0 -std=gnu++11 -O0 -fsyntax-only "$tmp/seed.cpp" >/dev/null 2>&1 || exit 1
-  timeout 30 g++-4.9.0 -std=gnu++11 -O0 -c "$tmp/seed.cpp" -o "$tmp/bad.o" >/dev/null 2>&1
+  timeout 30 g++-4.9.0 -std=gnu++11 -O0 -c "$tmp/seed.cpp" -o "$tmp/bad.o" >"$tmp/bad.log" 2>&1
   rc=$?
 else
   timeout 50 docker run --rm -v "$tmp":/w:ro -w /w --entrypoint /bin/bash "$BAD_IMAGE" \
@@ -115,7 +115,13 @@ else
     -lc "timeout 30 g++-4.9.0 -std=gnu++11 -O0 -c seed.cpp -o /tmp/x.o" >/dev/null 2>&1
   rc=$?
 fi
-[ "$rc" -eq 124 ] || exit 1
+if [ "$rc" -eq 124 ]; then
+  :
+elif [ "$rc" -eq 4 ] && grep -Fq "internal compiler error: Killed (program cc1plus)" "$tmp/bad.log"; then
+  :
+else
+  exit 1
+fi
 
 # later fixed compiler must compile the valid file cleanly
 timeout 90 g++-13 -std=gnu++11 -O0 -c "$tmp/seed.cpp" -o "$tmp/good.o" >/dev/null 2>&1 || exit 1

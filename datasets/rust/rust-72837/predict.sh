@@ -199,6 +199,7 @@ judge_in_pool() {
   mkdir -p "$dir" "$pool_dir"
   cp "$candidate" "$pool_dir/seed.rs" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
+  for x in Cargo.toml Cargo.lock vendor; do if [ -e "$ENTRY_DIR/input/$x" ]; then cp -r "$ENTRY_DIR/input/$x" "$pool_dir/" || return 125; fi; done
 
   local start end code
   start=$(date +%s%N)
@@ -229,6 +230,7 @@ judge_in_fresh_container() {
   mkdir -p "$dir"
   cp "$candidate" "$dir/seed.rs" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
+  for x in Cargo.toml Cargo.lock vendor; do if [ -e "$ENTRY_DIR/input/$x" ]; then cp -r "$ENTRY_DIR/input/$x" "$dir/" || return 125; fi; done
 
   local container="predict-${label}-$$"
   local start end code

@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "fad7b8008f841e3ca5ebfbcca2a790fcdb8856e68ed29d19e6ce95d85d31fbed",
+    "canonical_sha256": "b8d7d5f348f6ff6cb61b4a6c5890202f5807df25ee19461368e27f76108adc66",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for JDK-8000316 (producer-side)",
     "upstream_path": "JDK-8000316",
@@ -49,7 +49,25 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "fad7b8008f841e3ca5ebfbcca2a790fcdb8856e68ed29d19e6ce95d85d31fbed",
-    "input/seed.java": "46952f480352d64787c7ea734d8ca7f1ff37f16be45644d7723e931df2b20077"
+    "predict.sh": "b8d7d5f348f6ff6cb61b4a6c5890202f5807df25ee19461368e27f76108adc66",
+    "input/seed.java": "46952f480352d64787c7ea734d8ca7f1ff37f16be45644d7723e931df2b20077",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain4.java": "666d84f029cbd06975e3df52df5607389c4e4b1969789e61391f9485e0007dab",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain11.java": "23b2afa3ed75275cec6bdb63e7921ffb85afe140f35ba337ab3b1aaa4e10cb6f",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain5.java": "c5227f7db77010ebcc5c2f1f413c4e67372a36e8854c34a757bf480459396b9d",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Level.java": "75aa57f131ca9c2198ba095028bf750e216ef49ff7747d8ee0843ddd3b66b1df",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain6.java": "ea6b27a9fc42b7c58931c27a8352179daf6a90c81edadb0a2e7048b43968982d",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/TopLevel.java": "ae51898560ee5d58f184df51beb87237422a08094472a06c386189a076685d3a",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Main.java": "14a478db61146a91cb4206a832871658d5b309bd0e7a20f535932b9c5f108f1d",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain14.java": "41e9424f4d5f1db060b39dcbc3f5359d341fa956aa93998cf72bdb36eee20eff",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain13.java": "4aef8fe43570b92bf701bc767b7c9d2728056bacc56f0af5e5739bb060e7428b",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain1.java": "4dae2d27f70c68dd0b8b281cc190dcd978c33d4f95ca8e5caf605e3e0158e53b",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain9.java": "fbf3436d6b7abd1de82cf5e5119bb09d70b40fc8fd5dddc41745d44e5b1242b8",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain12.java": "217a67ed152dfa9c6c5ecbb3d84ca1fc46adf8bf85a1c21673f9cd218500f620",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain7.java": "891f630b07e3d0c918ea053fca0b67bd614d6ba0e07636b761d05d057a4d2358",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain8.java": "ed22b1e6dc782295d5934433d6728c1b4d47e0b40c2aa58e74426d06ac636317",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain3.java": "60682a70c9b7fbfabfb5946860e9f467aeed38e797657d81c429b2f1f4b1392c",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain10.java": "58a8c1577ec7c8804aaa677512d998a0c0a27801213712ad57c83d1277916eac",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain2.java": "b173e511634f52daa097fb9e8b6c9a6abd483bf819dcfa56b38b670d2da69427",
+    "input/support/src/oracle/jsr335/linkage/rec0/anonymous64/Chain0.java": "36df88a7da6221c4c21f11b96676ec79d41cbfac4d8ef1e24b983e1fefb09f5e"
   }
 }

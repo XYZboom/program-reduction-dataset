@@ -5,7 +5,7 @@
   "language": "rust",
   "defect_class": "compiler-ice",
   "image": "program-reduction/toolchain-rustc-compilers:latest",
-  "image_id": "sha256:fb34cfebf7e782b35903735631454ee4a4782fd5748224fbf5d77083e44215ac",
+  "image_id": "sha256:21ac0a205bb345034226a49a581ad42d519b731df69c97536ecb9b97e4790824",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",
