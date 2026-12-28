@@ -1,0 +1,55 @@
+{
+  "entry_id": "gcc-69459",
+  "compiler": "gcc",
+  "bug_id": "69459",
+  "language": "c",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-c-cpp:latest",
+  "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://gcc.gnu.org/bugzilla",
+    "path": "gcc-pr69459",
+    "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=69459; reproducer extracted from report, verified in program-reduction/toolchain-c-cpp with gcc-5.2.0 (bad) / gcc-7.1.0 (good)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.c"
+    ],
+    "primary": "input/seed.c",
+    "sha256": {
+      "input/seed.c": "682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "f93f806742b4cb4bc0c590a3944715f0cce1ff94ec8d63301c3f474da3ddd290",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for gcc-pr69459 (producer-side)",
+    "upstream_path": "gcc-pr69459",
+    "upstream_note": "Bug 69459 attachment 37455 xxx.c (original testcase, 25211 bytes, 15029 cl100k_base tokens, sha256 682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85). Vector arithmetic wrong code on x86_64; also reproduces with gcc-5.1.0, fixed by gcc-7.1.0.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "gcc-5.2.0 -O2 prints wrong checksum 8350a6010eb5c18f (rc 0); gcc-7.1.0 -O2 prints correct 6350a601180c1a2e.",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "f93f806742b4cb4bc0c590a3944715f0cce1ff94ec8d63301c3f474da3ddd290",
+    "input/seed.c": "682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85"
+  }
+}
