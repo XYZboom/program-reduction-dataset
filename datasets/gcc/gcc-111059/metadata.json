@@ -1,0 +1,55 @@
+{
+  "entry_id": "gcc-111059",
+  "compiler": "gcc",
+  "bug_id": "111059",
+  "language": "c",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/toolchain-c-cpp:latest",
+  "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-unknown-c",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://gcc.gnu.org/bugzilla",
+    "path": "gcc-pr111059",
+    "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=111059; reproducer extracted from the report, verified with gcc-13.3.0 (bad), clang-18 reference"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.c"
+    ],
+    "primary": "input/seed.c",
+    "sha256": {
+      "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "79ec16f631803541fca625dc0e5b72fc9bbf6eb3270b18ab4e5b92c89c6d9872",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for gcc-pr111059 (producer-side)",
+    "upstream_path": "gcc-pr111059",
+    "upstream_note": "Bug 111059 attachment program.c (original source, 20240 bytes, 5776 tokens).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "gcc-13 ICE: in gimplify_expr, at gimplify.cc:17196; clang-18 compiles cleanly",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "79ec16f631803541fca625dc0e5b72fc9bbf6eb3270b18ab4e5b92c89c6d9872",
+    "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
+  }
+}
