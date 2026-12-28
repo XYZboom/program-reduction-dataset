@@ -1,0 +1,78 @@
+{
+  "entry_id": "rust-164141",
+  "compiler": "rust",
+  "bug_id": "9",
+  "language": "rust",
+  "source_language": "rust",
+  "defect_class": "wrong-result",
+  "image": "program-reduction/toolchain-rustc-compilers:replace9",
+  "image_id": "sha256:f660c4b95ab6ae747681b5e5b4827ae44449f81bc2c80d8f824c53dfa6ef8cae",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
+  },
+  "source": {
+    "repo": "https://github.com/rust-lang/rust/issues",
+    "path": "replace9/rust#164141-equity-cli-wrong-code",
+    "notes": "bug report https://github.com/rust-lang/rust/issues/164141; reproducer extracted from the report, verified with rustc nightly-2026-10-14 (bad); rustc 1.99.1 (good)"
+  },
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed/src/main.rs",
+      "input/seed/.gitignore",
+      "input/seed/Cargo.lock",
+      "input/seed/Cargo.toml",
+      "input/seed/README.md",
+      "input/seed/src/card.rs",
+      "input/seed/src/poker_hand.rs",
+      "input/seed/src/poker_utils.rs"
+    ],
+    "primary": "input/seed/src/main.rs",
+    "sha256": {
+      "input/seed/src/main.rs": "a9a0dfdf55dbb78c7dd66d3a725e4c71b48b43913b78fdcef1d8abd47476935a",
+      "input/seed/.gitignore": "c97ecfda4d205190b973232dcfdb0c29748521c2534dd866bcc782f30b086738",
+      "input/seed/Cargo.lock": "e7f40284e1f6c430cdc2f94e23fff98a0e7ffb4a3911bbc634fd2e97eeeb1cc1",
+      "input/seed/Cargo.toml": "5177a2ec4231a9b7895150eb12a4e21c72d351932b82238d688da91ba5074762",
+      "input/seed/README.md": "6a38d14f5a7393676a0312aa4016995c21d02f357b1c564d4e8fe7c74ea5df91",
+      "input/seed/src/card.rs": "546ffc6ca277886c8c13687c78ed55144eec8646045aa2d1f8189350dc2be040",
+      "input/seed/src/poker_hand.rs": "9b193bc6db630f6f4969e5dc4f784600243d44dff357e693cfb1afa27157cdfd",
+      "input/seed/src/poker_utils.rs": "45e3e180bffeef584a422e1e6df27c752707d9432bf31b8e4b3683672101e881"
+    },
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.primary names the file a candidate replaces, the other input files are its support siblings"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "5cf67686f2c086ce60ca7d362c8b7dc59c6e3ee0b9b42847101ed6dc8e39abf4",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for replace9/rust#164141-equity-cli-wrong-code (producer-side)",
+    "upstream_path": "replace9/rust#164141-equity-cli-wrong-code",
+    "upstream_note": "Original GitHub project aprowe/equity-cli at commit 481a9d0d48d7fd651c1afa667cd3ce210b3ac30d (issue's linked commit). 4 .rs files, 26837 code bytes, 7179 cl100k_base tokens. Upstream 1.100 beta crater regression gh/aprowe.equity-cli (#160203 derive(Ord)/PartialOrd mismatch).",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "wrong-code",
+    "observed": "nightly-2026-10-14: test_get_best_hand FAILED left HighCard(A, Q, 7, 3, 2) vs right HighCard(A, Q, 9, 8, 7); 1.99.1: test result ok. 4 passed",
+    "hang_stack": "",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "5cf67686f2c086ce60ca7d362c8b7dc59c6e3ee0b9b42847101ed6dc8e39abf4",
+    "input/seed/src/main.rs": "a9a0dfdf55dbb78c7dd66d3a725e4c71b48b43913b78fdcef1d8abd47476935a",
+    "input/seed/.gitignore": "c97ecfda4d205190b973232dcfdb0c29748521c2534dd866bcc782f30b086738",
+    "input/seed/Cargo.lock": "e7f40284e1f6c430cdc2f94e23fff98a0e7ffb4a3911bbc634fd2e97eeeb1cc1",
+    "input/seed/Cargo.toml": "5177a2ec4231a9b7895150eb12a4e21c72d351932b82238d688da91ba5074762",
+    "input/seed/README.md": "6a38d14f5a7393676a0312aa4016995c21d02f357b1c564d4e8fe7c74ea5df91",
+    "input/seed/src/card.rs": "546ffc6ca277886c8c13687c78ed55144eec8646045aa2d1f8189350dc2be040",
+    "input/seed/src/poker_hand.rs": "9b193bc6db630f6f4969e5dc4f784600243d44dff357e693cfb1afa27157cdfd",
+    "input/seed/src/poker_utils.rs": "45e3e180bffeef584a422e1e6df27c752707d9432bf31b8e4b3683672101e881"
+  }
+}

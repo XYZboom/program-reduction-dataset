@@ -1,0 +1,570 @@
+#![allow(rustdoc::redundant_explicit_links)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+#![cfg_attr(docsrs, allow(unused_attributes))]
+#![cfg_attr(not(feature = "std"), no_std)]
+
+//! An intrusive singly linked list implementation.
+//!
+//! This module provides `SLinkedList`, a singly linked list optimized for FIFO (First-In, First-Out)
+//! queue-like behavior. Elements embed the list nodes themselves, offering memory efficiency
+//! and explicit control over allocation.
+//!
+//! # Features
+//! - O(1) push to back and pop from front.
+//! - Generic over pointer types (`Box`, `Arc`, `NonNull`, raw pointers).
+//!
+//! # Example
+//!
+//! ```rust
+//! use embed_slist::{SLinkedList, SListItem, SListNode};
+//! use core::cell::UnsafeCell;
+//! use std::sync::Arc;
+//! use core::ptr::NonNull;
+//!
+//! struct MyTask {
+//!     priority: u8,
+//!     description: String,
+//!     node: UnsafeCell<SListNode<MyTask, ()>>,
+//! }
+//!
+//! impl MyTask {
+//!     fn new(priority: u8, desc: &str) -> Self {
+//!         MyTask {
+//!             priority,
+//!             description: desc.to_string(),
+//!             node: UnsafeCell::new(SListNode::default()),
+//!         }
+//!     }
+//! }
+//!
+//! unsafe impl SListItem<()> for MyTask {
+//!     fn get_node(&self) -> &mut SListNode<Self, ()> {
+//!         unsafe { &mut *self.node.get() }
+//!     }
+//! }
+//!
+//! // Using Box<T> (owned pointers)
+//! {
+//!     let mut task_queue = SLinkedList::<Box<MyTask>, ()>::new();
+//!     task_queue.push_back(Box::new(MyTask::new(1, "Handle user login")));
+//!     task_queue.push_back(Box::new(MyTask::new(2, "Process analytics data")));
+//!     task_queue.push_back(Box::new(MyTask::new(1, "Send welcome email")));
+//!     assert_eq!(task_queue.len(), 3);
+//!     assert_eq!(task_queue.pop_front().unwrap().description, "Handle user login");
+//!     assert_eq!(task_queue.pop_front().unwrap().description, "Process analytics data");
+//!     assert_eq!(task_queue.pop_front().unwrap().description, "Send welcome email");
+//!     assert!(task_queue.is_empty());
+//! }
+//!
+//! // Using Arc<T> (shared ownership)
+//! {
+//!     let mut task_queue = SLinkedList::<Arc<MyTask>, ()>::new();
+//!     task_queue.push_back(Arc::new(MyTask::new(1, "Handle user login")));
+//!     task_queue.push_back(Arc::new(MyTask::new(2, "Process analytics data")));
+//!     task_queue.push_back(Arc::new(MyTask::new(1, "Send welcome email")));
+//!     assert_eq!(task_queue.len(), 3);
+//!     assert_eq!(task_queue.pop_front().unwrap().description, "Handle user login");
+//!     assert_eq!(task_queue.pop_front().unwrap().description, "Process analytics data");
+//!     assert_eq!(task_queue.pop_front().unwrap().description, "Send welcome email");
+//!     assert!(task_queue.is_empty());
+//! }
+//!
+//! // Using NonNull<T> (raw pointers without ownership)
+//! {
+//!     let mut task_queue = SLinkedList::<NonNull<MyTask>, ()>::new();
+//!     let task1 = Box::leak(Box::new(MyTask::new(1, "Handle user login")));
+//!     let task2 = Box::leak(Box::new(MyTask::new(2, "Process analytics data")));
+//!     let task3 = Box::leak(Box::new(MyTask::new(1, "Send welcome email")));
+//!     task_queue.push_back(NonNull::from(task1));
+//!     task_queue.push_back(NonNull::from(task2));
+//!     task_queue.push_back(NonNull::from(task3));
+//!     assert_eq!(task_queue.len(), 3);
+//!     assert_eq!(unsafe { &task_queue.pop_front().unwrap().as_ref().description }, "Handle user login");
+//!     assert_eq!(unsafe { &task_queue.pop_front().unwrap().as_ref().description }, "Process analytics data");
+//!     assert_eq!(unsafe { &task_queue.pop_front().unwrap().as_ref().description }, "Send welcome email");
+//!     assert!(task_queue.is_empty());
+//! }
+//! ```
+
+extern crate alloc;
+#[cfg(any(feature = "std", test))]
+extern crate std;
+
+use core::fmt;
+use core::marker::PhantomData;
+use core::mem;
+use core::ptr::{self, null};
+use pointers::Pointer;
+
+/// A trait to return internal mutable SListNode for specified list.
+///
+/// The tag is used to distinguish different SListNodes within the same item.
+/// For only one ownership, you can use `()`.
+///
+/// # Safety
+/// Implementors must ensure `get_node` returns a valid reference to the `SListNode`
+/// embedded within `Self`. Users must use `UnsafeCell` to hold `SListNode` to support
+/// interior mutability required by list operations.
+pub unsafe trait SListItem<Tag>: Sized {
+    fn get_node(&self) -> &mut SListNode<Self, Tag>;
+}
+
+/// The node structure that must be embedded in items to be stored in a `SLinkedList`.
+///
+#[repr(C)]
+pub struct SListNode<T: Sized, Tag> {
+    next: *const T,
+    _phan: PhantomData<fn(&Tag)>,
+}
+
+unsafe impl<T, Tag> Send for SListNode<T, Tag> {}
+
+impl<T: SListItem<Tag>, Tag> SListNode<T, Tag> {}
+
+impl<T, Tag> Default for SListNode<T, Tag> {
+    #[inline(always)]
+    fn default() -> Self {
+        Self { next: null(), _phan: Default::default() }
+    }
+}
+
+impl<T: SListItem<Tag> + fmt::Debug, Tag> fmt::Debug for SListNode<T, Tag> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "(")?;
+        if !self.next.is_null() {
+            write!(f, "next: {:p} ", self.next)?;
+        } else {
+            write!(f, "next: none ")?;
+        }
+        write!(f, ")")
+    }
+}
+
+/// A singly linked list with head and tail pointers (FIFO queue).
+///
+/// Supports O(1) push to back and pop from front.
+#[repr(C)]
+pub struct SLinkedList<P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    length: usize,
+    head: *const P::Target,
+    tail: *const P::Target,
+    _phan: PhantomData<fn(&Tag)>,
+}
+
+unsafe impl<P, Tag> Send for SLinkedList<P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+}
+
+impl<P: fmt::Debug, Tag> fmt::Debug for SLinkedList<P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{{ length: {} ", self.length)?;
+        if !self.head.is_null() {
+            write!(f, "head: {:?} ", self.head)?;
+        } else {
+            write!(f, "head: none ")?;
+        }
+        if !self.tail.is_null() {
+            write!(f, "tail: {:?} ", self.tail)?;
+        } else {
+            write!(f, "tail: none ")?;
+        }
+        write!(f, "}}")
+    }
+}
+
+impl<P, Tag> SLinkedList<P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    /// Creates a new, empty singly linked list.
+    #[inline(always)]
+    pub fn new() -> Self {
+        SLinkedList { length: 0, head: null(), tail: null(), _phan: Default::default() }
+    }
+
+    /// Clears the list, dropping all of its elements if the pointer type `P` owns them.
+    #[inline]
+    pub fn clear(&mut self) {
+        // By repeatedly popping from the front, we drop each element.
+        // If P is an owned pointer (like Box), the element is dropped.
+        // If P is a raw pointer, it's a no-op, but the list is still emptied.
+        while self.pop_front().is_some() {}
+    }
+
+    /// Returns the length of the list as `usize`.
+    #[inline(always)]
+    pub fn len(&self) -> usize {
+        self.length
+    }
+
+    /// Returns `true` if the list contains no elements.
+    #[inline(always)]
+    pub fn is_empty(&self) -> bool {
+        self.length == 0
+    }
+
+    /// Appends an element to the back of the list (FIFO: enqueue).
+    #[inline]
+    pub fn push_back(&mut self, item: P) {
+        let node = item.as_ref().get_node();
+        node.next = null();
+        let ptr = item.into_raw();
+        if self.tail.is_null() {
+            // List is empty
+            self.head = ptr;
+        } else {
+            // List is not empty, update current tail's next
+            unsafe {
+                (*self.tail).get_node().next = ptr;
+            }
+        }
+        self.tail = ptr;
+        self.length += 1;
+    }
+
+    /// Pushes an element to the front of the list.
+    #[inline]
+    pub fn push_front(&mut self, item: P) {
+        let ptr = item.into_raw();
+        let node = unsafe { (*ptr).get_node() };
+        node.next = self.head;
+        if self.head.is_null() {
+            // List was empty
+            self.tail = ptr;
+        }
+        self.head = ptr;
+        self.length += 1;
+    }
+
+    /// Removes the first element and returns it (FIFO: dequeue).
+    pub fn pop_front(&mut self) -> Option<P> {
+        if self.head.is_null() {
+            None
+        } else {
+            let head_ptr = self.head;
+            let node = unsafe { (*head_ptr).get_node() };
+            let next_ptr = node.next;
+
+            // Update head to next
+            self.head = next_ptr;
+
+            // If head became null (list empty), update tail to null too
+            if self.head.is_null() {
+                self.tail = null();
+            }
+
+            // Clean up the removed node's next pointer
+            node.next = null();
+            self.length -= 1;
+
+            Some(unsafe { P::from_raw(head_ptr) })
+        }
+    }
+
+    /// Returns a reference to the front element.
+    #[inline]
+    pub fn get_front(&self) -> Option<&P::Target> {
+        if self.head.is_null() { None } else { unsafe { Some(&(*self.head)) } }
+    }
+
+    /// Returns a reference to the back element.
+    #[inline]
+    pub fn get_back(&self) -> Option<&P::Target> {
+        if self.tail.is_null() { None } else { unsafe { Some(&(*self.tail)) } }
+    }
+
+    /// Checks if the given node is the head of the list.
+    #[inline(always)]
+    pub fn is_front(&self, node: &P::Target) -> bool {
+        if self.head.is_null() { false } else { ptr::eq(self.head, node) }
+    }
+
+    /// Returns an iterator over the list (borrowed).
+    ///
+    /// # NOTE
+    ///
+    /// If you plan on turn the raw pointer to owned, use drain instead
+    ///
+    /// # Safety
+    ///
+    /// The caller must ensure that the list is not modified in a way that can
+    /// invalidate internal pointers (such as removing elements or dropping
+    /// items) for the duration of the iterator's use.
+    #[inline(always)]
+    pub fn iter<'a>(&'a self) -> SLinkedListIterator<'a, P, Tag> {
+        SLinkedListIterator { list: self, cur: null() }
+    }
+
+    /// Returns a draining iterator that removes items from the list.
+    #[inline(always)]
+    pub fn drain<'a>(&'a mut self) -> SLinkedListDrainer<'a, P, Tag> {
+        SLinkedListDrainer { list: self }
+    }
+}
+
+impl<P, Tag> Drop for SLinkedList<P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    fn drop(&mut self) {
+        if mem::needs_drop::<P>() {
+            self.drain().for_each(drop);
+        }
+    }
+}
+
+pub struct SLinkedListIterator<'a, P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    list: &'a SLinkedList<P, Tag>,
+    cur: *const P::Target,
+}
+
+unsafe impl<'a, P, Tag> Send for SLinkedListIterator<'a, P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+}
+
+impl<'a, P, Tag> Iterator for SLinkedListIterator<'a, P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    type Item = &'a P::Target;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.cur.is_null() {
+            if self.list.head.is_null() {
+                return None;
+            } else {
+                self.cur = self.list.head;
+            }
+        } else {
+            let next = unsafe { (*self.cur).get_node().next };
+            if next.is_null() {
+                return None;
+            } else {
+                self.cur = next;
+            }
+        }
+        unsafe { Some(&(*self.cur)) }
+    }
+}
+
+pub struct SLinkedListDrainer<'a, P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    list: &'a mut SLinkedList<P, Tag>,
+}
+
+unsafe impl<'a, P, Tag> Send for SLinkedListDrainer<'a, P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+}
+
+impl<'a, P, Tag> Iterator for SLinkedListDrainer<'a, P, Tag>
+where
+    P: Pointer,
+    P::Target: SListItem<Tag>,
+{
+    type Item = P;
+
+    #[inline]
+    fn next(&mut self) -> Option<P> {
+        self.list.pop_front()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::boxed::Box;
+    use std::cell::UnsafeCell;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    pub struct TestTag;
+
+    #[derive(Debug)]
+    pub struct TestNode {
+        pub value: i64,
+        pub node: UnsafeCell<SListNode<Self, TestTag>>,
+    }
+
+    static ACTIVE_NODE_COUNT: AtomicUsize = AtomicUsize::new(0);
+
+    impl Drop for TestNode {
+        fn drop(&mut self) {
+            ACTIVE_NODE_COUNT.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+
+    unsafe impl Send for TestNode {}
+
+    unsafe impl SListItem<TestTag> for TestNode {
+        fn get_node(&self) -> &mut SListNode<Self, TestTag> {
+            unsafe { &mut *self.node.get() }
+        }
+    }
+
+    fn new_node(v: i64) -> TestNode {
+        ACTIVE_NODE_COUNT.fetch_add(1, Ordering::SeqCst);
+        TestNode { value: v, node: UnsafeCell::new(SListNode::default()) }
+    }
+
+    #[test]
+    fn test_push_back_pop_front_box() {
+        ACTIVE_NODE_COUNT.store(0, Ordering::SeqCst);
+        let mut l = SLinkedList::<Box<TestNode>, TestTag>::new();
+
+        let node1 = Box::new(new_node(1));
+        l.push_back(node1);
+
+        let node2 = Box::new(new_node(2));
+        l.push_back(node2);
+
+        let node3 = Box::new(new_node(3));
+        l.push_back(node3);
+
+        assert_eq!(3, l.len());
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 3);
+
+        // Test iterator
+        let mut iter = l.iter();
+        assert_eq!(iter.next().unwrap().value, 1);
+        assert_eq!(iter.next().unwrap().value, 2);
+        assert_eq!(iter.next().unwrap().value, 3);
+        assert!(iter.next().is_none());
+
+        // Test pop_front (FIFO)
+        let n1 = l.pop_front();
+        assert!(n1.is_some());
+        assert_eq!(n1.unwrap().value, 1);
+        assert_eq!(l.len(), 2);
+
+        let n2 = l.pop_front();
+        assert!(n2.is_some());
+        assert_eq!(n2.unwrap().value, 2);
+        assert_eq!(l.len(), 1);
+
+        let n3 = l.pop_front();
+        assert!(n3.is_some());
+        assert_eq!(n3.unwrap().value, 3);
+        assert_eq!(l.len(), 0);
+
+        assert!(l.pop_front().is_none());
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn test_push_front_box() {
+        ACTIVE_NODE_COUNT.store(0, Ordering::SeqCst);
+        let mut l = SLinkedList::<Box<TestNode>, TestTag>::new();
+
+        let node1 = Box::new(new_node(1));
+        l.push_front(node1); // List: [1]
+
+        let node2 = Box::new(new_node(2));
+        l.push_front(node2); // List: [2, 1]
+
+        let node3 = Box::new(new_node(3));
+        l.push_front(node3); // List: [3, 2, 1]
+
+        assert_eq!(3, l.len());
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 3);
+
+        // Test iterator (should be 3, 2, 1)
+        let mut iter = l.iter();
+        assert_eq!(iter.next().unwrap().value, 3);
+        assert_eq!(iter.next().unwrap().value, 2);
+        assert_eq!(iter.next().unwrap().value, 1);
+        assert!(iter.next().is_none());
+
+        // Test pop_front (FIFO)
+        let n1 = l.pop_front();
+        assert!(n1.is_some());
+        assert_eq!(n1.unwrap().value, 3);
+        assert_eq!(l.len(), 2);
+
+        let n2 = l.pop_front();
+        assert!(n2.is_some());
+        assert_eq!(n2.unwrap().value, 2);
+        assert_eq!(l.len(), 1);
+
+        let n3 = l.pop_front();
+        assert!(n3.is_some());
+        assert_eq!(n3.unwrap().value, 1);
+        assert_eq!(l.len(), 0);
+
+        assert!(l.pop_front().is_none());
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn test_drain() {
+        ACTIVE_NODE_COUNT.store(0, Ordering::SeqCst);
+        let mut l = SLinkedList::<Box<TestNode>, TestTag>::new();
+
+        l.push_back(Box::new(new_node(10)));
+        l.push_back(Box::new(new_node(20)));
+        l.push_back(Box::new(new_node(30)));
+
+        assert_eq!(l.len(), 3);
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 3);
+
+        {
+            let mut drain = l.drain();
+            assert_eq!(drain.next().unwrap().value, 10);
+            assert_eq!(drain.next().unwrap().value, 20);
+            assert_eq!(drain.next().unwrap().value, 30);
+            assert!(drain.next().is_none());
+        }
+
+        assert_eq!(l.len(), 0);
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn test_clear() {
+        ACTIVE_NODE_COUNT.store(0, Ordering::SeqCst);
+        let mut l = SLinkedList::<Box<TestNode>, TestTag>::new();
+
+        l.push_back(Box::new(new_node(1)));
+        l.push_back(Box::new(new_node(2)));
+        assert_eq!(l.len(), 2);
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 2);
+
+        l.clear();
+
+        assert!(l.is_empty());
+        assert_eq!(l.len(), 0);
+        assert!(l.get_front().is_none());
+        assert!(l.get_back().is_none());
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 0);
+
+        // Can still push to the list
+        l.push_back(Box::new(new_node(3)));
+        assert_eq!(l.len(), 1);
+        assert_eq!(ACTIVE_NODE_COUNT.load(Ordering::SeqCst), 1);
+    }
+}

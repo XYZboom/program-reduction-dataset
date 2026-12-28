@@ -1,0 +1,35 @@
+[workspace]
+members = [
+    "crates/typestate-pipeline-core",
+    "crates/typestate-pipeline-macros",
+    "crates/typestate-pipeline",
+]
+resolver = "3"
+
+[workspace.package]
+authors = ["John Swanson <john.thomas.swanson@gmail.com>"]
+categories = ["rust-patterns"]
+description = "Easy, safe typestate pipelines and builders for Rust."
+documentation = "https://docs.rs/typestate-pipeline"
+edition = "2024"
+keywords = ["typestate", "pipeline", "builder", "derive macro", "proc macro"]
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/JohnSwan1503/typestate-pipeline"
+rust-version = "1.92"
+version = "0.2.0"
+
+[workspace.dependencies]
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }
+
+typestate-pipeline-core = { path = "crates/typestate-pipeline-core", version = "=0.2.0" }
+typestate-pipeline-macros = { path = "crates/typestate-pipeline-macros", version = "=0.2.0" }
+
+# Dev dependencies
+tokio = { version = "1", features = ["macros", "rt"] }
+trybuild = "1.0"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
