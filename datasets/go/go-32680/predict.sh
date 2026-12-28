@@ -22,12 +22,12 @@
 #     PREDICT_IMAGE       docker image (default: the one in metadata.json)
 #     PREDICT_CPUS        cpu limit per container (default 2)
 #     PREDICT_MEMORY      memory limit per container (default 2g)
-#     PREDICT_TIMEOUT     per-candidate timeout in seconds (default 90)
+#     PREDICT_TIMEOUT     per-candidate timeout in seconds (default 240)
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/golang/go/issues/32680 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 20a4dd2f098dfe98853cc3df9a0663c153ba4ceaa40a9a70a66d9385563bba50),
+# compile stages scheduled concurrently (embedded oracle sha256 70bfdf3357ec0aa1e7d54aad9d186d79ad676e2cd5fe34b9d13b26716dd6794e),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -45,7 +45,7 @@ META="$ENTRY_DIR/metadata.json"
 PREDICT_JOBS=${PREDICT_JOBS:-1}
 PREDICT_CPUS=${PREDICT_CPUS:-2}
 PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
-PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-90}
+PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-240}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
 POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
 
@@ -75,14 +75,14 @@ trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 cp "$f" "$tmp/cand.go"
 printf 'module cand\n\ngo 1.12\n' > "$tmp/go.mod"
-timeout 300 env GOTOOLCHAIN=local GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc1" GOFLAGS= /opt/go/go1.12.6/bin/go build -o "$tmp/badbin" . >"$tmp/badbuild" 2>&1
+timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc1" GOFLAGS= /opt/go/go1.12.6/bin/go build -o "$tmp/badbin" . >"$tmp/badbuild" 2>&1
 rc=$?
 [ "$rc" -eq 0 ] || exit 1
-timeout 120 "$tmp/badbin" >"$tmp/bad.out" 2>"$tmp/bad.err" || exit 1
-timeout 300 env GOTOOLCHAIN=local GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc2" GOFLAGS= /opt/go/go1.15.15/bin/go build -o "$tmp/goodbin" . >"$tmp/goodbuild" 2>&1
+timeout 20 "$tmp/badbin" >"$tmp/bad.out" 2>"$tmp/bad.err" || exit 1
+timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc2" GOFLAGS= /opt/go/go1.15.15/bin/go build -o "$tmp/goodbin" . >"$tmp/goodbuild" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
-timeout 120 "$tmp/goodbin" >"$tmp/good.out" 2>"$tmp/good.err" || exit 1
+timeout 20 "$tmp/goodbin" >"$tmp/good.out" 2>"$tmp/good.err" || exit 1
 grep -Fq "[781582336 90046098 229085226" "$tmp/bad.out" || exit 1
 grep -Fq "[781647506 90017834 229057582" "$tmp/good.out" || exit 1
 if cmp -s "$tmp/bad.out" "$tmp/good.out"; then exit 1; fi

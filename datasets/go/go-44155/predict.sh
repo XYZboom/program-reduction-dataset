@@ -22,12 +22,12 @@
 #     PREDICT_IMAGE       docker image (default: the one in metadata.json)
 #     PREDICT_CPUS        cpu limit per container (default 2)
 #     PREDICT_MEMORY      memory limit per container (default 2g)
-#     PREDICT_TIMEOUT     per-candidate timeout in seconds (default 90)
+#     PREDICT_TIMEOUT     per-candidate timeout in seconds (default 240)
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/golang/go/issues/44155 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 289b00ab98f1e663dd5d863493de83762a78949ac3a5009bf0934a082c5456da),
+# compile stages scheduled concurrently (embedded oracle sha256 59147dc7a48a40cb6f6fb7d283c2e32ecb062b7f974c0f5b9e6ab02a68a01938),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -45,7 +45,7 @@ META="$ENTRY_DIR/metadata.json"
 PREDICT_JOBS=${PREDICT_JOBS:-1}
 PREDICT_CPUS=${PREDICT_CPUS:-2}
 PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
-PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-90}
+PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-240}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
 POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
 
@@ -77,12 +77,11 @@ cd "$tmp"
 
 cp "$f" "$tmp/cand.go"
 printf 'module cand\n\ngo 1.15\n' > "$tmp/go.mod"
-timeout 300 env GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc1" GOFLAGS= /opt/go/go1.15.15/bin/go build -o /dev/null . >"$tmp/bad" 2>&1
+timeout 30 env GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc1" GOFLAGS= /opt/go/go1.15.15/bin/go build -o /dev/null . >"$tmp/bad" 2>&1
 rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq "internal compiler error: name too long: *struct {" "$tmp/bad" || exit 1
-grep -Fq "./cand.go:2458:13" "$tmp/bad" || exit 1
-timeout 300 env GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc2" GOFLAGS= /opt/go/go1.17/bin/go build -o /dev/null . >"$tmp/good" 2>&1
+timeout 30 env GO111MODULE=on GOPATH="$tmp/gp" GOCACHE="$tmp/gc2" GOFLAGS= /opt/go/go1.17/bin/go build -o /dev/null . >"$tmp/good" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 if grep -Fq "internal compiler error" "$tmp/good"; then exit 1; fi

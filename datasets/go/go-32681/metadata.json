@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "e6b325e7ac51f1f9d84c135980e9274e71a37a68b6b7aa3609a35e54c3087f5a",
+    "canonical_sha256": "928c3f38f76162b07394e5bf996b2fe0907c0ddfa017aa5b2a5a9454b598ea6c",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for go#32681 (producer-side)",
     "upstream_path": "go#32681",
@@ -49,7 +49,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "e6b325e7ac51f1f9d84c135980e9274e71a37a68b6b7aa3609a35e54c3087f5a",
+    "predict.sh": "928c3f38f76162b07394e5bf996b2fe0907c0ddfa017aa5b2a5a9454b598ea6c",
     "input/seed.go": "cf8281d4a57968682becbfb57a7a8673310c61f7bdd35b06953372e35f8bf802"
   }
 }
