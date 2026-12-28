@@ -131,7 +131,7 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "7bbde06ee486d464cc6f280d1b52ec0fa3e01b1d5e8f98c9ad3e9c43c614996f",
+  "canonical_sha256": "d76ee6a8e436b27415622cdc1fe7c8f781f015b3b8ea46d01b46eca8e44de639",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for JDK-8280873 (producer-side)",
   "upstream_path": "JDK-8280873",
@@ -147,7 +147,7 @@
   "variants": []
  },
  "files": {
-  "predict.sh": "7bbde06ee486d464cc6f280d1b52ec0fa3e01b1d5e8f98c9ad3e9c43c614996f",
+  "predict.sh": "d76ee6a8e436b27415622cdc1fe7c8f781f015b3b8ea46d01b46eca8e44de639",
   "input/seed/com/chwod/robot/action/general/service/relation/RelationMappingService.java": "6edbbee2f554d10572a3d329cefa5e8e432867512042d78bef88a2b18f9743c3",
   "input/seed/com/chwod/robot/action/general/Word.java": "6ab78777df00e660134386284f96156ed04c9ece5c7f74181fd573e3875e52de",
   "input/seed/com/chwod/robot/action/general/WordList.java": "09fe9bc1df9e66a72be457a40d2e2f2609797319e3cec9f092a278d74f9c7fbf",

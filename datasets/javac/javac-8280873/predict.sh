@@ -95,20 +95,54 @@ find "$cand" -type f -name '*.java' | sort > "$tmp/files"
 JAVAC_BAD="${JAVAC_BAD:-/opt/jdk/jdk8u40b25/bin/javac}"
 JAVAC_GOOD="${JAVAC_GOOD:-/usr/lib/jvm/java-17-openjdk-amd64/bin/javac}"
 mkdir -p "$tmp/o8" "$tmp/o17"
-timeout 45 "$JAVAC_BAD" -J-Duser.language=en -d "$tmp/o8" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
+find_java_desc() {
+  local root="$1" c exe
+  for c in $(pgrep -P "$root" 2>/dev/null); do
+    exe=$(readlink -f "/proc/$c/exe" 2>/dev/null || true)
+    if [[ "$exe" == */bin/java || "$exe" == */bin/javac ]]; then
+      echo "$c"
+      return 0
+    fi
+    find_java_desc "$c" && return 0
+  done
+  return 1
+}
+kill_tree() {
+  local root="$1" c
+  for c in $(pgrep -P "$root" 2>/dev/null); do kill_tree "$c"; done
+  kill -9 "$root" 2>/dev/null || true
+}
+timeout 30 "$JAVAC_BAD" -J-Duser.language=en -d "$tmp/o8" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
 p=$!
-sleep 8
-jp=$(ps -eo pid,args | awk -v p="$p" '$1 != p && /jdk8u40b25\/bin\/javac/ && !/awk/ {print $1; exit}')
-[ -n "$jp" ] || { kill "$p" 2>/dev/null || true; exit 1; }
-"$(dirname "$JAVAC_BAD")/jstack" "$jp" >"$tmp/bad.stack" 2>&1 || true
-grep -Fq 'com.sun.tools.javac.comp.Resolve.selectBest' "$tmp/bad.stack" || { kill "$p" 2>/dev/null || true; exit 1; }
-wait "$p"; rc=$?
-[ "$rc" -eq 124 ] || exit 1
+found=0
+matches=0
+for i in $(seq 1 20); do
+  sleep 1
+  if ! kill -0 "$p" 2>/dev/null; then break; fi
+  jp="$(find_java_desc "$p" || true)"
+  [ -n "$jp" ] || continue
+  "$(dirname "$JAVAC_BAD")/jstack" "$jp" >"$tmp/bad.stack" 2>&1 || true
+  if grep -Fq 'com.sun.tools.javac.comp.Resolve.selectBest' "$tmp/bad.stack" \
+     && [ "$(grep -c 'com.sun.tools.javac.comp.Resolve.selectBest' "$tmp/bad.stack")" -ge 3 ] \
+     && grep -Fq 'com.sun.tools.javac.comp.Resolve.findMethodInScope' "$tmp/bad.stack" \
+     && grep -Fq 'com.sun.tools.javac.comp.Resolve.rawInstantiate' "$tmp/bad.stack"; then
+    matches=$((matches + 1))
+    if [ "$matches" -ge 2 ]; then found=1; break; fi
+  else
+    matches=0
+  fi
+done
+if [ "$found" -ne 1 ] || ! kill -0 "$p" 2>/dev/null; then
+  kill_tree "$p"; wait "$p" 2>/dev/null || true
+  exit 1
+fi
+kill_tree "$p"; wait "$p" 2>/dev/null || true
 timeout 30 "$JAVAC_GOOD" -J-Duser.language=en -d "$tmp/o17" @"$tmp/files" >"$tmp/good.log" 2>&1
 grc=$?
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o17" -type f -name '*.class' | grep -q . || exit 1
 exit 0
+
 PREDICT_ORACLE_EOF
   bash r.sh seed
 }
