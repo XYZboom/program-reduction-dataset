@@ -102,24 +102,38 @@ def cmd(jar, out):
 tmp = tempfile.mkdtemp()
 p = subprocess.Popen(cmd(bad, tmp + '/ob'), stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL)
-try:
-    time.sleep(3)
-    if p.poll() is not None:
-        sys.exit(1)
-    st = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True,
-                        timeout=20).stdout
-finally:
-    if p.poll() is None:
-        p.kill(); p.wait()
 need = [
     'org.eclipse.jdt.internal.compiler.lookup.Scope.findMethod0',
     'InferenceContext18.addJDK_8153748ConstraintsFromFunctionalExpr',
 ]
-if any(s not in st for s in need):
-    sys.exit(1)
-if ('InferenceContext18.addDependencies' in st or
-        'ParameterizedTypeBinding.isProperType' in st):
-    sys.exit(1)
+found = False
+matches = 0
+try:
+    for _ in range(20):
+        time.sleep(1)
+        if p.poll() is not None:
+            break
+        try:
+            st = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True,
+                                timeout=20).stdout or ''
+        except subprocess.TimeoutExpired:
+            st = ''
+        badstack = ('InferenceContext18.addDependencies' in st or
+                    'ParameterizedTypeBinding.isProperType' in st)
+        ok = all(s in st for s in need) and not badstack
+        if ok:
+            matches += 1
+            if matches >= 2:
+                found = True
+                break
+        else:
+            matches = 0
+    if not found or p.poll() is not None:
+        sys.exit(1)
+finally:
+    if p.poll() is None:
+        p.kill()
+    p.wait()
 try:
     r = subprocess.run(cmd(good, tmp + '/og'), stdout=subprocess.DEVNULL,
                        stderr=subprocess.DEVNULL, timeout=30)
@@ -127,6 +141,7 @@ except subprocess.TimeoutExpired:
     sys.exit(1)
 sys.exit(0 if r.returncode == 0 else 1)
 PY
+
 PREDICT_ORACLE_EOF
   bash r.sh seed/API.java
 }
