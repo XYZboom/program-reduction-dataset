@@ -85,10 +85,28 @@ while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/Cargo.toml" ]; do ROOT=$(dirname "$ROO
 TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
 
+restore_mtimes() {
+  local work="$1" pristine="$2" f rel
+  [ -d "$work" ] || return 0
+  while IFS= read -r -d '' f; do
+    rel=${f#"$work"/}
+    if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
+      touch -r "$pristine/$rel" "$f"
+    else
+      touch "$f"
+    fi
+  done < <(find "$work" -type f -print0)
+}
+
 cache=/opt/precache/rust-72837
+PRISTINE=""
 if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
   WORK="$cache/project"
-  rm -rf "$WORK" || exit 1
+  PRISTINE="$cache/project.pristine"
+  rm -rf "$PRISTINE" || exit 1
+  if [ -d "$WORK" ]; then
+    mv "$WORK" "$PRISTINE" || exit 1
+  fi
   mkdir -p "$WORK" || exit 1
   cp -a "$ROOT/." "$WORK/" || exit 1
   tbad="$cache/bad-target"
@@ -188,6 +206,9 @@ exec "$@"
 WRAP
 chmod +x "$TMP/wrap.sh"
 cp "$F" "$WORK/src/lib.rs"
+if [ -n "$PRISTINE" ]; then
+  restore_mtimes "$WORK" "$PRISTINE"
+fi
 
 stack_matches() {
   grep -Fq 'rustc_middle::ty::fold' "$1" && grep -Fq 'TypeFoldable' "$1"
@@ -195,6 +216,9 @@ stack_matches() {
 
 ok=0
 rm -f "$TMP/stack.log"
+# Bad target cache was warmed with a dummy lib.rs: force the candidate root
+# crate to compile with rustc 1.45.0 while leaving cached dependencies Fresh.
+touch "$WORK/src/lib.rs"
 ( cd "$WORK" && timeout 90 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
       STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
       SAMPLE_INTERVAL=1 SAMPLE_TIMEOUT=45 \
@@ -202,6 +226,13 @@ rm -f "$TMP/stack.log"
 if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
 [ "$ok" -eq 1 ] || exit 1
 
+# Restore the root crate mtime before the good build so its prebaked cache is
+# reused when the candidate seed is unchanged.
+if [ -n "$PRISTINE" ] && [ -f "$PRISTINE/src/lib.rs" ] && cmp -s "$WORK/src/lib.rs" "$PRISTINE/src/lib.rs"; then
+  touch -r "$PRISTINE/src/lib.rs" "$WORK/src/lib.rs"
+else
+  touch "$WORK/src/lib.rs"
+fi
 # good compiler: must compile the candidate without recursion/hang
 ( cd "$WORK" && timeout 60 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 check --offline >"$TMP/good" 2>&1 ) || exit 1
 grep -Fq 'Finished' "$TMP/good" || exit 1

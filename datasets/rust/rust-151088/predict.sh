@@ -84,14 +84,33 @@ while [ "$R" != "/" ] && [ ! -f "$R/repro/Cargo.toml" ]; do R=$(dirname "$R"); d
 TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
 
+# Restore mtimes from the image's pristine project for unchanged files so the
+# prebaked cargo target caches stay Fresh; changed candidate files get a new
+# mtime and are the only crates cargo rebuilds.
+restore_mtimes() {
+  local work="$1" pristine="$2" f rel
+  [ -d "$work" ] || return 0
+  while IFS= read -r -d '' f; do
+    rel=${f#"$work"/}
+    if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
+      touch -r "$pristine/$rel" "$f"
+    else
+      touch "$f"
+    fi
+  done < <(find "$work" -type f -print0)
+}
+
 cache=/opt/precache/rust-151088
+PRISTINE=""
 if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
   WORK="$cache/project"
-  rm -rf "$WORK" || exit 1
+  PRISTINE="$cache/project.pristine"
+  rm -rf "$PRISTINE" || exit 1
+  if [ -d "$WORK" ]; then
+    mv "$WORK" "$PRISTINE" || exit 1
+  fi
   cp -a "$R" "$WORK" || exit 1
-  for d in "$WORK/repro/src" "$WORK/columnar/src" "$WORK/columnar/columnar_derive/src"; do
-    [ -d "$d" ] && find "$d" -type f -exec touch {} +
-  done
+  restore_mtimes "$WORK" "$PRISTINE"
   tbad="$cache/bad-target"
   tgood="$cache/good-target"
 else
@@ -188,6 +207,9 @@ stack_matches() {
 cd "$WORK/repro" || exit 1
 ok=0
 rm -f "$TMP/stack.log"
+# Bad target cache was warmed with a dummy repro main: force the candidate
+# root crate to compile with rustc 1.94.1 while cached deps stay Fresh.
+touch "$WORK/repro/src/main.rs"
 timeout 120 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
   STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
   SAMPLE_INTERVAL=1 SAMPLE_TIMEOUT=45 \
@@ -195,6 +217,13 @@ timeout 120 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
 if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
 [ "$ok" -eq 1 ] || exit 1
 
+# Restore the root crate mtime before the good build so its prebaked cache is
+# reused when the candidate seed is unchanged.
+if [ -n "$PRISTINE" ] && [ -f "$PRISTINE/repro/src/main.rs" ] && cmp -s "$WORK/repro/src/main.rs" "$PRISTINE/repro/src/main.rs"; then
+  touch -r "$PRISTINE/repro/src/main.rs" "$WORK/repro/src/main.rs"
+else
+  touch "$WORK/repro/src/main.rs"
+fi
 # Good compiler completes without hanging.
 timeout 120 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1
 [ "$?" -eq 0 ] || exit 1

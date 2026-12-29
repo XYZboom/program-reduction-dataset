@@ -1035,11 +1035,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "939d64e9ea673972491d90d0947c1f298c5edda2cca57a09381a9f4cb867e787",
+    "canonical_sha256": "1eddbf8e6034d2c0ce46ac66f43d4ff45e4bb4d453218cc19f4e999b52878537",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#72837 (producer-side)",
     "upstream_path": "rust#72837",
-    "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits.",
+    "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits. Oracle restores pristine image mtimes for unchanged files so prebaked cargo target caches stay Fresh; only changed crates (and the forced bad root crate) rebuild, then rustc 1.99.1 cargo check must succeed.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -1051,7 +1051,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "939d64e9ea673972491d90d0947c1f298c5edda2cca57a09381a9f4cb867e787",
+    "predict.sh": "1eddbf8e6034d2c0ce46ac66f43d4ff45e4bb4d453218cc19f4e999b52878537",
     "input/Cargo.lock": "732afffd37c4deba60899dcf90964b2b514debe2e421df0cae70418083672e01",
     "input/Cargo.toml": "b6ebbe94f9d5c5f0c69c6ca61b533f53c1f869a3adb3695631a543fa3bfdcd41",
     "input/seed.rs": "7cde9d3b3696bb0a2d9f033da6a3f22301b8fb27068bd176c13cedc4f2788dd8",

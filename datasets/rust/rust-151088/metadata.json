@@ -4842,11 +4842,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "fb6ce36bca76d4f5382646ad52b47799d551e5c19079f8b7e04134b83c995fe2",
+    "canonical_sha256": "e33e3939035ed22e182fc5e678a3cc7f60deb05edce1e3843a02d8ba32eadc25",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#151088 (producer-side)",
     "upstream_path": "rust#151088",
-    "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits.",
+    "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits. Oracle restores pristine image mtimes for unchanged files so prebaked cargo target caches stay Fresh; only changed crates (and the forced bad root crate) rebuild, then rustc 1.99.1 must finish.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -4858,7 +4858,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "fb6ce36bca76d4f5382646ad52b47799d551e5c19079f8b7e04134b83c995fe2",
+    "predict.sh": "e33e3939035ed22e182fc5e678a3cc7f60deb05edce1e3843a02d8ba32eadc25",
     "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
     "input/seed/columnar/columnar_derive/Cargo.toml": "0c90cd22351c9cd2fa429bd3d20b4594aeb0ca3c59d13238c4a0dacb8237402d",
     "input/seed/columnar/columnar_derive/src/lib.rs": "e9cdb66cfe44bf8c627403c6271cea645187cdebd469a306ed4b5c2a66805b90",
