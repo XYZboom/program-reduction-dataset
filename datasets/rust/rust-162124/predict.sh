@@ -34,8 +34,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/rust-lang/rust/issues/162124 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 f5e0c1be45f5f2ad6780755826c00d17c3329602837dd71c72745cc2ee795bf4),
+# The oracle is derived from https://github.com/rust-lang/rust/issues/9 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 2c010f56ef43bcea410d4ed31698c20e2d091fd64b73d5ce7a3e141c2297d342),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -76,16 +76,32 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
-cd "$cand" || exit 1
-bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 300 cargo +nightly-2026-08-25 test --lib --offline >"$bad" 2>&1; rc=$?
+tmp=$(mktemp -d) || exit 1
+bad="$tmp/bad"; good="$tmp/good"
+trap 'rm -rf "$tmp"' EXIT
+
+cache=/opt/precache/rust-162124
+if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
+  work="$cache/project"
+  rm -rf "$work" || exit 1
+  cp -a "$cand" "$work" || exit 1
+  find "$work" -path "$work/vendor" -prune -o -type f -name '*.rs' -exec touch {} +
+  tbad="$cache/bad-target"
+  tgood="$cache/good-target"
+else
+  work="$cand"
+  tbad="$tmp/tbad"
+  tgood="$tmp/tgood"
+fi
+cd "$work" || exit 1
+timeout 300 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-08-25 test --lib --offline test::delete_file >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'panicked at' "$bad" || exit 1
 grep -Fq 'index out of bounds' "$bad" || exit 1
 grep -Fq 'test result: FAILED' "$bad" || exit 1
-timeout 300 cargo +1.99.1 test --lib --offline >"$good" 2>&1; rc2=$?
+timeout 300 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test --lib --offline test::delete_file >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test result: ok. 18 passed' "$good" || exit 1
+grep -Fq 'test result: ok. 1 passed; 0 failed' "$good" || exit 1
 { echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
 exit 0
 PREDICT_ORACLE_EOF

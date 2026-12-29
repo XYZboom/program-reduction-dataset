@@ -34,8 +34,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/rust-lang/rust/issues/159116 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 1fcf40812db7d742843982032484408058509983caf5674cb211368c0f8b7d5e),
+# The oracle is derived from https://github.com/rust-lang/rust/issues/9 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 ecb09282a90b822ceda06627782154d8249e162ebb5ac4e2ca914284047047d5),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -76,13 +76,29 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
-cd "$cand" || exit 1
-bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 600 cargo +nightly-2026-07-11 test -p embed-btree --release --offline >"$bad" 2>&1; rc=$?
+tmp=$(mktemp -d) || exit 1
+bad="$tmp/bad"; good="$tmp/good"
+trap 'rm -rf "$tmp"' EXIT
+
+cache=/opt/precache/rust-159116
+if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
+  work="$cache/project"
+  rm -rf "$work" || exit 1
+  cp -a "$cand" "$work" || exit 1
+  find "$work" -path "$work/vendor" -prune -o -type f -name '*.rs' -exec touch {} +
+  tbad="$cache/bad-target"
+  tgood="$cache/good-target"
+else
+  work="$cand"
+  tbad="$tmp/tbad"
+  tgood="$tmp/tgood"
+fi
+cd "$work" || exit 1
+timeout 600 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-07-11 test -p embed-btree --release --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'SIGSEGV' "$bad" || exit 1
 grep -Fq 'signal: 11' "$bad" || exit 1
-timeout 600 cargo +1.99.1 test -p embed-btree --release --offline >"$good" 2>&1; rc2=$?
+timeout 600 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test -p embed-btree --release --offline >"$good" 2>&1; rc2=$?
 if [ "$rc2" -eq 124 ]; then exit 1; fi
 if grep -Fq 'SIGSEGV' "$good"; then exit 1; fi
 grep -Fq 'test result: FAILED' "$good" || exit 1

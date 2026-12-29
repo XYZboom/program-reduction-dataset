@@ -1,0 +1,56 @@
+# Shared Rust toolchain image with precompiled cargo target caches for the
+# release-test entries that otherwise rebuild dependencies on every oracle call.
+# Derived from the replace9 toolchain image, which carries all required rustc
+# toolchains (nightly-2026-07-11, 2026-08-25, 2026-11-25, 2026-12-01, 1.99.1).
+#
+# Build (context = dataset root):
+#     docker build -t program-reduction/toolchain-rustc-compilers:cache \
+#       -f docker/Dockerfile.toolchain-rustc-compilers-cache .
+FROM program-reduction/toolchain-rustc-compilers:replace9
+USER root
+
+# rust-166712 (justybase-spreadsheet): targeted lib test, dev-dependencies stripped
+COPY datasets/rust/rust-166712/input/seed /opt/precache/rust-166712/project
+RUN set -eux; \
+    cd /opt/precache/rust-166712/project; \
+    awk '/^\[dev-dependencies/ { skip=1; next } /^\[/ { skip=0 } !skip { print }' \
+      Cargo.toml > Cargo.toml.trim; \
+    mv Cargo.toml.trim Cargo.toml; \
+    CARGO_TARGET_DIR=/opt/precache/rust-166712/bad-target \
+      cargo +nightly-2026-11-25 test --release --offline --lib \
+        xlsb_updater::tests::stream_replace_then_save_streaming --no-run; \
+    CARGO_TARGET_DIR=/opt/precache/rust-166712/good-target \
+      cargo +1.99.1 test --release --offline --lib \
+        xlsb_updater::tests::stream_replace_then_save_streaming --no-run
+
+# rust-166566 (vla-lang): release walks test
+COPY datasets/rust/rust-166566/input/seed /opt/precache/rust-166566/project
+RUN set -eux; \
+    cd /opt/precache/rust-166566/project; \
+    CARGO_TARGET_DIR=/opt/precache/rust-166566/bad-target \
+      cargo +nightly-2026-11-25 test --offline --test walks \
+        a_walk_over_a_table_costs_its_rows_not_their_square --no-run; \
+    CARGO_TARGET_DIR=/opt/precache/rust-166566/good-target \
+      cargo +nightly-2026-12-01 test --offline --test walks \
+        a_walk_over_a_table_costs_its_rows_not_their_square --no-run
+
+# rust-159116 (embed-collections): release embed-btree tests
+COPY datasets/rust/rust-159116/input/seed /opt/precache/rust-159116/project
+RUN set -eux; \
+    cd /opt/precache/rust-159116/project; \
+    CARGO_TARGET_DIR=/opt/precache/rust-159116/bad-target \
+      cargo +nightly-2026-07-11 test -p embed-btree --release --offline --no-run; \
+    CARGO_TARGET_DIR=/opt/precache/rust-159116/good-target \
+      cargo +1.99.1 test -p embed-btree --release --offline --no-run
+
+# rust-162124 (extended-notify): lib tests
+COPY datasets/rust/rust-162124/input/seed /opt/precache/rust-162124/project
+RUN set -eux; \
+    cd /opt/precache/rust-162124/project; \
+    CARGO_TARGET_DIR=/opt/precache/rust-162124/bad-target \
+      cargo +nightly-2026-08-25 test --lib --offline --no-run; \
+    CARGO_TARGET_DIR=/opt/precache/rust-162124/good-target \
+      cargo +1.99.1 test --lib --offline --no-run
+
+RUN chmod -R a+rwX /opt/precache
+WORKDIR /results

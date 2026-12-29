@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/151088 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 c5fda6fa667f626c3b13b853343cfa683fe450a97d6b34e4cf44948806148dd8),
+# compile stages scheduled concurrently (embedded oracle sha256 458bcc1831f7f7a90f02b33f1e98083d992dab09b85dd9b9f0a0886bf89a6915),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -71,8 +71,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Oracle for rust#151088: rustc 1.94.1 --release hangs in LLVM opt thread ("opt cgu.*");
-# wait, inspect gdb stack, require LLVM/opt thread evidence; 1.99.1 completes.
+# Oracle for rust#151088: rustc 1.94.1 --release hangs in LLVM ScalarEvolution
+# LoopGuards rewriting; wait, inspect the live stack with gdb, require the
+# bug-specific LLVM frames; 1.99.1 completes.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 arg="${1:-$HERE/seed}"
@@ -83,33 +84,62 @@ while [ "$R" != "/" ] && [ ! -f "$R/repro/Cargo.toml" ]; do R=$(dirname "$R"); d
 [ -f "$R/columnar/Cargo.toml" ] || exit 1
 TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
+
+cache=/opt/precache/rust-151088
+if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
+  WORK="$cache/project"
+  rm -rf "$WORK" || exit 1
+  cp -a "$R" "$WORK" || exit 1
+  for d in "$WORK/repro/src" "$WORK/columnar/src" "$WORK/columnar/columnar_derive/src"; do
+    [ -d "$d" ] && find "$d" -type f -exec touch {} +
+  done
+  tbad="$cache/bad-target"
+  tgood="$cache/good-target"
+else
+  WORK="$R"
+  tbad="$TMP/badt"
+  tgood="$TMP/goodt"
+fi
+
 cat > "$TMP/wrap.sh" <<'WRAP'
 #!/bin/bash
 for a in "$@"; do
   if [ "$a" = "repro" ]; then
-    timeout -s INT 22 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
-      -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' --args "$@" > "$STACKLOG" 2>&1
+    timeout -s INT "${WAIT:-5}" gdb -q -batch \
+      -ex 'set pagination off' -ex 'set confirm off' \
+      -ex 'handle SIGUSR1 nostop noprint pass' \
+      -ex 'handle SIGUSR2 nostop noprint pass' \
+      -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' \
+      --args "$@" > "$STACKLOG" 2>&1
     exit 1
   fi
 done
 exec "$@"
 WRAP
 chmod +x "$TMP/wrap.sh"
-cd "$R/repro" || exit 1
+
+stack_matches() {
+  local n
+  n=$(grep -Fc 'llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite' "$1" || true)
+  [ "$n" -ge 8 ] && grep -Eq '"(lto|opt) cgu\.' "$1"
+}
+
+cd "$WORK/repro" || exit 1
 ok=0
-for attempt in 1 2; do
-  rm -rf "$TMP/badt"
-  timeout 120 env CARGO_TARGET_DIR="$TMP/badt" RUSTC_WRAPPER="$TMP/wrap.sh" STACKLOG="$TMP/stack.log" \
+for wait in 5 10 20; do
+  rm -f "$TMP/stack.log"
+  timeout 120 env WAIT="$wait" CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" STACKLOG="$TMP/stack.log" \
     cargo +1.94.1 build --release --offline --locked >"$TMP/bad" 2>&1
-  if grep -q 'LlvmCodegenBackend' "$TMP/stack.log" && grep -q 'join_codegen' "$TMP/stack.log" && grep -q 'start_executing_work' "$TMP/stack.log"; then ok=1; break; fi
+  if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log"; then ok=1; break; fi
 done
 [ "$ok" -eq 1 ] || exit 1
-# Good compiler completes.
-timeout 120 env CARGO_TARGET_DIR="$TMP/goodt" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1
+
+# Good compiler completes without hanging.
+timeout 120 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1
 [ "$?" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed/columnar/src
+  bash r.sh seed
 }
 
 #################################################################################
@@ -141,8 +171,8 @@ fi
 PRIMARY=$(read_meta primary)
 case "$PRIMARY" in
   input/*) PRIMARY_REL=${PRIMARY#input/} ;;
-  "")      PRIMARY_REL="seed/columnar/src" ;;
-  /*)      PRIMARY_REL="seed/columnar/src" ;;
+  "")      PRIMARY_REL="seed" ;;
+  /*)      PRIMARY_REL="seed" ;;
   *)       PRIMARY_REL="$PRIMARY" ;;
 esac
 

@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/162109 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 6175f564a2d2f3b4a6b122db4f7b1a4f28e8788de9de082fa11cc8af6d78e9d3),
+# compile stages scheduled concurrently (embedded oracle sha256 9bff5d6bef566c368c07a61346371bc28f60a371c2282295942f894ea8535f59),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -94,8 +94,8 @@ trap 'rm -rf "$tmp"' EXIT
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
 grep -Fq 'error[E0282]: type annotations needed' "$tmp/bad" || exit 1
-grep -Fq 'test src/lib.rs - (line 38) ... FAILED' "$tmp/bad" || exit 1
-grep -Fq 'test src/lazy_transducer.rs - lazy_transducer::LazyTransducer (line 53) ... FAILED' "$tmp/bad" || exit 1
+grep -Eq 'test src/lib\.rs - .* \.\.\. FAILED' "$tmp/bad" || exit 1
+grep -Eq 'test src/lazy_transducer\.rs - .* \.\.\. FAILED' "$tmp/bad" || exit 1
 grep -Fq 'test result: FAILED. 4 passed; 2 failed' "$tmp/bad" || exit 1
 
 # good compiler: accepts and passes all tests

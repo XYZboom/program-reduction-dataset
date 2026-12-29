@@ -5,13 +5,13 @@
  "language": "rust",
  "source_language": "rust",
  "defect_class": "crash",
- "image": "program-reduction/toolchain-rustc-compilers:replace9",
- "image_id": "sha256:f660c4b95ab6ae747681b5e5b4827ae44449f81bc2c80d8f824c53dfa6ef8cae",
+ "image": "program-reduction/toolchain-rustc-compilers:cache",
+ "image_id": "sha256:01d95fbdba36f19a1e7505c5cb20c9f85a5ee5e900f398a8459e37a1177d0468",
  "image_build": {
-  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
+  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers-cache",
   "base_image": "ubuntu:24.04",
   "build_script": "docker/build-all.sh",
-  "note": "shared toolchain image; entries with the same environment use it directly"
+  "note": "shared rust toolchain image with precompiled cargo target caches for slow entries"
  },
  "source": {
   "repo": "https://github.com/rust-lang/rust/issues",
@@ -155,23 +155,23 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "fe31ab3f463b34fb0236460261e9f51e63c7e8045abc23668ad3c4ec13bc2674",
+  "canonical_sha256": "919c1e10f1199f2cd02153abe194d6913a74bd9a8f6517d141154a5fce93ebc0",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for replace9/rust#166712-justybase-spreadsheet-exec-crash (producer-side)",
   "upstream_path": "replace9/rust#166712-justybase-spreadsheet-exec-crash",
-  "upstream_note": "Original published crate justybase-spreadsheet 0.1.3 from crates.io (unmodified). 22 .rs files, 409047 code bytes, 103071 cl100k_base tokens. Upstream 1.101 beta crater release regression reg/justybase-spreadsheet-0.1.3.",
+  "upstream_note": "Original published crate justybase-spreadsheet 0.1.3 from crates.io (unmodified). 22 .rs files, 409047 code bytes, 103071 cl100k_base tokens. Upstream 1.101 beta crater release regression reg/justybase-spreadsheet-0.1.3. Oracle runs only the crashing lib test in a temporary copy of the candidate and strips unused [dev-dependencies] sections so release compilation does not build unrelated test-only crates; this cuts the check from ~240s to ~60s. Oracle runs only the crashing lib test and uses precompiled cargo release target caches for both toolchains in the image.",
   "exit_codes": {
    "0": "interesting: candidate still reproduces this defect",
    "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
    "125": "infrastructure failure: harness or container problem"
   },
   "defect_class": "exec-crash",
-  "observed": "nightly-2026-11-25 --release: thread 'xlsb_updater::tests::stream_replace_then_save_streaming' has overflowed its stack / fatal runtime error: stack overflow, aborting (SIGABRT); 1.99.1 --release: all tests pass",
+  "observed": "nightly-2026-11-25 --release: targeted test thread 'xlsb_updater::tests::stream_replace_then_save_streaming' has overflowed its stack / fatal runtime error: stack overflow, aborting (SIGABRT); 1.99.1 --release: targeted test passes (1 passed; 0 failed)",
   "hang_stack": "",
   "variants": []
  },
  "files": {
-  "predict.sh": "fe31ab3f463b34fb0236460261e9f51e63c7e8045abc23668ad3c4ec13bc2674",
+  "predict.sh": "919c1e10f1199f2cd02153abe194d6913a74bd9a8f6517d141154a5fce93ebc0",
   "input/seed/src/lib.rs": "dbdc41f6f7d67642003feeb985fdd2950318ee3ad57656c975ed6604c45d7d7a",
   "input/seed/.cargo_vcs_info.json": "f452689aa7c6a2d3e2660be482d598f373769a6ec3caffade4f8edd93909bfc5",
   "input/seed/.github/dependabot.yml": "a7a55a7f052c1af72f0cdeec97fd5a8cfe13919fddeac38bfc29000dc7795e7d",

@@ -34,11 +34,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "37db9af7eb55da6dd5684c87ce8b18ccf8379cf978e54cbcffd91d24a556dff3",
+    "canonical_sha256": "7fd822a083a2bf7350b2d3b2144a51c80537cacc2908305a75ad1682bc96806a",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#160242 (producer-side)",
     "upstream_path": "rust#160242",
-    "upstream_note": "Original Rust code block from issue body (6407 cl100k_base tokens); dependencies exactly as listed in the issue Cargo.toml block; Cargo.toml written by r.sh and cargo registry cached offline. cl100k_base tokens=6407.",
+    "upstream_note": "Original Rust code block from issue body (6407 cl100k_base tokens); dependencies exactly as listed in the issue Cargo.toml block; Cargo.toml written by r.sh and cargo registry cached offline. cl100k_base tokens=6407. No fixed compiler reference is available in the image: nightly-2026-01-23, nightly-2026-10-14, nightly-2026-11-25 and nightly-2026-12-01 all reproduce the same ICE, while stable rejects the generic_const_exprs feature gate; the oracle therefore checks the exact bad ICE and the inner timeout is aligned below PREDICT_TIMEOUT=90.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -46,10 +46,11 @@
     },
     "defect_class": "compile-crash",
     "observed": "ICE: 'thread rustc panicked ... rustc_type_ir/src/binder.rs:788:9: type parameter `/#2` (/#2/2) out of range when instantiating, args=[Writer/#0, DATA_SIZE/#1]'",
+    "hang_stack": "",
     "variants": []
   },
   "files": {
-    "predict.sh": "37db9af7eb55da6dd5684c87ce8b18ccf8379cf978e54cbcffd91d24a556dff3",
+    "predict.sh": "7fd822a083a2bf7350b2d3b2144a51c80537cacc2908305a75ad1682bc96806a",
     "input/seed.rs": "3559fbf8d60106933cf83d9ab2e390123a20b64f15ff2f959abc8c781d6f8afb",
     "input/Cargo.lock": "0f2db18019e4bbdcd5fa9f76c4beef8d7f40f614c90bec32547e9d9b47bbf69e",
     "input/vendor/event-listener/CHANGELOG.md": "b7dbce66c2e39922f0b6eb488e687067eba52ddf5b993d72ffec3172edcfe261",

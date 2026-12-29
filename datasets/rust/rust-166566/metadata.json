@@ -5,13 +5,13 @@
  "language": "rust",
  "source_language": "rust",
  "defect_class": "wrong-result",
- "image": "program-reduction/toolchain-rustc-compilers:replace9",
- "image_id": "sha256:f660c4b95ab6ae747681b5e5b4827ae44449f81bc2c80d8f824c53dfa6ef8cae",
+ "image": "program-reduction/toolchain-rustc-compilers:cache",
+ "image_id": "sha256:01d95fbdba36f19a1e7505c5cb20c9f85a5ee5e900f398a8459e37a1177d0468",
  "image_build": {
-  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
+  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers-cache",
   "base_image": "ubuntu:24.04",
   "build_script": "docker/build-all.sh",
-  "note": "shared toolchain image; entries with the same environment use it directly"
+  "note": "shared rust toolchain image with precompiled cargo target caches for slow entries"
  },
  "source": {
   "repo": "https://github.com/rust-lang/rust/issues",
@@ -383,23 +383,23 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "8444d0840256972887acf2b91323abd47bc415ceb97fed832067f07eb68add3e",
+  "canonical_sha256": "19b5389c52212e70af6ade36e2ec7b11c7bc96aafeb1f071c5aa1b5212ab32b8",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for replace9/rust#166566-vla-lang-wrong-code (producer-side)",
   "upstream_path": "replace9/rust#166566-vla-lang-wrong-code",
-  "upstream_note": "Original published crate vla-lang 0.14.0 from crates.io (unmodified; tests/walks.rs allocation regression from #159916). 75 .rs files, 3586716 code bytes, 961804 cl100k_base tokens. Upstream 1.101 beta crater regression reg/vla-lang-0.14.0.",
+  "upstream_note": "Original published crate vla-lang 0.14.0 from crates.io (unmodified; tests/walks.rs allocation regression from #159916). 75 .rs files, 3586716 code bytes, 961804 cl100k_base tokens. Upstream 1.101 beta crater regression reg/vla-lang-0.14.0. Oracle matches the allocation-limit message and failed test name without hard-coding the exact allocation count or threshold. Oracle uses precompiled cargo release target caches for both toolchains in the image. Oracle uses the debug test build (the allocation-count bug reproduces in debug and compiles faster) with precompiled cargo target caches for both toolchains in the image.",
   "exit_codes": {
    "0": "interesting: candidate still reproduces this defect",
    "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
    "125": "infrastructure failure: harness or container problem"
   },
   "defect_class": "wrong-code",
-  "observed": "nightly-2026-11-25: test a_walk_over_a_table_costs_its_rows_not_their_square FAILED 'the table generator: 2,000 rows made 614056 allocations, more than 305 a row'; nightly-2026-12-01: test ok",
+  "observed": "nightly-2026-11-25 (debug test): test a_walk_over_a_table_costs_its_rows_not_their_square FAILED with allocation-limit panic ('the table generator: 2,000 rows made 614056 allocations, more than 305 a row'); nightly-2026-12-01: test ok",
   "hang_stack": "",
   "variants": []
  },
  "files": {
-  "predict.sh": "8444d0840256972887acf2b91323abd47bc415ceb97fed832067f07eb68add3e",
+  "predict.sh": "19b5389c52212e70af6ade36e2ec7b11c7bc96aafeb1f071c5aa1b5212ab32b8",
   "input/seed/src/lib.rs": "e935df1cf62cf22952def75e07a5802abec82d0b32a54411ca283dc53825e2b7",
   "input/seed/.cargo_vcs_info.json": "86e47e057c93057d10700280d0ac2a57184db5234204cbbec9b497523ee22b8b",
   "input/seed/Cargo.lock": "28149c58e306a0f913c4f1499bd4c67c27e7ab192b4a9e62f8116aa9356889de",

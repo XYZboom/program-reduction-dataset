@@ -1767,7 +1767,7 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "d9a92c20b0cf4b56b1142bb1f0cc38b1c0f063339300e5287049ca1705389771",
+  "canonical_sha256": "db0120f93491230759d2092587973ecca58fa5c8f81b0396f7a9b097297b0d24",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for rust#162109-lazy-transducer (producer-side)",
   "upstream_path": "rust#162109-lazy-transducer",
@@ -1778,12 +1778,12 @@
    "125": "infrastructure failure: harness or container problem"
   },
   "defect_class": "reject-valid",
-  "observed": "1.99.1 exits 101: doctests in src/lib.rs (line 38) and src/lazy_transducer.rs (line 53) fail with error[E0282]: type annotations needed (2 failed, 4 passed); nightly-2026-12-01 exits 0 with test result: ok. 6 passed; 0 failed",
+  "observed": "1.99.1 exits 101: doctests in src/lib.rs and src/lazy_transducer.rs fail with error[E0282]: type annotations needed; nightly-2026-12-01 passes 6 tests",
   "hang_stack": "",
   "variants": []
  },
  "files": {
-  "predict.sh": "d9a92c20b0cf4b56b1142bb1f0cc38b1c0f063339300e5287049ca1705389771",
+  "predict.sh": "db0120f93491230759d2092587973ecca58fa5c8f81b0396f7a9b097297b0d24",
   "input/seed/src/lib.rs": "371981c51fcabc77cecd382197374c91c57d828a8d445694d4335187ad4974c7",
   "input/seed/.cargo/config.toml": "b67476bece014d48f7abb395da0db7a4c87762ebef0479dd2eef7f656f24dc78",
   "input/seed/.cargo_vcs_info.json": "a3572d5298dfd4183000065d43dd68d4f11adb685017305b3688fdd461b54af7",

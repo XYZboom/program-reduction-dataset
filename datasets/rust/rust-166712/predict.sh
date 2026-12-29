@@ -34,8 +34,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/rust-lang/rust/issues/166712 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 a0d9114f287176c9b15cc60e1bf8c1be99f04f8fffa8a0c000a47a24f0964eb1),
+# The oracle is derived from https://github.com/rust-lang/rust/issues/9 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 bda9f9f8f29a7a6e77d1626eeb911fdde0cd6dfc30ffd99980deada8fbd2802c),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -71,21 +71,56 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Strict oracle for rust#166712 (justybase-spreadsheet): bad compiler abort-stack-overflows test; good passes.
+# Strict oracle for rust#166712 (justybase-spreadsheet): bad compiler abort-stack-overflows the targeted test; good passes.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
-cd "$cand" || exit 1
-bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 600 cargo +nightly-2026-11-25 test --release --offline >"$bad" 2>&1; rc=$?
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+cache=/opt/precache/rust-166712
+if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
+  work="$cache/project"
+  rm -rf "$work" || exit 1
+  cp -a "$cand" "$work" || exit 1
+  find "$work" -path "$work/vendor" -prune -o -type f -name '*.rs' -exec touch {} +
+  tbad="$cache/bad-target"
+  tgood="$cache/good-target"
+else
+  work="$tmp/tree"
+  mkdir -p "$work"
+  cp -a "$cand/." "$work/" || exit 1
+  tbad="$tmp/tbad"
+  tgood="$tmp/tgood"
+fi
+
+# Compile only lib tests for the single crashing test.  Test-only dev-dependencies
+# (criterion, calamine, xlsxwriter, ...) are not used by this test, so drop their
+# declarations in the temporary copy to avoid needless release-build time.
+awk '
+/^\[dev-dependencies/ { skip=1; next }
+/^\[/ { skip=0 }
+!skip { print }
+' "$work/Cargo.toml" > "$work/Cargo.toml.trim" || exit 1
+mv "$work/Cargo.toml.trim" "$work/Cargo.toml" || exit 1
+
+test_name=xlsb_updater::tests::stream_replace_then_save_streaming
+( cd "$work" && timeout 120 env CARGO_TARGET_DIR="$tbad" \
+    cargo +nightly-2026-11-25 test --release --offline --lib "$test_name" >"$tmp/bad" 2>&1 )
+rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Fq 'has overflowed its stack' "$bad" || exit 1
-grep -Fq 'fatal runtime error: stack overflow, aborting' "$bad" || exit 1
-timeout 600 cargo +1.99.1 test --release --offline >"$good" 2>&1; rc2=$?
-if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test result: ok. 60 passed' "$good" || exit 1
-{ echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
+grep -Fq "thread '$test_name'" "$tmp/bad" || exit 1
+grep -Fq 'has overflowed its stack' "$tmp/bad" || exit 1
+grep -Fq 'fatal runtime error: stack overflow, aborting' "$tmp/bad" || exit 1
+
+( cd "$work" && timeout 120 env CARGO_TARGET_DIR="$tgood" \
+    cargo +1.99.1 test --release --offline --lib "$test_name" >"$tmp/good" 2>&1 )
+rc2=$?
+[ "$rc2" -eq 0 ] || exit 1
+grep -Eq 'test result: ok\. 1 passed; 0 failed' "$tmp/good" || exit 1
+
+{ echo "=== BAD compiler output ==="; cat "$tmp/bad"; echo "=== GOOD compiler output ==="; cat "$tmp/good"; } > "$here/run.log"
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

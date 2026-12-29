@@ -5,13 +5,13 @@
  "language": "rust",
  "source_language": "rust",
  "defect_class": "hang",
- "image": "program-reduction/toolchain-rustc-compilers:stack",
- "image_id": "sha256:4658257d1f3cd53dbe659f6a8f22a9b6536d20c457abad85bf9d28d5bb7c8725",
+ "image": "program-reduction/toolchain-rustc-compilers:cache-stack",
+ "image_id": "sha256:0d4c86c7f50cd46b32eca2eaa959f2f01ee27c76e8a59bfe0d828827ab96c64a",
  "image_build": {
-  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
+  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers-cache-stack",
   "base_image": "ubuntu:24.04",
   "build_script": "docker/build-all.sh",
-  "note": "shared toolchain image; entries with the same environment use it directly"
+  "note": "shared rust toolchain image with precompiled cargo target caches for slow entries"
  },
  "source": {
   "repo": "https://github.com/rust-lang/rust/issues",
@@ -12446,23 +12446,23 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "29bcd5d8d8f67a69310a7c1a090850ce3699d416d141208cf50fb8eea417a61d",
+  "canonical_sha256": "f0ac5de477dbe1c87f4921d6fbfffd33f0dce1b076daf13ea01662a2e968b2de",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for rust#151088 (producer-side)",
   "upstream_path": "rust#151088",
-  "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix.",
+  "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and gdb stack polling/early-stop instead of a fixed 22s wait. Oracle uses precompiled cargo target caches in the image and gdb stack polling/early-stop instead of a fixed 22s wait.",
   "exit_codes": {
    "0": "interesting: candidate still reproduces this defect",
    "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
    "125": "infrastructure failure: harness or container problem"
   },
   "defect_class": "compile-hang",
-  "observed": "rustc 1.94.1 --release leaves live opt cgu.* LLVM thread (gdb stack sample); rustc 1.99.1 --release finishes",
-  "hang_stack": "RUSTC_WRAPPER captures rustc --crate-name repro under gdb after 22s; requires live LlvmCodegenBackend join_codegen/start_executing_work stack frames; cargo +1.94.1 --release hangs; cargo +1.99.1 --release rc=0",
+  "observed": "rustc 1.94.1 --release: gdb stack sample hits live lto cgu.* thread with repeated llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite> frames (>=8); rustc 1.99.1 --release finishes",
+  "hang_stack": "RUSTC_WRAPPER captures rustc --crate-name repro under gdb with SIGUSR1/SIGUSR2 passed through; waits 5s then retries 10s and 20s if needed; requires live \"(lto|opt) cgu.N\" thread and >=8 nested llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite> frames; rustc 1.99.1 --release exits 0; image has precompiled target caches for both toolchains",
   "variants": []
  },
  "files": {
-  "predict.sh": "29bcd5d8d8f67a69310a7c1a090850ce3699d416d141208cf50fb8eea417a61d",
+  "predict.sh": "f0ac5de477dbe1c87f4921d6fbfffd33f0dce1b076daf13ea01662a2e968b2de",
   "input/seed/columnar/src/lib.rs": "3279ec568e161c3afb7a4117537fecf6084196d17fac80a6cb3c2efe0a94e817",
   "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
   "input/seed/columnar/columnar_derive/CHANGELOG.md": "b9faf48f3f5ee80bc55f604bc48f12d37934c09659a516ab291dab0ae86ab596",

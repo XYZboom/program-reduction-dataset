@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/72837 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 88c535fee837a7fc1b2e3d9df066b741500eca9828298f10c0391bec19d957fc),
+# compile stages scheduled concurrently (embedded oracle sha256 758590dfc97d7ba5786ed00719c408c22ed8b74a8a1a3e2c0236bd0b46ea413b),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -72,7 +72,8 @@ run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
 # Oracle for rust#72837: rustc 1.45.0 recurses in rustc_middle::ty::fold while
-# compiling original crate; wait, inspect live stack with gdb, require frames.
+# compiling original crate; wait, inspect live stack with gdb, require frames;
+# rustc 1.99.1 must accept the candidate as a good-compiler control.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 arg="${1:-$HERE/seed.rs}"
@@ -84,38 +85,65 @@ while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/Cargo.toml" ]; do ROOT=$(dirname "$ROO
 [ -f "$F" ] || exit 1
 TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/src" "$TMP/.cargo"
-cp "$ROOT/Cargo.toml" "$ROOT/Cargo.lock" "$TMP/"
-cp -r "$ROOT/vendor" "$TMP/vendor"
-cat > "$TMP/.cargo/config" <<'CFG'
-[source.crates-io]
-replace-with = "vendored-sources"
-[source.vendored-sources]
-directory = "vendor"
-CFG
-echo 'pub fn dummy() {}' > "$TMP/src/lib.rs"
-( cd "$TMP" && timeout 120 cargo +1.45.0 build --offline >/dev/null 2>&1 )
+
+cache=/opt/precache/rust-72837
+if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
+  WORK="$cache/project"
+  rm -rf "$WORK" || exit 1
+  mkdir -p "$WORK" || exit 1
+  cp -a "$ROOT/." "$WORK/" || exit 1
+  tbad="$cache/bad-target"
+  tgood="$cache/good-target"
+else
+  WORK="$TMP"
+  cp "$ROOT/Cargo.toml" "$ROOT/Cargo.lock" "$WORK/" || exit 1
+  cp -r "$ROOT/vendor" "$WORK/vendor" || exit 1
+  tbad="$TMP/t"
+  tgood="$TMP/tgood"
+fi
+mkdir -p "$WORK/.cargo" "$WORK/src"
+printf '[source.crates-io]\nreplace-with = "vendored-sources"\n[source.vendored-sources]\ndirectory = "vendor"\n' > "$WORK/.cargo/config"
+
+# Fallback (no image cache): warm dependencies with a dummy crate first.
+if [ "$WORK" = "$TMP" ]; then
+  echo 'pub fn dummy() {}' > "$WORK/src/lib.rs"
+  ( cd "$WORK" && timeout 120 env CARGO_TARGET_DIR="$tbad" cargo +1.45.0 build --offline >/dev/null 2>&1 )
+fi
+
 cat > "$TMP/wrap.sh" <<'WRAP'
 #!/bin/bash
 for a in "$@"; do
   if [ "$a" = "z" ]; then
-    timeout -s INT 14 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
-      -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' --args "$@" > "$STACKLOG" 2>&1
+    timeout -s INT "${WAIT:-4}" gdb -q -batch \
+      -ex 'set pagination off' -ex 'set confirm off' \
+      -ex 'handle SIGUSR1 nostop noprint pass' \
+      -ex 'handle SIGUSR2 nostop noprint pass' \
+      -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' \
+      --args "$@" > "$STACKLOG" 2>&1
     exit 1
   fi
 done
 exec "$@"
 WRAP
 chmod +x "$TMP/wrap.sh"
-cp "$F" "$TMP/src/lib.rs"
+cp -p "$F" "$WORK/src/lib.rs"
+
+stack_matches() {
+  grep -Fq 'rustc_middle::ty::fold' "$1" && grep -Fq 'TypeFoldable' "$1"
+}
+
 ok=0
-for attempt in 1 2; do
-  rm -rf "$TMP/t"
-  ( cd "$TMP" && RUSTC_WRAPPER="$TMP/wrap.sh" STACKLOG="$TMP/stack.log" CARGO_TARGET_DIR="$TMP/t" \
-    timeout 90 cargo +1.45.0 build --offline >"$TMP/bad" 2>&1 )
-  if grep -q 'rustc_middle::ty::fold' "$TMP/stack.log" && grep -q 'TypeFoldable' "$TMP/stack.log"; then ok=1; break; fi
+for wait in 4 12 30; do
+  rm -f "$TMP/stack.log"
+  ( cd "$WORK" && timeout 90 env WAIT="$wait" CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
+      STACKLOG="$TMP/stack.log" cargo +1.45.0 build --offline >"$TMP/bad" 2>&1 )
+  if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log"; then ok=1; break; fi
 done
 [ "$ok" -eq 1 ] || exit 1
+
+# good compiler: must compile the candidate without recursion/hang
+( cd "$WORK" && timeout 60 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 check --offline >"$TMP/good" 2>&1 ) || exit 1
+grep -Fq 'Finished' "$TMP/good" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh .

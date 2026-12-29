@@ -5,18 +5,18 @@
  "language": "rust",
  "source_language": "rust",
  "defect_class": "hang",
- "image": "program-reduction/toolchain-rustc-compilers:stack",
- "image_id": "sha256:4658257d1f3cd53dbe659f6a8f22a9b6536d20c457abad85bf9d28d5bb7c8725",
+ "image": "program-reduction/toolchain-rustc-compilers:cache-stack",
+ "image_id": "sha256:0d4c86c7f50cd46b32eca2eaa959f2f01ee27c76e8a59bfe0d828827ab96c64a",
  "image_build": {
-  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
+  "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers-cache-stack",
   "base_image": "ubuntu:24.04",
   "build_script": "docker/build-all.sh",
-  "note": "shared toolchain image; entries with the same environment use it directly"
+  "note": "shared rust toolchain image with precompiled cargo target caches for slow entries"
  },
  "source": {
   "repo": "https://github.com/rust-lang/rust/issues",
   "path": "rust#72837",
-  "notes": "bug report https://github.com/rust-lang/rust/issues/72837; reproducer extracted from the report, verified with rustc 1.45.0 (5a875ba78 2020-03-25)"
+  "notes": "bug report https://github.com/rust-lang/rust/issues/72837; reproducer extracted from the report, verified with rustc 1.45.0 (bad); rustc 1.99.1 (good)"
  },
  "entry_point": "predict.sh",
  "input": {
@@ -1434,23 +1434,23 @@
  },
  "oracle": {
   "canonical": "predict.sh",
-  "canonical_sha256": "c1d945778484951a26a8113aee08365222616709a58ffc0705414ed3a3e1aa78",
+  "canonical_sha256": "265d0081826ad356f71f054f5cf174e00006e13fcc25704904e2cfc4fa86df36",
   "scheduling": "strict",
   "source": "bug-specific strict oracle for rust#72837 (producer-side)",
   "upstream_path": "rust#72837",
-  "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151.",
+  "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image and gdb stack polling/early-stop instead of a fixed 14s wait.",
   "exit_codes": {
    "0": "interesting: candidate still reproduces this defect",
    "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
    "125": "infrastructure failure: harness or container problem"
   },
   "defect_class": "compile-hang",
-  "observed": "rustc 1.45.0 recurses in rustc_middle::ty::fold (gdb live stack) on original issue crate",
-  "hang_stack": "RUSTC_WRAPPER captures rustc 1.45.0 --crate-name z under gdb after 14s; requires rustc_middle::ty::fold + TypeFoldable stack frames",
+  "observed": "rustc 1.45.0 recurses in rustc_middle::ty::fold / TypeFoldable (gdb live stack) on original issue crate; rustc 1.99.1 cargo check exits 0",
+  "hang_stack": "RUSTC_WRAPPER captures rustc --crate-name z under gdb with SIGUSR1/SIGUSR2 passed through; waits 4s then retries 12s and 30s if needed; requires rustc_middle::ty::fold + TypeFoldable frames; rustc 1.99.1 cargo check exits 0; image has precompiled target caches for both toolchains",
   "variants": []
  },
  "files": {
-  "predict.sh": "c1d945778484951a26a8113aee08365222616709a58ffc0705414ed3a3e1aa78",
+  "predict.sh": "265d0081826ad356f71f054f5cf174e00006e13fcc25704904e2cfc4fa86df36",
   "input/seed.rs": "7cde9d3b3696bb0a2d9f033da6a3f22301b8fb27068bd176c13cedc4f2788dd8",
   "input/Cargo.lock": "732afffd37c4deba60899dcf90964b2b514debe2e421df0cae70418083672e01",
   "input/Cargo.toml": "b6ebbe94f9d5c5f0c69c6ca61b533f53c1f869a3adb3695631a543fa3bfdcd41",

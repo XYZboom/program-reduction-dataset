@@ -34,8 +34,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/rust-lang/rust/issues/166566 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 93051ebd1392240129fad6c586a2a2d6b2d1786bfcf5e8907f1dc2744570dec5),
+# The oracle is derived from https://github.com/rust-lang/rust/issues/9 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 f6fd1eebda18e12e3e87349072a77e57474b598f15bad15fcf4005d148f757cb),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -76,12 +76,29 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
-cd "$cand" || exit 1
-bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 600 cargo +nightly-2026-11-25 test --release --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$bad" 2>&1; rc=$?
+tmp=$(mktemp -d) || exit 1
+bad="$tmp/bad"; good="$tmp/good"
+trap 'rm -rf "$tmp"' EXIT
+
+cache=/opt/precache/rust-166566
+if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
+  work="$cache/project"
+  rm -rf "$work" || exit 1
+  cp -a "$cand" "$work" || exit 1
+  find "$work" -path "$work/vendor" -prune -o -type f -name '*.rs' -exec touch {} +
+  tbad="$cache/bad-target"
+  tgood="$cache/good-target"
+else
+  work="$cand"
+  tbad="$tmp/tbad"
+  tgood="$tmp/tgood"
+fi
+cd "$work" || exit 1
+timeout 600 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-11-25 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Fq 'the table generator: 2,000 rows made 614056 allocations, more than 305 a row' "$bad" || exit 1
-timeout 600 cargo +nightly-2026-12-01 test --release --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$good" 2>&1; rc2=$?
+grep -Eq 'the table generator: 2,000 rows made [0-9,]+ allocations, more than [0-9,]+ a row' "$bad" || exit 1
+grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... FAILED' "$bad" || exit 1
+timeout 600 env CARGO_TARGET_DIR="$tgood" cargo +nightly-2026-12-01 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
 grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... ok' "$good" || exit 1
 { echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"

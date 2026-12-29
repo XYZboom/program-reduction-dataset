@@ -1,0 +1,40 @@
+# Rust stack-inspection toolchain image with precompiled cargo target caches
+# for the two compile-hang entries (gdb is provided by the stack base image).
+#
+# Build (context = dataset root):
+#     docker build -t program-reduction/toolchain-rustc-compilers:cache-stack \
+#       -f docker/Dockerfile.toolchain-rustc-compilers-cache-stack .
+FROM program-reduction/toolchain-rustc-compilers:stack
+USER root
+
+# rust-151088 (columnar): prebuild dependencies with a dummy repro main so the
+# bad 1.94.1 toolchain does not hang during image construction.
+COPY datasets/rust/rust-151088/input/seed /opt/precache/rust-151088/project
+RUN set -eux; \
+    cd /opt/precache/rust-151088/project/repro; \
+    cp src/main.rs /tmp/repro-main.rs; \
+    printf 'fn main() {}\n' > src/main.rs; \
+    CARGO_TARGET_DIR=/opt/precache/rust-151088/bad-target \
+      cargo +1.94.1 build --release --offline --locked; \
+    cp /tmp/repro-main.rs src/main.rs; \
+    rm -f /tmp/repro-main.rs; \
+    CARGO_TARGET_DIR=/opt/precache/rust-151088/good-target \
+      cargo +1.99.1 build --release --offline --locked
+
+# rust-72837: prebuild dependencies with a dummy lib.rs for rustc 1.45.0 and
+# 1.99.1 so the oracle only compiles the candidate crate itself.
+COPY datasets/rust/rust-72837/input /opt/precache/rust-72837/project
+RUN set -eux; \
+    cd /opt/precache/rust-72837/project; \
+    mkdir -p .cargo src; \
+    printf '[source.crates-io]\nreplace-with = "vendored-sources"\n[source.vendored-sources]\ndirectory = "vendor"\n' \
+      > .cargo/config; \
+    printf 'pub fn dummy() {}\n' > src/lib.rs; \
+    CARGO_TARGET_DIR=/opt/precache/rust-72837/bad-target \
+      cargo +1.45.0 build --offline; \
+    cp -p seed.rs src/lib.rs; \
+    CARGO_TARGET_DIR=/opt/precache/rust-72837/good-target \
+      cargo +1.99.1 check --offline
+
+RUN chmod -R a+rwX /opt/precache
+WORKDIR /results
