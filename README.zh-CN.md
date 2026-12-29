@@ -299,7 +299,7 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 
 ```json
 "source": {
-  "repo": "https://github.com/<owner>/DRReduceData",
+  "repo": "https://github.com/<owner>/<repo>",
   "path": "CLF-IR",
   "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b"
 }
