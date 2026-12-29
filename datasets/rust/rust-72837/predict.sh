@@ -109,15 +109,77 @@ if [ "$WORK" = "$TMP" ]; then
   ( cd "$WORK" && timeout 120 env CARGO_TARGET_DIR="$tbad" cargo +1.45.0 build --offline >/dev/null 2>&1 )
 fi
 
+cat > "$TMP/gdbsample.py" <<'GDBPY'
+import gdb, threading, time, os, re
+OUT = os.environ["STACKLOG"]
+INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
+DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "45"))
+def match(text):
+    return "rustc_middle::ty::fold" in text and "TypeFoldable" in text
+log = open(OUT, "a")
+log.write("=== SAMPLE_BEGIN ===\n")
+gdb.execute("set pagination off")
+gdb.execute("set confirm off")
+gdb.execute("handle SIGUSR1 nostop noprint pass")
+gdb.execute("handle SIGUSR2 nostop noprint pass")
+log.flush()
+start = time.monotonic()
+first = True
+samples = 0
+consecutive = 0
+confirmed = False
+inf = None
+while True:
+    if time.monotonic() - start >= DEADLINE:
+        break
+    cancel = threading.Event()
+    def wake(cancel=cancel):
+        time.sleep(INTERVAL)
+        if not cancel.is_set():
+            gdb.post_event(lambda: gdb.execute("interrupt"))
+    threading.Thread(target=wake, daemon=True).start()
+    try:
+        gdb.execute("run" if first else "continue")
+    except gdb.error as e:
+        cancel.set()
+        log.write("=== GDB_ERROR %s ===\n" % e)
+        break
+    cancel.set()
+    first = False
+    inf = gdb.selected_inferior()
+    if inf.pid == 0:
+        log.write("=== EXITED ===\n")
+        break
+    try:
+        text = gdb.execute("thread apply all bt 40", to_string=True)
+    except gdb.error as e:
+        text = "ERROR %s" % e
+    samples += 1
+    log.write("=== SAMPLE %d elapsed=%.2f ===\n" % (samples, time.monotonic() - start))
+    log.write(text)
+    log.flush()
+    if match(text):
+        consecutive += 1
+        if consecutive >= 2:
+            confirmed = True
+            break
+    else:
+        consecutive = 0
+if inf is not None and inf.pid != 0:
+    try:
+        gdb.execute("kill")
+    except gdb.error:
+        pass
+log.write("=== GDB_SAMPLES %d CONSECUTIVE %d CONFIRMED %d ===\n" % (samples, consecutive, int(confirmed)))
+log.close()
+GDBPY
+
 cat > "$TMP/wrap.sh" <<'WRAP'
 #!/bin/bash
 for a in "$@"; do
   if [ "$a" = "z" ]; then
-    timeout -s INT "${WAIT:-4}" gdb -q -batch \
-      -ex 'set pagination off' -ex 'set confirm off' \
-      -ex 'handle SIGUSR1 nostop noprint pass' \
-      -ex 'handle SIGUSR2 nostop noprint pass' \
-      -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' \
+    timeout 75 gdb -q -batch \
+      -ex "python exec(open('${GDB_SAMPLE_PY}').read())" \
       --args "$@" > "$STACKLOG" 2>&1
     exit 1
   fi
@@ -132,12 +194,12 @@ stack_matches() {
 }
 
 ok=0
-for wait in 4 12 30; do
-  rm -f "$TMP/stack.log"
-  ( cd "$WORK" && timeout 90 env WAIT="$wait" CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
-      STACKLOG="$TMP/stack.log" cargo +1.45.0 build --offline >"$TMP/bad" 2>&1 )
-  if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log"; then ok=1; break; fi
-done
+rm -f "$TMP/stack.log"
+( cd "$WORK" && timeout 90 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
+      STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
+      SAMPLE_INTERVAL=1 SAMPLE_TIMEOUT=45 \
+      cargo +1.45.0 build --offline >"$TMP/bad" 2>&1 )
+if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
 [ "$ok" -eq 1 ] || exit 1
 
 # good compiler: must compile the candidate without recursion/hang

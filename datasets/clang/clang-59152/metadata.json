@@ -53,11 +53,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "1879d0ca7345f9cfa2595a11469a661d831ce5849d48d2eba5abee8ec7b45d52",
+    "canonical_sha256": "b92c8bda5f31c309154a498b66763b0f2ec1f04fa9ba8157345db326449edcb5",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#59152 (producer-side)",
     "upstream_path": "clang#59152",
-    "upstream_note": "Original cppfront source commit 2bc624b (6 files, no preprocessed line markers); hang requires -DNDEBUG; -O0 compiles in ~3s.",
+    "upstream_note": "Original cppfront source commit 2bc624b (6 files, no preprocessed line markers); hang requires -DNDEBUG; -O0 compiles in ~3s. Continuous 1 s gdb sampling with two consecutive matching samples.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -65,11 +65,11 @@
     },
     "defect_class": "compile-hang",
     "observed": "clang++-15 -O1 -DNDEBUG hangs (gdb stack in LLVM LoopRotate/MemorySSA); -O0 exits 0",
-    "hang_stack": "gdb interrupt after 12s; requires live stack with llvm::LoopRotatePass::run/LoopRotation and llvm::MemorySSAUpdater frames; then clang++-15 -O0 rc=0",
+    "hang_stack": "gdb launch of clang++-15 -O1 -DNDEBUG, one compiler run sampled every 1 s until two consecutive samples contain live llvm::LoopRotatePass::run/LoopRotation and llvm::MemorySSAUpdater frames (or a 20 s cap); then clang++-15 -O0 rc=0",
     "variants": []
   },
   "files": {
-    "predict.sh": "1879d0ca7345f9cfa2595a11469a661d831ce5849d48d2eba5abee8ec7b45d52",
+    "predict.sh": "b92c8bda5f31c309154a498b66763b0f2ec1f04fa9ba8157345db326449edcb5",
     "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
     "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
     "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",

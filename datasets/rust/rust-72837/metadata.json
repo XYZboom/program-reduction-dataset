@@ -1035,11 +1035,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "94557b8cf552429169edb7347ccf9578d85b10b457bf3cba5eeae97fb01bd7ce",
+    "canonical_sha256": "939d64e9ea673972491d90d0947c1f298c5edda2cca57a09381a9f4cb867e787",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#72837 (producer-side)",
     "upstream_path": "rust#72837",
-    "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image and gdb stack polling/early-stop instead of a fixed 14s wait.",
+    "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -1047,11 +1047,11 @@
     },
     "defect_class": "compile-hang",
     "observed": "rustc 1.45.0 recurses in rustc_middle::ty::fold / TypeFoldable (gdb live stack) on original issue crate; rustc 1.99.1 cargo check exits 0",
-    "hang_stack": "RUSTC_WRAPPER captures rustc --crate-name z under gdb with SIGUSR1/SIGUSR2 passed through; waits 4s then retries 12s and 30s if needed; requires rustc_middle::ty::fold + TypeFoldable frames; rustc 1.99.1 cargo check exits 0; image has precompiled target caches for both toolchains",
+    "hang_stack": "gdb stack sampling removes the fixed waits: the oracle keeps one gdb/rustc session and samples the live stack every 1 s until two consecutive samples match rustc_middle::ty::fold + TypeFoldable frames (or a 45 s cap); rustc 1.99.1 cargo check exits 0; image has precompiled target caches for both toolchains",
     "variants": []
   },
   "files": {
-    "predict.sh": "94557b8cf552429169edb7347ccf9578d85b10b457bf3cba5eeae97fb01bd7ce",
+    "predict.sh": "939d64e9ea673972491d90d0947c1f298c5edda2cca57a09381a9f4cb867e787",
     "input/Cargo.lock": "732afffd37c4deba60899dcf90964b2b514debe2e421df0cae70418083672e01",
     "input/Cargo.toml": "b6ebbe94f9d5c5f0c69c6ca61b533f53c1f869a3adb3695631a543fa3bfdcd41",
     "input/seed.rs": "7cde9d3b3696bb0a2d9f033da6a3f22301b8fb27068bd176c13cedc4f2788dd8",

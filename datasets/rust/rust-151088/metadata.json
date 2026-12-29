@@ -4842,11 +4842,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "30c334af41ef40e30b8d0431298c8acb890d6a12e99094b0a1a3cc8c9984dab0",
+    "canonical_sha256": "fb6ce36bca76d4f5382646ad52b47799d551e5c19079f8b7e04134b83c995fe2",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#151088 (producer-side)",
     "upstream_path": "rust#151088",
-    "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and gdb stack polling/early-stop instead of a fixed 22s wait.",
+    "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -4854,11 +4854,11 @@
     },
     "defect_class": "compile-hang",
     "observed": "rustc 1.94.1 --release: gdb stack sample hits live lto cgu.* thread with repeated llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite> frames (>=8); rustc 1.99.1 --release finishes",
-    "hang_stack": "RUSTC_WRAPPER captures rustc --crate-name repro under gdb with SIGUSR1/SIGUSR2 passed through; waits 5s then retries 10s and 20s if needed; requires live \"(lto|opt) cgu.N\" thread and >=8 nested llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite> frames; rustc 1.99.1 --release exits 0; image has precompiled target caches for both toolchains",
+    "hang_stack": "gdb stack sampling removes the fixed waits: the oracle keeps one gdb/rustc session and samples the live stack every 1 s until two consecutive samples match the confirmed LoopGuards recursion frames (or a 45 s cap), then runs rustc 1.99.1 as the good control; image has precompiled target caches for both toolchains",
     "variants": []
   },
   "files": {
-    "predict.sh": "30c334af41ef40e30b8d0431298c8acb890d6a12e99094b0a1a3cc8c9984dab0",
+    "predict.sh": "fb6ce36bca76d4f5382646ad52b47799d551e5c19079f8b7e04134b83c995fe2",
     "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
     "input/seed/columnar/columnar_derive/Cargo.toml": "0c90cd22351c9cd2fa429bd3d20b4594aeb0ca3c59d13238c4a0dacb8237402d",
     "input/seed/columnar/columnar_derive/src/lib.rs": "e9cdb66cfe44bf8c627403c6271cea645187cdebd469a306ed4b5c2a66805b90",

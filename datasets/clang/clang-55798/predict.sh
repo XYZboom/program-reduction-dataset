@@ -96,15 +96,79 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cd "$seed/src" || exit 1
 FLAGS=(--target=armv7a-linux-gnueabihf -O1 -I. -Wno-undefined-internal -c settings.cpp)
+cat > "$tmp/gdbsample.py" <<'GDBPY'
+import gdb, threading, time, os, re
+OUT = os.environ["STACKLOG"]
+INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
+DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "20"))
+def match(text):
+    return "llvm::SelectionDAGISel" in text and "llvm::SelectionDAG" in text
+log = open(OUT, "a")
+log.write("=== SAMPLE_BEGIN ===\n")
+gdb.execute("set pagination off")
+gdb.execute("set confirm off")
+log.flush()
+start = time.monotonic()
+first = True
+samples = 0
+consecutive = 0
+confirmed = False
+inf = None
+while True:
+    if time.monotonic() - start >= DEADLINE:
+        break
+    cancel = threading.Event()
+    def wake(cancel=cancel):
+        time.sleep(INTERVAL)
+        if not cancel.is_set():
+            gdb.post_event(lambda: gdb.execute("interrupt"))
+    threading.Thread(target=wake, daemon=True).start()
+    try:
+        gdb.execute("run" if first else "continue")
+    except gdb.error as e:
+        cancel.set()
+        log.write("=== GDB_ERROR %s ===\n" % e)
+        break
+    cancel.set()
+    first = False
+    inf = gdb.selected_inferior()
+    if inf.pid == 0:
+        log.write("=== EXITED ===\n")
+        break
+    try:
+        text = gdb.execute("thread apply all bt 30", to_string=True)
+    except gdb.error as e:
+        text = "ERROR %s" % e
+    samples += 1
+    log.write("=== SAMPLE %d elapsed=%.2f ===\n" % (samples, time.monotonic() - start))
+    log.write(text)
+    log.flush()
+    if match(text):
+        consecutive += 1
+        if consecutive >= 2:
+            confirmed = True
+            break
+    else:
+        consecutive = 0
+if inf is not None and inf.pid != 0:
+    try:
+        gdb.execute("kill")
+    except gdb.error:
+        pass
+log.write("=== GDB_SAMPLES %d CONSECUTIVE %d CONFIRMED %d ===\n" % (samples, consecutive, int(confirmed)))
+log.close()
+GDBPY
+
 # Reference: same source/flags on clang-19 completes quickly; run it
 # concurrently with the 8 s gdb stack inspection of the hung clang-18.
 ( LC_ALL=C timeout 30 clang++-19 "${FLAGS[@]}" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
 good_pid=$!
-# Bug: clang-18 hangs at -O1 for armv7; inspect live gdb stack after 8s.
-timeout -s INT 8 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
-  -ex 'run' -ex 'thread apply all bt 30' -ex kill \
+# Bug: clang-18 hangs at -O1 for armv7; sample the live stack continuously
+# until two consecutive samples match the SelectionDAG frames (or timeout).
+STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=1 SAMPLE_TIMEOUT=20 timeout 30 gdb -q -batch \
+  -ex "python exec(open('$tmp/gdbsample.py').read())" \
   --args clang++-18 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/stack.log" 2>&1
-grep -q 'Program received signal SIGINT' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+grep -Fq 'CONFIRMED 1' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
 grep -q 'llvm::SelectionDAGISel' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
 grep -q 'llvm::SelectionDAG' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
 [ ! -s "$tmp/bad.o" ] || { wait "$good_pid" 2>/dev/null; exit 1; }

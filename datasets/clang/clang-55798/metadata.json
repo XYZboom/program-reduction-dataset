@@ -86,11 +86,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "e3c644a6c89682387799cba02b132a27a50b66c3cbffe42dd2a6f848aafcb9cb",
+    "canonical_sha256": "e15e23d97128dc9157b988671cea37002736616db46777aa6d2c612a43b3051d",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#55798 (producer-side)",
     "upstream_path": "clang#55798",
-    "upstream_note": "Original multi-file OpenTTD source from issue #55798 slow-compile.tar.gz (17 files, 492,899 bytes, 136,531 cl100k_base tokens); include layout reconstructed (table/, saveload/, linkgraph/). No '# 1 ' / rewrite-includes markers. Issue open since 2022-05-31 ('Slow optimization of global array of structs on 32-bit architectures').",
+    "upstream_note": "Original multi-file OpenTTD source from issue #55798 slow-compile.tar.gz (17 files, 492,899 bytes, 136,531 cl100k_base tokens); include layout reconstructed (table/, saveload/, linkgraph/). No '# 1 ' / rewrite-includes markers. Issue open since 2022-05-31 ('Slow optimization of global array of structs on 32-bit architectures'). Continuous 1 s gdb sampling with two consecutive matching samples.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -98,11 +98,11 @@
     },
     "defect_class": "compile-hang",
     "observed": "clang++-18 armv7 -O1 exceeds a 60 s timeout (rc 124, no object produced). clang++-19 with identical flags completes in 4.7 s (rc 0); clang++-18 -O0 completes in 0.5 s (rc 0).",
-    "hang_stack": "gdb launch of clang++-18 --target=armv7a-linux-gnueabihf -O1, interrupt after 15s; requires live LLVM SelectionDAGISel/SelectionDAG stack frames; clang++-19 same flags rc=0 and clang++-18 -O0 rc=0",
+    "hang_stack": "gdb launch of clang++-18 --target=armv7a-linux-gnueabihf -O1, one compiler run sampled every 1 s until two consecutive samples contain live LLVM SelectionDAGISel/SelectionDAG frames (or a 20 s cap); clang++-19 same flags rc=0 and clang++-18 -O0 rc=0",
     "variants": []
   },
   "files": {
-    "predict.sh": "e3c644a6c89682387799cba02b132a27a50b66c3cbffe42dd2a6f848aafcb9cb",
+    "predict.sh": "e15e23d97128dc9157b988671cea37002736616db46777aa6d2c612a43b3051d",
     "input/seed/src/settings.cpp": "a5b4d11745008f91880ce1e699946c095511c82f2c44e5f1cd7d98bfc4a4a22c",
     "input/seed/src/cargotype.h": "5a01431a82a2f64ba5a5e1217d4f1f3152b4b1a7708e11d7a4fe0e6190656740",
     "input/seed/src/company_type.h": "37044a7a5678047661ed2afe87cb44f5b3ac7c7e6068dc80517b5eba942203c4",
