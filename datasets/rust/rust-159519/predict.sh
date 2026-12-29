@@ -77,14 +77,25 @@ here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/2022/day13/Cargo.toml" ]; then exit 1; fi
 cd "$cand" || exit 1
-bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 10 cargo +1.99.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$bad" 2>&1; rc=$?
+bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good" "$bad.run" "$good.run"' EXIT
+# Compile separately from execution: a candidate whose test program loops must
+# not consume the full compile timeout.  The target assertion fails on the
+# first comparison, so a 2 s execution bound is ample.
+timeout 10 cargo +1.99.1 test --manifest-path 2022/day13/Cargo.toml --offline --no-run >"$bad" 2>&1; rc=$?
+if [ "$rc" -ne 0 ]; then exit 1; fi
+exe=$(sed -n 's/.*Executable .*(\(.*\))/\1/p' "$bad" | tail -1)
+if [ -z "$exe" ] || [ ! -x "$exe" ]; then exit 1; fi
+timeout 2 "$exe" example_part1 >"$bad.run" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Fq 'assertion failed: PacketPair::new' "$bad" || exit 1
-grep -Fq 'is_sorted()' "$bad" || exit 1
-timeout 10 cargo +1.94.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$good" 2>&1; rc2=$?
+grep -Fq 'assertion failed: PacketPair::new' "$bad.run" || exit 1
+grep -Fq 'is_sorted()' "$bad.run" || exit 1
+timeout 10 cargo +1.94.1 test --manifest-path 2022/day13/Cargo.toml --offline --no-run >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test result: ok' "$good" || exit 1
+exe=$(sed -n 's/.*Executable .*(\(.*\))/\1/p' "$good" | tail -1)
+if [ -z "$exe" ] || [ ! -x "$exe" ]; then exit 1; fi
+timeout 2 "$exe" example_part1 >"$good.run" 2>&1; rc2=$?
+if [ "$rc2" -ne 0 ]; then exit 1; fi
+grep -Fq 'test result: ok' "$good.run" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed
