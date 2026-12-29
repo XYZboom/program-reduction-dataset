@@ -10,6 +10,7 @@ USER root
 # fingerprints for the vendored dependencies remain valid.
 COPY datasets/rust/rust-162109/input/seed /results/seed
 COPY datasets/rust/rust-162109/input/vendor /results/vendor
+COPY datasets/rust/rust-162109/input/seed /opt/precache/rust-162109/seed
 RUN set -eux; \
     cd /results/seed; \
     CARGO_TARGET_DIR=/opt/precache/rust-162109/bad-target \

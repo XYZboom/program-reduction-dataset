@@ -95,9 +95,18 @@ tbad="$cache/bad-target"
 tgood="$cache/good-target"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-# Refresh candidate source mtimes so Cargo recompiles the candidate while
-# reusing dependency artifacts from the prebuilt target directories.
-find "$seed" -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
+# Only changed files get a fresh mtime; unchanged files keep the pristine mtime
+# recorded when the target cache was built, so Cargo reuses prebuilt artifacts.
+pristine=/opt/precache/rust-162109/seed
+[ -d "$pristine" ] || { echo "rust-162109 oracle: missing pristine seed" >&2; exit 125; }
+while IFS= read -r f; do
+  rel=${f#"$seed"/}
+  if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
+    touch -r "$pristine/$rel" "$f"
+  else
+    touch "$f"
+  fi
+done < <(find "$seed" \( -path "$seed/vendor" -o -path "$seed/target" \) -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -print)
 
 # bad compiler: must fail with E0282 while compiling valid doctests/tests
 (cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tbad" rustup run 1.99.1 cargo test --offline) >"$tmp/bad" 2>&1
