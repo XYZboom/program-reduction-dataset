@@ -77,16 +77,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
 cand=$(readlink -f "$cand") || exit 1
-bad=$(mktemp); good=$(mktemp); tmproot=$(mktemp -d)
-trap 'rm -rf "$tmproot" "$bad" "$good"' EXIT
+bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
 cache=/opt/precache/rust-164141
-if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
-  tbad="$cache/bad-target"
-  tgood="$cache/good-target"
-else
-  tbad="$tmproot/bad-target"
-  tgood="$tmproot/good-target"
+if [ ! -d "$cache/bad-target" ] || [ ! -d "$cache/good-target" ] || [ ! -w "$cache" ]; then
+  echo "rust-164141 oracle: missing cargo target cache" >&2
+  exit 125
 fi
+tbad="$cache/bad-target"
+tgood="$cache/good-target"
 cd "$cand" || exit 1
 # Candidate sources can carry older mtimes than the baked target caches;
 # refresh them so Cargo recompiles the candidate while reusing dependency
