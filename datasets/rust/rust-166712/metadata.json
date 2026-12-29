@@ -100,7 +100,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "ace56a399961e54702578e5710dfe79e537a1e8872d85510a6f685725da3309f",
+    "canonical_sha256": "53c877bae9fe1515be72cd356cc039ac47fc750bdc0a27a44becdfc27b7113f3",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#166712-justybase-spreadsheet-exec-crash (producer-side)",
     "upstream_path": "replace9/rust#166712-justybase-spreadsheet-exec-crash",
@@ -116,7 +116,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "ace56a399961e54702578e5710dfe79e537a1e8872d85510a6f685725da3309f",
+    "predict.sh": "53c877bae9fe1515be72cd356cc039ac47fc750bdc0a27a44becdfc27b7113f3",
     "input/seed/Cargo.lock": "b2fb9fa3a1d27850e1cb8a29a77f96eb77043569bdc342e9c6a34ac080f0ced7",
     "input/seed/Cargo.toml": "96e62eead3b7783db06e4de81e464adfbed8db8f601014bcc91b66bb4e249f59",
     "input/seed/src/atomic_file.rs": "89ab967b011f11ff986f63060dbe0f679391c760e3370a701f118e45a646c424",

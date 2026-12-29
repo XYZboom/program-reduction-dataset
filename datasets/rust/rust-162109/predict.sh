@@ -90,14 +90,14 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # bad compiler: must fail with E0282 while compiling valid doctests/tests
-(cd "$seed" && timeout 180 env CARGO_TARGET_DIR="$tmp/t1" rustup run 1.99.1 cargo test --offline) >"$tmp/bad" 2>&1
+(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tmp/t1" rustup run 1.99.1 cargo test --offline) >"$tmp/bad" 2>&1
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
 grep -Fq 'error[E0282]: type annotations needed' "$tmp/bad" || exit 1
 grep -Fq 'test result: FAILED' "$tmp/bad" || exit 1
 
 # good compiler: accepts and passes all tests
-(cd "$seed" && timeout 180 env CARGO_TARGET_DIR="$tmp/t2" rustup run nightly-2026-12-01 cargo test --offline) >"$tmp/good" 2>&1
+(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tmp/t2" rustup run nightly-2026-12-01 cargo test --offline) >"$tmp/good" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 grep -Fq 'test result: ok' "$tmp/good" || exit 1
