@@ -1,0 +1,18 @@
+# Go toolchain image with baked GOCACHE for both compilers used by go-76950.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-go:cache-76950 \
+#     -f docker/Dockerfile.toolchain-go-cache-76950 .
+FROM program-reduction/toolchain-go:latest
+USER root
+COPY datasets/go/go-76950/input/seed.go /tmp/cand.go
+RUN set -eux; \
+    mkdir -p /opt/gocache/go-76950/bad /opt/gocache/go-76950/good; \
+    cd /tmp; \
+    printf 'module cand\n\ngo 1.25\n' > go.mod; \
+    GOTOOLCHAIN=local GO111MODULE=on GOCACHE=/opt/gocache/go-76950/bad \
+      GOFLAGS= /opt/go/go1.25.5/bin/go build -o /dev/null cand.go || true; \
+    GOTOOLCHAIN=local GO111MODULE=on GOCACHE=/opt/gocache/go-76950/good \
+      GOFLAGS= /opt/go/go1.27.5/bin/go build -o /dev/null cand.go || true; \
+    chmod -R a+rwX /opt/gocache/go-76950; \
+    rm -rf /tmp/cand.go /tmp/go.mod
+WORKDIR /results

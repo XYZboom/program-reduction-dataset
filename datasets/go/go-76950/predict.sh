@@ -78,19 +78,21 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 f=${1:-${CFILE:-$here/seed.go}}
 if [ ! -f "$f" ] || [ ! -s "$f" ]; then exit 1; fi
+cache=/opt/gocache/go-76950
+[ -d "$cache/bad" ] && [ -d "$cache/good" ] && [ -w "$cache" ] || { echo "go-76950 oracle: missing go build cache" >&2; exit 125; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp "$(readlink -f "$f")" "$tmp/cand.go"
 cd "$tmp"
 printf 'module cand\n\ngo 1.25\n' > "$tmp/go.mod"
-timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$tmp/gc" GOFLAGS= /opt/go/go1.25.5/bin/go build -o /dev/null cand.go >"$tmp/bad" 2>&1
+timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$cache/bad" GOFLAGS= /opt/go/go1.25.5/bin/go build -o /dev/null cand.go >"$tmp/bad" 2>&1
 rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq "internal compiler error: 'MatchLog': panic during sccp while compiling MatchLog" "$tmp/bad" || exit 1
 grep -Fq "cmd/compile/internal/ssa.(*worklist).propagate" "$tmp/bad" || exit 1
 grep -Fq "cmd/compile/internal/ssa.sccp(" "$tmp/bad" || exit 1
 grep -Fq "runtime error: index out of range" "$tmp/bad" || exit 1
-timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$tmp/gc" GOFLAGS= /opt/go/go1.27.5/bin/go build -o /dev/null cand.go >"$tmp/good" 2>&1
+timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$cache/good" GOFLAGS= /opt/go/go1.27.5/bin/go build -o /dev/null cand.go >"$tmp/good" 2>&1
 grc=$?
 [ "$grc" -ne 124 ] || exit 1
 [ "$grc" -ne 127 ] || exit 1
