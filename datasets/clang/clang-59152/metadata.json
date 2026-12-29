@@ -37,7 +37,7 @@
       "input/seed/source/parse.h": "1d5eac8d167d75a90c734a5aa077e947ee577113aaa52c9b3051fc8af54bc7ab",
       "input/seed/source/sema.h": "3aa8cfbabc8ba3467f50a34a552ba6ed5e743efcd1c2545339b22038b7da3892"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/source/common.h",
       "input/seed/source/cppfront.cpp",

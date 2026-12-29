@@ -191,7 +191,7 @@
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/tags/propagation/TagContextBinarySerializerImpl.java": "ee245774cfcfb6e18a1653dd332e01610a8538243cc379f60dd16b82e96f0ecf",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/tags/propagation/TagPropagationComponentImpl.java": "36aba17b2b7312e07728ef6096710de4e06463e8391c9af3f073265d9a3aa4bf"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java"
     ],

@@ -261,7 +261,7 @@
       "input/seed/project/verifier-results/src/main/resources/reportCss.css": "6f5fc188793fdd69f213bc202e9550a909cce3f0d3b6828f727dd37869b05f3b",
       "input/seed/project/verifier-results/src/main/resources/reportScript.js": "981a2792a511714af2be09159829456b253804abf6f5f2a18d9d2a47c95a7dde"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/project/verifier-cli/src/main/java/com/jetbrains/pluginverifier/PluginVerifierMain.kt",
       "input/seed/project/verifier-configurations/src/main/kotlin/com/jetbrains/pluginverifier/configurations/CheckIdeConfiguration.kt",

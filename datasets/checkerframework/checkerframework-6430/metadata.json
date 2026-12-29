@@ -173,7 +173,7 @@
       "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/ServerIoConnectionTest.java": "70d6aa7abd1354f976a64bec9afd500abbebe07e3fb60aeec92307f756eecd64",
       "input/seed/pingpongnet/src/test/resources/logback-test.xml": "79ad2bc094070c2d1ec7c71c37ba76d27278850869e43263929b15e0219f6a92"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/pingpongnet/src/main/java/ping/pong/net/client/Client.java",
       "input/seed/pingpongnet/src/main/java/ping/pong/net/client/ClientConnectionListener.java",

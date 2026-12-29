@@ -691,13 +691,13 @@
       "input/vendor/unicode-xid/src/tables.rs": "40f3711b453ea58a02e69a37f66ebe4fcb49d2cc4da5b013c732539cfceee48c",
       "input/vendor/unicode-xid/src/tests.rs": "c2bb7412b6cee1a330c85f3d60eb77e98162f98f268b6fe9f748d8910f78a026"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/Cargo.lock",
-      "input/Cargo.toml",
       "input/seed.rs"
     ],
     "source_dependency_files": [
+      "input/Cargo.lock",
+      "input/Cargo.toml",
       "input/vendor/futures-channel/.cargo-checksum.json",
       "input/vendor/futures-channel/Cargo.toml",
       "input/vendor/futures-channel/src/lib.rs",

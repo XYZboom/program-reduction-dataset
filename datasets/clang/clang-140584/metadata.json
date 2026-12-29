@@ -69,7 +69,7 @@
       "input/seed/scx/scheds/include/scx/user_exit_info.h": "d97a20fce2788244576d838970d4b4a2e8b0bd64515401d0e78459ec767c7ba6",
       "input/seed/scx/scheds/include/vmlinux.h": "f2b197bdce416d8c13e5752a6e7790fb65b2249092505fd6b4c9a0b037e3d606"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/libbpf_inc/bpf/bpf_core_read.h",
       "input/seed/libbpf_inc/bpf/bpf_helper_defs.h",

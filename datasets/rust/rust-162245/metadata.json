@@ -1173,7 +1173,7 @@
       "input/seed/crates/typestate-pipeline/tests/ui/stable/transitions_without_pipelined_impl.stderr": "d3541b5babb9eca783228d43e636bbb5ef3e66c198f66ba2715122e5c04a175c",
       "input/seed/crates/typestate-pipeline/tests/ui_macros.rs": "b5aba5276bd71a1ae39b7b94809feb89bc0c9dba78066d874b2dbc0749134347"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/crates/typestate-pipeline-core/src/flag.rs",
       "input/seed/crates/typestate-pipeline-core/src/lib.rs",

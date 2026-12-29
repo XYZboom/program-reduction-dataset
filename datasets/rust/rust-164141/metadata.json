@@ -37,7 +37,7 @@
       "input/seed/src/poker_hand.rs": "9b193bc6db630f6f4969e5dc4f784600243d44dff357e693cfb1afa27157cdfd",
       "input/seed/src/poker_utils.rs": "45e3e180bffeef584a422e1e6df27c752707d9432bf31b8e4b3683672101e881"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/card.rs",
       "input/seed/src/main.rs",

@@ -59,7 +59,7 @@
       "input/seed/src/town_type.h": "89c8555381cea7ba7a8e94e36f50c53ebef2cff5e70a9e7ccc55880c0a0f98b4",
       "input/seed/src/zoom_type.h": "d0192ee26b629d35200f8279ae020ddab797b4f298bc1432e94cfddee2329aee"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/cargotype.h",
       "input/seed/src/company_type.h",

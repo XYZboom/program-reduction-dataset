@@ -29,7 +29,7 @@
       "input/seed/2022/day13/Cargo.toml": "589dbeffb016a5dc8debdec5fd193dc3bde48804e51413fc19e522facb80dc65",
       "input/seed/2022/day13/src/main.rs": "544b439243c3ac89d9e32a1bcc32454971e029b09d3feb833680cbce6e682aba"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/2022/day13/src/main.rs"
     ],

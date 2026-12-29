@@ -183,7 +183,7 @@
       "input/seed/testdata/hello_golden.dvi": "824472c0dac5ceabd721bc2a161d0a867313d144f22501873efb48fad87de477",
       "input/seed/tex.go": "f339436ac86d7a03ed205a6511b1501784d6d9bd223b696bfe4296a5142a6b49"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/cmd/star-tex/main.go",
       "input/seed/cmd/star-tex/main_test.go",

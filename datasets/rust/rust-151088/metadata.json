@@ -3229,10 +3229,8 @@
       "input/seed/vendor/zmij/src/tests.rs": "7b4c56f3b79836ca00de82952f246a303e7a9754849a6e5939a2c5aa6d62a6fb",
       "input/seed/vendor/zmij/src/traits.rs": "c88b2b8282b423cd925f1999e2de9b03cef4d5d4d17b035d20c0708a5692a935"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/columnar/Cargo.toml",
-      "input/seed/columnar/columnar_derive/Cargo.toml",
       "input/seed/columnar/columnar_derive/src/lib.rs",
       "input/seed/columnar/src/adts/art.rs",
       "input/seed/columnar/src/adts/mod.rs",
@@ -3243,12 +3241,14 @@
       "input/seed/columnar/src/lib.rs",
       "input/seed/columnar/src/main.rs",
       "input/seed/columnar/src/rc.rs",
-      "input/seed/repro/.cargo/config.toml",
-      "input/seed/repro/Cargo.lock",
-      "input/seed/repro/Cargo.toml",
       "input/seed/repro/src/main.rs"
     ],
     "source_dependency_files": [
+      "input/seed/columnar/Cargo.toml",
+      "input/seed/columnar/columnar_derive/Cargo.toml",
+      "input/seed/repro/.cargo/config.toml",
+      "input/seed/repro/Cargo.lock",
+      "input/seed/repro/Cargo.toml",
       "input/seed/vendor/anes/.cargo-checksum.json",
       "input/seed/vendor/anes/Cargo.toml",
       "input/seed/vendor/anes/src/lib.rs",

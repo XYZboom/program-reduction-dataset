@@ -120,11 +120,8 @@
       "input/seed/test-common/Cargo.toml": "0fd6020ffc51704d76d02dbb69825f38d40e83ce91ff848d7e2117dacd19940c",
       "input/seed/test-common/src/lib.rs": "01f22ff3d57c1485688575b32cb83c14156e7fa704c69ef29631b1be98ca79d4"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/Cargo.lock",
-      "input/seed/Cargo.toml",
-      "input/seed/avl/Cargo.toml",
       "input/seed/avl/src/iter.rs",
       "input/seed/avl/src/lib.rs",
       "input/seed/avl/src/tests/basic.rs",
@@ -136,7 +133,6 @@
       "input/seed/benches/btree_common.rs",
       "input/seed/benches/btree_std.rs",
       "input/seed/benches/seglist.rs",
-      "input/seed/btree/Cargo.toml",
       "input/seed/btree/src/btree/cursor.rs",
       "input/seed/btree/src/btree/entry.rs",
       "input/seed/btree/src/btree/helper.rs",
@@ -159,21 +155,26 @@
       "input/seed/btree/src/btree/tests/split.rs",
       "input/seed/btree/src/lib.rs",
       "input/seed/btree/src/various_map.rs",
-      "input/seed/constvec/Cargo.toml",
       "input/seed/constvec/src/lib.rs",
-      "input/seed/dlist/Cargo.toml",
       "input/seed/dlist/src/lib.rs",
-      "input/seed/seglist/Cargo.toml",
       "input/seed/seglist/src/lib.rs",
       "input/seed/seglist/src/seglist.rs",
       "input/seed/seglist/src/various.rs",
-      "input/seed/slist/Cargo.toml",
       "input/seed/slist/src/lib.rs",
       "input/seed/src/lib.rs",
-      "input/seed/test-common/Cargo.toml",
       "input/seed/test-common/src/lib.rs"
     ],
-    "source_dependency_files": []
+    "source_dependency_files": [
+      "input/seed/Cargo.lock",
+      "input/seed/Cargo.toml",
+      "input/seed/avl/Cargo.toml",
+      "input/seed/btree/Cargo.toml",
+      "input/seed/constvec/Cargo.toml",
+      "input/seed/dlist/Cargo.toml",
+      "input/seed/seglist/Cargo.toml",
+      "input/seed/slist/Cargo.toml",
+      "input/seed/test-common/Cargo.toml"
+    ]
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

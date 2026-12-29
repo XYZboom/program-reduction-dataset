@@ -96,7 +96,7 @@
       "input/seed/src/vec/mod.rs": "31ca793f0f60d81cce99302e4d305dfc41abea4a945fdb408717e7966e0281c4",
       "input/seed/suppressions.txt": "531ca2293c65b2ced87e2ffff06abce49c60cceeb1a0c1fc4c551e816528a34a"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/build.rs",
       "input/seed/src/binary_heap.rs",

@@ -183,7 +183,7 @@
       "input/seed/src/time/stopwatch.rs": "91e2ffa1e0fc8582a906abb3657e3838b4a82a42cc17aeaae37df831f40671da",
       "input/seed/src/time/timer.rs": "7d6fe9fd5cc6988caa543b89728f35fe25e57f685c3eb53bc67605e1ed8a794e"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/analysis/assume.rs",
       "input/seed/src/analysis/bench.rs",

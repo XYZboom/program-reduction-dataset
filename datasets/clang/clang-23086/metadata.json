@@ -225,7 +225,7 @@
       "input/seed/include/obstack.h": "aec9a4278147622b8b94d4e3ba8370bf83b25790a1658fcc222d4be12ed298cf",
       "input/seed/include/symcat.h": "399b3406a9b110fca768b302c22a0e693e1c15f4a3dc4f9aea12c17d38e5bf8b"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/build/bfd/bfd.h",
       "input/seed/build/gdb/build-gnulib/config.h",

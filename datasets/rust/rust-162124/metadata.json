@@ -35,15 +35,16 @@
       "input/seed/src/test.rs": "eba75b92019f945ff9ec9ccb652a43b1364b21298e2de4639645c567bc186ac9",
       "input/seed/src/watch_task.rs": "afb93782dd5ae6f5100b70a7fc7767949525fe0b49d2682330c4f69edf27f796"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/Cargo.lock",
-      "input/seed/Cargo.toml",
       "input/seed/src/lib.rs",
       "input/seed/src/test.rs",
       "input/seed/src/watch_task.rs"
     ],
-    "source_dependency_files": []
+    "source_dependency_files": [
+      "input/seed/Cargo.lock",
+      "input/seed/Cargo.toml"
+    ]
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
