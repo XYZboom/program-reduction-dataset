@@ -85,7 +85,16 @@ if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ];
   work="$cache/project"
   rm -rf "$work" || exit 1
   cp -a "$cand" "$work" || exit 1
-  find "$work" -path "$work/vendor" -prune -o -type f -name '*.rs' -exec touch {} +
+  pristine="$cache/seed"
+  [ -d "$pristine" ] || exit 125
+  while IFS= read -r f; do
+    rel=${f#"$work"/}
+    if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
+      touch -r "$pristine/$rel" "$f"
+    else
+      touch "$f"
+    fi
+  done < <(find "$work" \( -path "$work/vendor" -o -path "$work/target" \) -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -print)
   tbad="$cache/bad-target"
   tgood="$cache/good-target"
 else
