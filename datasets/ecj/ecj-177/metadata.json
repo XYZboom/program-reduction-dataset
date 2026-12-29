@@ -39,7 +39,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "02fa0e77b1d353a78d0846fc7988448f142f4b8a567f515a3e432399dd64bf30",
+    "canonical_sha256": "9ac690e97e9c0b1d054ba79f6b2f2c320f0a216902b8a2acbddbaadfc210e97d",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for ecj#177 (producer-side)",
     "upstream_path": "ecj#177",
@@ -55,7 +55,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "02fa0e77b1d353a78d0846fc7988448f142f4b8a567f515a3e432399dd64bf30",
+    "predict.sh": "9ac690e97e9c0b1d054ba79f6b2f2c320f0a216902b8a2acbddbaadfc210e97d",
     "input/seed.java": "adf322896a9a43bb2828ad7dea370b463c78f49b6527103256c991578f3d9978"
   }
 }

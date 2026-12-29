@@ -91,8 +91,10 @@ import sys, subprocess, time
 src, tmp = sys.argv[1], sys.argv[2]
 bad = '/opt/ecj/ecj-3.26.0.jar'
 good = '/opt/ecj/ecj-3.36.0.jar'
-p = subprocess.Popen(['java','-Xmx1g','-jar',bad,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outb',src],
+p = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',bad,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outb',src],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+goodp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',good,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outg',src],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 need = [
     'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding.isProperType',
     'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding.isProperType',
@@ -116,18 +118,23 @@ try:
                 break
         else:
             matches = 0
-    if not found or p.poll() is not None:
-        sys.exit(1)
+    bad_ok = found and p.poll() is None
 finally:
     if p.poll() is None:
         p.kill()
     p.wait()
-try:
-    r = subprocess.run(['java','-Xmx1g','-jar',good,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outg',src],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
-except subprocess.TimeoutExpired:
+if not bad_ok:
+    if goodp.poll() is None:
+        goodp.kill()
+    goodp.wait()
     sys.exit(1)
-if b'Internal compiler error' in (r.stderr or b''):
+try:
+    out, err = goodp.communicate(timeout=15)
+except subprocess.TimeoutExpired:
+    goodp.kill()
+    goodp.wait()
+    sys.exit(1)
+if b'Internal compiler error' in (err or b''):
     sys.exit(1)
 sys.exit(0)
 PY
