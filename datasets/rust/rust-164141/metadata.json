@@ -38,14 +38,16 @@
       "input/seed/src/poker_hand.rs": "9b193bc6db630f6f4969e5dc4f784600243d44dff357e693cfb1afa27157cdfd",
       "input/seed/src/poker_utils.rs": "45e3e180bffeef584a422e1e6df27c752707d9432bf31b8e4b3683672101e881"
     },
-    "note": "all 8 project input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/Cargo.lock",
-      "input/seed/Cargo.toml",
       "input/seed/src/card.rs",
       "input/seed/src/main.rs",
       "input/seed/src/poker_hand.rs",
       "input/seed/src/poker_utils.rs"
+    ],
+    "source_dependency_files": [
+      "input/seed/Cargo.lock",
+      "input/seed/Cargo.toml"
     ]
   },
   "scripts": {

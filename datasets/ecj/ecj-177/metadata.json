@@ -28,7 +28,11 @@
     "sha256": {
       "input/seed.java": "adf322896a9a43bb2828ad7dea370b463c78f49b6527103256c991578f3d9978"
     },
-    "note": "the bug-triggering reproducer from the bug report"
+    "note": "the bug-triggering reproducer from the bug report",
+    "reduction_targets": [
+      "input/seed.java"
+    ],
+    "source_dependency_files": []
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

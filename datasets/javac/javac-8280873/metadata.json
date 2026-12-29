@@ -90,7 +90,7 @@
       "input/seed/com/chwod/robot/util/RobotUtils.java": "6064c587f5da14fe47b3078f3442dd898719939eff539f64373c615060f2e0c7",
       "input/seed/com/chwod/robot/util/UniquenessArrayList.java": "388bad9d4fa9c296efac5a12df5f4fe6d5bfe3508edfe0130314a408a601fb39"
     },
-    "note": "all 32 input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/com/chwod/robot/action/general/Word.java",
       "input/seed/com/chwod/robot/action/general/WordList.java",
@@ -124,7 +124,8 @@
       "input/seed/com/chwod/robot/util/Robot.java",
       "input/seed/com/chwod/robot/util/RobotUtils.java",
       "input/seed/com/chwod/robot/util/UniquenessArrayList.java"
-    ]
+    ],
+    "source_dependency_files": []
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

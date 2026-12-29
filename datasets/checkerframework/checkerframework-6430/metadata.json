@@ -174,11 +174,8 @@
       "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/ServerIoConnectionTest.java": "70d6aa7abd1354f976a64bec9afd500abbebe07e3fb60aeec92307f756eecd64",
       "input/seed/pingpongnet/src/test/resources/logback-test.xml": "79ad2bc094070c2d1ec7c71c37ba76d27278850869e43263929b15e0219f6a92"
     },
-    "note": "all 74 input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/deps/hamcrest-core-1.1.jar",
-      "input/deps/junit-4.10.jar",
-      "input/deps/slf4j-api-1.6.4.jar",
       "input/seed/pingpongnet/src/main/java/ping/pong/net/client/Client.java",
       "input/seed/pingpongnet/src/main/java/ping/pong/net/client/ClientConnectionListener.java",
       "input/seed/pingpongnet/src/main/java/ping/pong/net/client/io/ClientIoConnection.java",
@@ -223,7 +220,6 @@
       "input/seed/pingpongnet/src/main/java/ping/pong/net/server/io/ServerConnectionManager.java",
       "input/seed/pingpongnet/src/main/java/ping/pong/net/server/io/ServerIoConnection.java",
       "input/seed/pingpongnet/src/main/java/ping/pong/net/utils/PPNUtils.java",
-      "input/seed/pingpongnet/src/main/resources/logback.xml",
       "input/seed/pingpongnet/src/test/java/ping/pong/net/AppTest.java",
       "input/seed/pingpongnet/src/test/java/ping/pong/net/client/io/ClientIoConnectionTest.java",
       "input/seed/pingpongnet/src/test/java/ping/pong/net/client/io/IoClientTest.java",
@@ -248,7 +244,13 @@
       "input/seed/pingpongnet/src/test/java/ping/pong/net/server/ServerMultiClient.java",
       "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/IoServerTest.java",
       "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/ServerConnectionManagerTest.java",
-      "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/ServerIoConnectionTest.java",
+      "input/seed/pingpongnet/src/test/java/ping/pong/net/server/io/ServerIoConnectionTest.java"
+    ],
+    "source_dependency_files": [
+      "input/deps/hamcrest-core-1.1.jar",
+      "input/deps/junit-4.10.jar",
+      "input/deps/slf4j-api-1.6.4.jar",
+      "input/seed/pingpongnet/src/main/resources/logback.xml",
       "input/seed/pingpongnet/src/test/resources/logback-test.xml"
     ]
   },

@@ -198,7 +198,7 @@
       "input/seed/src/com/fuzzylite/variable/OutputVariable.java": "57a31bbf5bd318bf3035e8601d01a34b16f328eec03408f236eb13282c5260a4",
       "input/seed/src/com/fuzzylite/variable/Variable.java": "a4c7ed91bae5a2de53f5b86dc4c44943d60f77422ab5e75ce612e316d663d497"
     },
-    "note": "all 86 input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/MyFuzzyLiteClass.java",
       "input/seed/src/com/fuzzylite/Console.java",
@@ -286,7 +286,8 @@
       "input/seed/src/com/fuzzylite/variable/InputVariable.java",
       "input/seed/src/com/fuzzylite/variable/OutputVariable.java",
       "input/seed/src/com/fuzzylite/variable/Variable.java"
-    ]
+    ],
+    "source_dependency_files": []
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

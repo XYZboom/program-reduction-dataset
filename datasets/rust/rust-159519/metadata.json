@@ -30,10 +30,12 @@
       "input/seed/2022/day13/Cargo.toml": "589dbeffb016a5dc8debdec5fd193dc3bde48804e51413fc19e522facb80dc65",
       "input/seed/2022/day13/src/main.rs": "544b439243c3ac89d9e32a1bcc32454971e029b09d3feb833680cbce6e682aba"
     },
-    "note": "all 148 project input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/2022/day13/Cargo.toml",
       "input/seed/2022/day13/src/main.rs"
+    ],
+    "source_dependency_files": [
+      "input/seed/2022/day13/Cargo.toml"
     ]
   },
   "scripts": {

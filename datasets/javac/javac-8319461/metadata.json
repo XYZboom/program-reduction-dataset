@@ -488,18 +488,8 @@
       "input/seed/io/github/mmm/property/temporal/zoneddatetime/package-info.java": "dcadeaf540017299ea6374637c5c67b3a6467b5c9517108155e2c9dc2367a27f",
       "input/seed/module-info.java": "5c8ac6f20ebcb17ae1fbbb81989df0677c0f3087dd319dd8bb434353078df2e6"
     },
-    "note": "all 231 input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/deps/mmm-base-0.9.4.jar",
-      "input/deps/mmm-event-0.9.4.jar",
-      "input/deps/mmm-marshall-0.9.4.jar",
-      "input/deps/mmm-marshall-json-0.9.4.jar",
-      "input/deps/mmm-scanner-0.9.4.jar",
-      "input/deps/mmm-validation-0.9.4.jar",
-      "input/deps/mmm-value-0.9.4.jar",
-      "input/deps/mmm-value-converter-0.9.4.jar",
-      "input/deps/mmm-value-observable-0.9.4.jar",
-      "input/deps/slf4j-api-2.0.9.jar",
       "input/seed/io/github/mmm/property/AbstractPropertyMetadata.java",
       "input/seed/io/github/mmm/property/AttributeReadOnly.java",
       "input/seed/io/github/mmm/property/Property.java",
@@ -721,6 +711,18 @@
       "input/seed/io/github/mmm/property/temporal/zoneddatetime/ZonedDateTimeProperty.java",
       "input/seed/io/github/mmm/property/temporal/zoneddatetime/package-info.java",
       "input/seed/module-info.java"
+    ],
+    "source_dependency_files": [
+      "input/deps/mmm-base-0.9.4.jar",
+      "input/deps/mmm-event-0.9.4.jar",
+      "input/deps/mmm-marshall-0.9.4.jar",
+      "input/deps/mmm-marshall-json-0.9.4.jar",
+      "input/deps/mmm-scanner-0.9.4.jar",
+      "input/deps/mmm-validation-0.9.4.jar",
+      "input/deps/mmm-value-0.9.4.jar",
+      "input/deps/mmm-value-converter-0.9.4.jar",
+      "input/deps/mmm-value-observable-0.9.4.jar",
+      "input/deps/slf4j-api-2.0.9.jar"
     ]
   },
   "scripts": {

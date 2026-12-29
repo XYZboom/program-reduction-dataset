@@ -38,7 +38,7 @@
    "input/seed/source/parse.h": "1d5eac8d167d75a90c734a5aa077e947ee577113aaa52c9b3051fc8af54bc7ab",
    "input/seed/source/sema.h": "3aa8cfbabc8ba3467f50a34a552ba6ed5e743efcd1c2545339b22038b7da3892"
   },
-  "note": "all 6 input files are jointly reducible; a candidate directory overlays the full input tree",
+  "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
   "reduction_targets": [
    "input/seed/source/common.h",
    "input/seed/source/cppfront.cpp",
@@ -46,7 +46,8 @@
    "input/seed/source/load.h",
    "input/seed/source/parse.h",
    "input/seed/source/sema.h"
-  ]
+  ],
+  "source_dependency_files": []
  },
  "scripts": {
   "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

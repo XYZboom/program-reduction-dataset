@@ -26,7 +26,11 @@
     "sha256": {
       "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
     },
-    "note": "the bug-triggering reproducer from the bug report"
+    "note": "the bug-triggering reproducer from the bug report",
+    "reduction_targets": [
+      "input/seed.kt"
+    ],
+    "source_dependency_files": []
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

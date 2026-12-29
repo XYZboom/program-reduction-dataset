@@ -28,7 +28,11 @@
     "sha256": {
       "input/seed.cpp": "e048348dbe45e590f8cd0c1f740e440e86eb647b9a6598b4a1385b83c84dea26"
     },
-    "note": "the bug-triggering reproducer from the bug report"
+    "note": "the bug-triggering reproducer from the bug report",
+    "reduction_targets": [
+      "input/seed.cpp"
+    ],
+    "source_dependency_files": []
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

@@ -60,7 +60,7 @@
    "input/seed/src/town_type.h": "89c8555381cea7ba7a8e94e36f50c53ebef2cff5e70a9e7ccc55880c0a0f98b4",
    "input/seed/src/zoom_type.h": "d0192ee26b629d35200f8279ae020ddab797b4f298bc1432e94cfddee2329aee"
   },
-  "note": "all 17 input files are jointly reducible; a candidate directory overlays the full input tree",
+  "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
   "reduction_targets": [
    "input/seed/src/cargotype.h",
    "input/seed/src/company_type.h",
@@ -79,7 +79,8 @@
    "input/seed/src/table/strings.h",
    "input/seed/src/town_type.h",
    "input/seed/src/zoom_type.h"
-  ]
+  ],
+  "source_dependency_files": []
  },
  "scripts": {
   "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

@@ -164,12 +164,8 @@
       "input/seed/testdata/view/into_output.vla": "2ae2706709120b3d8e61fbf27dfd1703bd8c54a39fc51ec6c89b97f6919fd64f",
       "input/seed/tests/walks.rs": "b49f9735d55999f46321265886c67961d82532175411df9740e407a2ae2e8ff1"
     },
-    "note": "all 116 project input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/Cargo.lock",
-      "input/seed/Cargo.toml",
-      "input/seed/data/headtable.vla",
-      "input/seed/data/messages.vla",
       "input/seed/src/abi.rs",
       "input/seed/src/appearance.rs",
       "input/seed/src/calc/aggregates.rs",
@@ -229,8 +225,14 @@
       "input/seed/src/sheet.rs",
       "input/seed/src/version.rs",
       "input/seed/src/view.rs",
-      "input/seed/testdata/prelude.vla",
       "input/seed/tests/walks.rs"
+    ],
+    "source_dependency_files": [
+      "input/seed/Cargo.lock",
+      "input/seed/Cargo.toml",
+      "input/seed/data/headtable.vla",
+      "input/seed/data/messages.vla",
+      "input/seed/testdata/prelude.vla"
     ]
   },
   "scripts": {

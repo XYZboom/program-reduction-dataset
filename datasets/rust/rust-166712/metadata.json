@@ -68,10 +68,8 @@
       "input/seed/src/xml_utils.rs": "80fd52bb7f69dddbb062bc85a105d163cc3e93e65adda33b3e34430439661b74",
       "input/seed/src/zip_store.rs": "67adf5e3cf2e7bb2ef61a4ba9b4f2ec91baf64159e20524d92798fd7ee95f8ea"
     },
-    "note": "all 40 project input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/Cargo.lock",
-      "input/seed/Cargo.toml",
       "input/seed/src/atomic_file.rs",
       "input/seed/src/biff12.rs",
       "input/seed/src/biff_reader.rs",
@@ -91,6 +89,10 @@
       "input/seed/src/xlsx_writer.rs",
       "input/seed/src/xml_utils.rs",
       "input/seed/src/zip_store.rs"
+    ],
+    "source_dependency_files": [
+      "input/seed/Cargo.lock",
+      "input/seed/Cargo.toml"
     ]
   },
   "scripts": {

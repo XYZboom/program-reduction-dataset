@@ -70,7 +70,31 @@
       "input/seed/scx/scheds/include/scx/user_exit_info.h": "d97a20fce2788244576d838970d4b4a2e8b0bd64515401d0e78459ec767c7ba6",
       "input/seed/scx/scheds/include/vmlinux.h": "f2b197bdce416d8c13e5752a6e7790fb65b2249092505fd6b4c9a0b037e3d606"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.primary names the file a candidate replaces, the other input files are its support siblings"
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.primary names the file a candidate replaces, the other input files are its support siblings",
+    "reduction_targets": [
+      "input/seed/scx/lib/topology.bpf.c"
+    ],
+    "source_dependency_files": [
+      "input/seed/libbpf_inc/bpf/bpf_core_read.h",
+      "input/seed/libbpf_inc/bpf/bpf_helper_defs.h",
+      "input/seed/libbpf_inc/bpf/bpf_helpers.h",
+      "input/seed/libbpf_inc/bpf/bpf_tracing.h",
+      "input/seed/scx/scheds/include/arch/x86/vmlinux-v6.13-gad3b301aa05a.h",
+      "input/seed/scx/scheds/include/arch/x86/vmlinux.h",
+      "input/seed/scx/scheds/include/lib/cpumask.h",
+      "input/seed/scx/scheds/include/lib/sdt_task.h",
+      "input/seed/scx/scheds/include/lib/topology.h",
+      "input/seed/scx/scheds/include/scx/bpf_arena_common.h",
+      "input/seed/scx/scheds/include/scx/bpf_arena_spin_lock.h",
+      "input/seed/scx/scheds/include/scx/bpf_atomic.h",
+      "input/seed/scx/scheds/include/scx/common.bpf.h",
+      "input/seed/scx/scheds/include/scx/compat.bpf.h",
+      "input/seed/scx/scheds/include/scx/enum_defs.autogen.h",
+      "input/seed/scx/scheds/include/scx/enums.autogen.bpf.h",
+      "input/seed/scx/scheds/include/scx/enums.bpf.h",
+      "input/seed/scx/scheds/include/scx/user_exit_info.h",
+      "input/seed/scx/scheds/include/vmlinux.h"
+    ]
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"

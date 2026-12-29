@@ -184,20 +184,22 @@
       "input/seed/testdata/hello_golden.dvi": "824472c0dac5ceabd721bc2a161d0a867313d144f22501873efb48fad87de477",
       "input/seed/tex.go": "f339436ac86d7a03ed205a6511b1501784d6d9bd223b696bfe4296a5142a6b49"
     },
-    "note": "all 172 input files are jointly reducible; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/cmd/star-tex/main.go",
       "input/seed/cmd/star-tex/main_test.go",
       "input/seed/engine.go",
-      "input/seed/go.mod",
       "input/seed/internal/xtex/assets.go",
       "input/seed/internal/xtex/ctx.go",
       "input/seed/internal/xtex/pascal_file.go",
       "input/seed/internal/xtex/time.go",
       "input/seed/internal/xtex/xtex.go",
-      "input/seed/testdata/hello.tex",
-      "input/seed/testdata/hello_golden.dvi",
       "input/seed/tex.go"
+    ],
+    "source_dependency_files": [
+      "input/seed/go.mod",
+      "input/seed/testdata/hello.tex",
+      "input/seed/testdata/hello_golden.dvi"
     ]
   },
   "scripts": {
