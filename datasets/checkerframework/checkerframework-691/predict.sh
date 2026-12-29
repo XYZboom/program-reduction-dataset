@@ -92,15 +92,15 @@ JAVA8="${JAVA8:-/opt/jdk/jdk8u40b25}"
 JAVA17="${JAVA17:-/usr/lib/jvm/java-17-openjdk-amd64}"
 CF_BAD="${CF_BAD:-/opt/cf/1.9.13/checker-framework-1.9.13}"
 CF_GOOD="${CF_GOOD:-/opt/cf/4.5.0/checker-framework-4.5.0}"
-LC_ALL=C LANG=C timeout 60 "$JAVA8/bin/java" -jar "$CF_BAD/checker/dist/checker.jar" \
-  -processor formatter -AprintErrorStack -d "$tmp/o_bad" "$work" >"$tmp/bad.log" 2>&1
+LC_ALL=C LANG=C JAVA_HOME="$JAVA8" PATH="$JAVA8/bin:$PATH" timeout 60 \
+  "$CF_BAD/checker/bin/javac" -J-XX:TieredStopAtLevel=1 -processor formatter -AprintErrorStack -d "$tmp/o_bad" "$work" >"$tmp/bad.log" 2>&1
 brc=$?
 [ "$brc" -ne 0 ] || exit 1
 [ "$brc" -ne 124 ] || exit 1
 grep -qF 'unexpected Throwable (NullPointerException)' "$tmp/bad.log" || exit 1
 grep -qF 'FormatterTreeUtil.formatAnnotationToCategories' "$tmp/bad.log" || exit 1
 LC_ALL=C LANG=C JAVA_HOME="$JAVA17" PATH="$JAVA17/bin:$PATH" timeout 90 \
-  "$CF_GOOD/checker/bin/javac" -processor formatter -source 8 -target 8 -d "$tmp/o_good" "$work" >"$tmp/good.log" 2>&1
+  "$CF_GOOD/checker/bin/javac" -J-XX:TieredStopAtLevel=1 -processor formatter -source 8 -target 8 -d "$tmp/o_good" "$work" >"$tmp/good.log" 2>&1
 grc=$?
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o_good" -type f -name '*.class' | grep -q . || exit 1
