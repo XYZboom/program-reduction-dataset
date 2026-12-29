@@ -1,0 +1,18 @@
+# Rust toolchain image with precompiled lib-test target caches for rust-162124.
+# Keeps a pristine seed copy at /opt/precache/rust-162124/seed so the oracle
+# restores unchanged-file mtimes and reuses the prebuilt test binaries.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-rustc-compilers:cache-162124 \
+#     -f docker/Dockerfile.toolchain-rustc-compilers-cache-162124 .
+FROM program-reduction/toolchain-rustc-compilers:replace9
+USER root
+COPY datasets/rust/rust-162124/input/seed /opt/precache/rust-162124/project
+COPY datasets/rust/rust-162124/input/seed /opt/precache/rust-162124/seed
+RUN set -eux; \
+    cd /opt/precache/rust-162124/project; \
+    CARGO_TARGET_DIR=/opt/precache/rust-162124/bad-target \
+      cargo +nightly-2026-08-25 test --lib --offline --no-run; \
+    CARGO_TARGET_DIR=/opt/precache/rust-162124/good-target \
+      cargo +1.99.1 test --lib --offline --no-run; \
+    chmod -R a+rwX /opt/precache
+WORKDIR /results
