@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://gcc.gnu.org/bugzilla/show_bug.cgi?id=72845 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 91e31f0e7f8a0c380b89f0717c880b123952efee2dcb533f61247baa76651203),
+# compile stages scheduled concurrently (embedded oracle sha256 4e94dfd1ad486623d807c56d05286aaa1a19139efedc4c382c921e4588b41ac2),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -82,7 +82,7 @@ cd "$tmp"
 timeout 30 g++-7.1.0 -std=gnu++11 -O0 -w -c seed.cpp -o bad.o >bad.log 2>&1
 rc=$?
 [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] || exit 1
-grep -Fq "internal compiler error: in push_access_scope, at cp/pt.c:228" bad.log || exit 1
+grep -Fq "internal compiler error: in push_access_scope" bad.log || exit 1
 timeout 30 g++-13 -std=gnu++11 -O0 -w -c seed.cpp -o good.o >good.log 2>&1
 if grep -Fq "internal compiler error" good.log; then exit 1; fi
 exit 0

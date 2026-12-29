@@ -1,2 +1,0 @@
-door: expand
-(defmacro (deeper x) (deeper (x))) (deeper 1)

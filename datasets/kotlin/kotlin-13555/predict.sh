@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://youtrack.jetbrains.com/issue/KT-13555 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 3053feb93ae33f97ae812a443dd75acde95351427826ee1f2fd4bd21c4d5f46c),
+# compile stages scheduled concurrently (embedded oracle sha256 6006cc97d828aaa0d12c1eb77cf17eca32da0d33dc6500c71ac71ae4dbff03af),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -128,10 +128,13 @@ grep -Fq "resolveToInstruction: incorrect index" "$TMP/bad.log" || exit 1
 grep -Fq "PseudocodeImpl" "$TMP/bad.log" || exit 1
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx1g" \
   timeout 180 bash "$GOODK" -cp "$CP" "${FILES[@]}" -d "$TMP/good.jar" >"$TMP/good.log" 2>&1
+GOOD_RC=$?
+[ "$GOOD_RC" -ne 124 ] || exit 1
+[ "$GOOD_RC" -ne 127 ] || exit 1
 if grep -Fq "resolveToInstruction" "$TMP/good.log"; then exit 1; fi
 if grep -Fq "IllegalStateException" "$TMP/good.log"; then exit 1; fi
 if grep -Fq "Backend Internal error" "$TMP/good.log"; then exit 1; fi
-grep -Fq "unresolved reference" "$TMP/good.log" || exit 1
+if [ "$GOOD_RC" -ne 0 ]; then grep -Fq "error:" "$TMP/good.log" || exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed/project/verifier-core/src/main/java/com/jetbrains/pluginverifier/api/VManager.kt

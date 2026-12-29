@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      gcc-13 g++-13 clang-15 clang-18 clang++-18 ca-certificates binutils libc6-dev make \
+      gcc-13 g++-13 clang-15 clang-18 clang++-18 ca-certificates binutils libc6-dev make gdb \
     && rm -rf /var/lib/apt/lists/*
 RUN ln -sf /usr/bin/gcc-13 /usr/bin/gcc && ln -sf /usr/bin/g++-13 /usr/bin/g++ && \
     ln -sf /usr/bin/clang-18 /usr/bin/clang && ln -sf /usr/bin/clang++-18 /usr/bin/clang++

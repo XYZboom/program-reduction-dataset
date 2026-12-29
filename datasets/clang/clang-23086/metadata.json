@@ -125,7 +125,6 @@
     ],
     "primary": "input/seed/gdb/remote.c",
     "sha256": {
-      "input/seed/gdb/remote.c": "e56c60d09ac2722b306d4607f88723f45e34cf367dbe554e201e4f68180ace42",
       "input/seed/build/bfd/bfd.h": "8d4f0ac7cdfe220b9d35dd9fb68632712fdddb6927e7d236e56bfb49ca080aab",
       "input/seed/build/gdb/build-gnulib/config.h": "fd2199444da178eca44f28748c5ac6205cae51854c75803400ea31403b998fae",
       "input/seed/build/gdb/config.h": "65479e75a27ff4acd267cefe2836582e43a19597ea6c380b3cb42199b0431ede",
@@ -196,6 +195,7 @@
       "input/seed/gdb/registry.h": "20ea29224c1fde946a2cf038aed612d6ae4094caad4420414d5d1891d383f8bd",
       "input/seed/gdb/remote-fileio.h": "fde5a424a8401949a8b4b4ab78153a0a7a97da85d1512c46a3b6768527078266",
       "input/seed/gdb/remote-notif.h": "d5744d24427882a3a416141008d7b40e08adebb8bd4519835e29df56797df555",
+      "input/seed/gdb/remote.c": "e56c60d09ac2722b306d4607f88723f45e34cf367dbe554e201e4f68180ace42",
       "input/seed/gdb/remote.h": "76e92384deba7820b53bd32fe344199b6f929cbff128761af81a19e861e42ea6",
       "input/seed/gdb/serial.h": "95314aab2cd3d18c86ac394b67d448ef4d1ec8a1aea607c36bd4e443df0caa12",
       "input/seed/gdb/solib.h": "1f93e6d85598cc985e5b4fd88fbd1bbcc440fa01540abdbaffc03714213a137c",
@@ -237,7 +237,7 @@
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#23086 (producer-side)",
     "upstream_path": "clang#23086",
-    "upstream_note": "Replaces old preprocessed seed.i with original gdb-7.9 source multi-file seed (100 files, 1,708,618 bytes, 445,159 cl100k_base tokens). Dependency closure of gdb/remote.c computed with clang-18 -M under the exact include paths, preserving relative paths under seed/; no preprocessor line markers. Includes generated build support headers needed by remote.c: build/gdb/config.h, build/gdb/observer.h, build/gdb/build-gnulib/config.h, build/gdb/nm.h (dereferenced from gdb/config/nm-linux.h), build/bfd/bfd.h, build/bfd/config.h. Oracle accepts a seed directory or any path inside the tree, locates the tree root by walking upward to gdb/remote.c, copies the tree to a temp dir, checks baseline rc=0 with 0 unused-function warnings, then rc=0 with exactly 48 'warning: unused function' lines naming 48 distinct functions plus key issue function names without hardcoding line/column numbers.",
+    "upstream_note": "Original gdb-7.9 source multi-file seed (100 files, 1,708,618 bytes, 445,159 cl100k_base tokens). Dependency closure of gdb/remote.c computed with clang-18 -M under the exact include paths, preserving relative paths under seed/; no preprocessor line markers. Oracle accepts a seed directory or any path inside the tree, locates the tree root by walking upward to gdb/remote.c, checks baseline rc=0 with no unused-function warnings, then checks rc=0 with -Wunused-function and requires at least one VEC_* macro function warning with no non-VEC unused-function warning.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -250,7 +250,6 @@
   },
   "files": {
     "predict.sh": "7b035c6a05b10c4cbec2d3ac5510d573442dcf16b59a0db59268fbe39a4f4004",
-    "input/seed/gdb/remote.c": "e56c60d09ac2722b306d4607f88723f45e34cf367dbe554e201e4f68180ace42",
     "input/seed/build/bfd/bfd.h": "8d4f0ac7cdfe220b9d35dd9fb68632712fdddb6927e7d236e56bfb49ca080aab",
     "input/seed/build/gdb/build-gnulib/config.h": "fd2199444da178eca44f28748c5ac6205cae51854c75803400ea31403b998fae",
     "input/seed/build/gdb/config.h": "65479e75a27ff4acd267cefe2836582e43a19597ea6c380b3cb42199b0431ede",
@@ -321,6 +320,7 @@
     "input/seed/gdb/registry.h": "20ea29224c1fde946a2cf038aed612d6ae4094caad4420414d5d1891d383f8bd",
     "input/seed/gdb/remote-fileio.h": "fde5a424a8401949a8b4b4ab78153a0a7a97da85d1512c46a3b6768527078266",
     "input/seed/gdb/remote-notif.h": "d5744d24427882a3a416141008d7b40e08adebb8bd4519835e29df56797df555",
+    "input/seed/gdb/remote.c": "e56c60d09ac2722b306d4607f88723f45e34cf367dbe554e201e4f68180ace42",
     "input/seed/gdb/remote.h": "76e92384deba7820b53bd32fe344199b6f929cbff128761af81a19e861e42ea6",
     "input/seed/gdb/serial.h": "95314aab2cd3d18c86ac394b67d448ef4d1ec8a1aea607c36bd4e443df0caa12",
     "input/seed/gdb/solib.h": "1f93e6d85598cc985e5b4fd88fbd1bbcc440fa01540abdbaffc03714213a137c",

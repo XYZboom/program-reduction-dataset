@@ -1,54 +1,55 @@
 {
- "entry_id": "kotlin-71369",
- "compiler": "kotlin",
- "bug_id": "71369",
- "language": "kotlin",
- "defect_class": "compiler-ice",
- "image": "program-reduction/kotlin-71369:latest",
- "image_id": "sha256:5bc73fad54eccc9b9533a60ba9b37ceee5fbfa921136169bed97ae5c78f0d4d5",
- "image_build": {
-  "dockerfile": "custom derived image: program-reduction/toolchain-jvm-compilers:latest + Kotlin 2.5.0 at /opt/kotlin/2.5.0/kotlinc",
-  "base_image": "program-reduction/toolchain-jvm-compilers:latest",
-  "note": "adds Kotlin 2.5.0 as good reference for KT-71369"
- },
- "source": {
-  "repo": "https://youtrack.jetbrains.com/issue",
-  "path": "KT-71369",
-  "notes": "bug report https://youtrack.jetbrains.com/issue/KT-71369; reproducer extracted from the report, verified with 2.0.21"
- },
- "entry_point": "predict.sh",
- "input": {
-  "directory": "input",
-  "files": [
-   "input/seed.kt"
-  ],
-  "primary": "input/seed.kt",
-  "sha256": {
-   "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
+  "entry_id": "kotlin-71369",
+  "compiler": "kotlin",
+  "bug_id": "71369",
+  "language": "kotlin",
+  "defect_class": "compiler-ice",
+  "image": "program-reduction/kotlin-71369:latest",
+  "image_id": "sha256:5bc73fad54eccc9b9533a60ba9b37ceee5fbfa921136169bed97ae5c78f0d4d5",
+  "image_build": {
+    "dockerfile": "custom derived image: program-reduction/toolchain-jvm-compilers:latest + Kotlin 2.5.0 at /opt/kotlin/2.5.0/kotlinc",
+    "base_image": "program-reduction/toolchain-jvm-compilers:latest",
+    "note": "adds Kotlin 2.5.0 as good reference for KT-71369"
   },
-  "note": "the bug-triggering reproducer from the bug report"
- },
- "scripts": {
-  "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
- },
- "oracle": {
-  "canonical": "predict.sh",
-  "canonical_sha256": "db886307fb516fd93ec9f9f5a3f999dc3ecfcdb3db33b87bdbe5af4995b7357e",
-  "scheduling": "strict",
-  "source": "bug-specific strict oracle for KT-71369 (producer-side)",
-  "upstream_path": "KT-71369",
-  "upstream_note": "Issue https://youtrack.jetbrains.com/issue/KT-71369 (StackOverflowError in FirKotlinScopeProvider). Seed is exact original code block from an issue comment (75,378 bytes, 17426 tokens). Oracle requires 2.0.21 exit!=0 with exception: java.lang.StackOverflowError and FirKotlinScopeProvider in the stack; good reference Kotlin 2.5.0 must analyze normally with ordinary unresolved-reference errors and no StackOverflowError/FirKotlinScopeProvider/Backend Internal error.",
-  "exit_codes": {
-   "0": "interesting: candidate still reproduces this defect",
-   "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-   "125": "infrastructure failure: harness or container problem"
+  "source": {
+    "repo": "https://youtrack.jetbrains.com/issue",
+    "path": "KT-71369",
+    "notes": "bug report https://youtrack.jetbrains.com/issue/KT-71369; reproducer extracted from the report, verified with 2.0.21"
   },
-  "defect_class": "compile-crash",
-  "observed": "2.0.21 crashes with exception: java.lang.StackOverflowError in FirKotlinScopeProvider/FirDeclaredMemberScopeProvider while building member scopes for the large nested-lambda file; Kotlin 2.5.0 emits ordinary unresolved-reference diagnostics and does not crash.",
-  "variants": []
- },
- "files": {
-  "predict.sh": "db886307fb516fd93ec9f9f5a3f999dc3ecfcdb3db33b87bdbe5af4995b7357e",
-  "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
- }
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed.kt"
+    ],
+    "primary": "input/seed.kt",
+    "sha256": {
+      "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
+    },
+    "note": "the bug-triggering reproducer from the bug report"
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "fcbcdf2ffed99ae670e0fd28361e4742755e3eef5fb3024a18fc270863405151",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for KT-71369 (producer-side)",
+    "upstream_path": "KT-71369",
+    "upstream_note": "Issue https://youtrack.jetbrains.com/issue/KT-71369 (StackOverflowError in FirKotlinScopeProvider). Seed is exact original code block from an issue comment (75,378 bytes, 17426 tokens). Oracle requires bad 2.0.21 exit!=0 with exception: java.lang.StackOverflowError and FirKotlinScopeProvider in the stack, and good 2.5.0 must finish without StackOverflowError/FirKotlinScopeProvider/Backend Internal error.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-crash",
+    "observed": "2.0.21 crashes with exception: java.lang.StackOverflowError in FirKotlinScopeProvider/FirDeclaredMemberScopeProvider while building member scopes for the large nested-lambda file",
+    "hang_stack": "",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "fcbcdf2ffed99ae670e0fd28361e4742755e3eef5fb3024a18fc270863405151",
+    "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
+  }
 }

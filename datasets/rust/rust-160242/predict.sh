@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/160242 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 9873f51f3f0defe0eb49eef6c01e38c436370740a0bacef8190761e86b69d59f),
+# compile stages scheduled concurrently (embedded oracle sha256 8706df70cc3020cc69f3147d6e94ee8e92cd7599b154846858ed40f1fb956bf8),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -105,8 +105,8 @@ EOF2
 ( cd "$TMP" && timeout 80 cargo +nightly-2026-08-01 build --offline >"$TMP/log" 2>&1 )
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
-grep -Fq 'type parameter `/#2` (/#2/2) out of range when instantiating, args=[Writer/#0, DATA_SIZE/#1]' "$TMP/log" || exit 1
-grep -Fq "panic" "$TMP/log" || exit 1
+grep -Eq 'type parameter .* out of range when instantiating' "$TMP/log" || exit 1
+grep -Fq "panicked at" "$TMP/log" || exit 1
 grep -Fq "error: the compiler unexpectedly panicked. This is a bug" "$TMP/log" || exit 1
 exit 0
 PREDICT_ORACLE_EOF

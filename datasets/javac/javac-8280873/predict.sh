@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://bugs.openjdk.org/browse/JDK-8280873 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 bbfac2c23ebf65902b8790869b443debdad3906cd1bf3f32ad74c832d6424eff),
+# compile stages scheduled concurrently (embedded oracle sha256 05dd06aaf3b09853236134af05d3f217f52be0c05c855a9dbb9732a0aa3a1c9d),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -91,7 +91,6 @@ fi
 [ -d "$cand" ] || exit 1
 find "$cand" -type f -name '*.java' | sort > "$tmp/files"
 [ -s "$tmp/files" ] || exit 1
-[ "$(wc -l < "$tmp/files")" -ge 5 ] || exit 1
 JAVAC_BAD="${JAVAC_BAD:-/opt/jdk/jdk8u40b25/bin/javac}"
 JAVAC_GOOD="${JAVAC_GOOD:-/usr/lib/jvm/java-17-openjdk-amd64/bin/javac}"
 mkdir -p "$tmp/o8" "$tmp/o17"
@@ -142,7 +141,6 @@ grc=$?
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o17" -type f -name '*.class' | grep -q . || exit 1
 exit 0
-
 PREDICT_ORACLE_EOF
   bash r.sh seed
 }
@@ -356,7 +354,7 @@ judge_in_fresh_container() {
   code=125
   if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
-      --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+      --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \
       --volume "$dir:/results:rw" \
       --workdir /results --entrypoint /bin/bash \

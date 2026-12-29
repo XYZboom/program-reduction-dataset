@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "a74414e1946efbae08930579e1b86bdc1e31c824848ec0588209701e90e79321",
+    "canonical_sha256": "9f287ecc9ea174240cf2479e29c39c8563a05fe80b1fd0279ab4e8cea9029761",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for go#76950 (producer-side)",
     "upstream_path": "go#76950",
@@ -46,10 +46,11 @@
     },
     "defect_class": "compile-crash",
     "observed": "go1.25.5: internal compiler error: 'MatchLog': panic during sccp while compiling MatchLog / runtime error: index out of range [-157] (exit 1); go1.27.5: no ICE",
+    "hang_stack": "",
     "variants": []
   },
   "files": {
-    "predict.sh": "a74414e1946efbae08930579e1b86bdc1e31c824848ec0588209701e90e79321",
+    "predict.sh": "9f287ecc9ea174240cf2479e29c39c8563a05fe80b1fd0279ab4e8cea9029761",
     "input/seed.go": "222cb04025b0d01bfc6c2e86ff0494ae45a56a64e769a71c667e7908a587b83d"
   }
 }

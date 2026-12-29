@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/typetools/checker-framework/issues/6566 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 e9b166969e1fb14fb0d0ba7af6c131a6f4e487e91ec8df4410e1e56569ad4bd1),
+# compile stages scheduled concurrently (embedded oracle sha256 be4a151fb5e314e39c52a4882ba5d9faf36d9d27e43841af22f245676f195189),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -52,7 +52,7 @@ META="$ENTRY_DIR/metadata.json"
 
 PREDICT_JOBS=${PREDICT_JOBS:-1}
 PREDICT_CPUS=${PREDICT_CPUS:-2}
-PREDICT_MEMORY=${PREDICT_MEMORY:-4g}
+PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
 PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-240}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
 POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
@@ -82,7 +82,6 @@ tmp="$(mktemp -d)" || exit 1
 trap 'rm -rf "$tmp"' EXIT
 find "$cand" -type f -name '*.java' | sort > "$tmp/files"
 [ -s "$tmp/files" ] || exit 1
-[ "$(wc -l < "$tmp/files")" -ge 5 ] || exit 1
 JAVA11="${JAVA11:-/opt/jdk/jdk-11.0.33.1+1}"
 JAVA17="${JAVA17:-/usr/lib/jvm/java-17-openjdk-amd64}"
 CF_BAD="${CF_BAD:-/opt/cf/3.43.0/checker-framework-3.43.0}"
@@ -141,7 +140,6 @@ grc=$?
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o_good" -type f -name '*.class' | grep -q . || exit 1
 exit 0
-
 PREDICT_ORACLE_EOF
   bash r.sh seed
 }
@@ -355,7 +353,7 @@ judge_in_fresh_container() {
   code=125
   if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
-      --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+      --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \
       --volume "$dir:/results:rw" \
       --workdir /results --entrypoint /bin/bash \

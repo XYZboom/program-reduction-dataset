@@ -34,7 +34,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "79ec16f631803541fca625dc0e5b72fc9bbf6eb3270b18ab4e5b92c89c6d9872",
+    "canonical_sha256": "f8a882132edd48b8347f3b79a4ece600c47c2a05b20d1f7e9bc996acc9f5de55",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for gcc-pr111059 (producer-side)",
     "upstream_path": "gcc-pr111059",
@@ -46,10 +46,11 @@
     },
     "defect_class": "compile-crash",
     "observed": "gcc-13 ICE: in gimplify_expr, at gimplify.cc:17196; clang-18 compiles cleanly",
+    "hang_stack": "",
     "variants": []
   },
   "files": {
-    "predict.sh": "79ec16f631803541fca625dc0e5b72fc9bbf6eb3270b18ab4e5b92c89c6d9872",
+    "predict.sh": "f8a882132edd48b8347f3b79a4ece600c47c2a05b20d1f7e9bc996acc9f5de55",
     "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
   }
 }

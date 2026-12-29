@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/eclipse-jdt/eclipse.jdt.core/issues/5567 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 b0c9cadc71ada9257a71edc39a740463c7be2bc102a811a38b0a4842e471c2c1),
+# compile stages scheduled concurrently (embedded oracle sha256 e7a3a296aaaebd283220f4048210205629114746a5de37d2811b60198afae294),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -141,7 +141,6 @@ except subprocess.TimeoutExpired:
     sys.exit(1)
 sys.exit(0 if r.returncode == 0 else 1)
 PY
-
 PREDICT_ORACLE_EOF
   bash r.sh seed/API.java
 }
@@ -355,7 +354,7 @@ judge_in_fresh_container() {
   code=125
   if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
-      --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+      --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \
       --volume "$dir:/results:rw" \
       --workdir /results --entrypoint /bin/bash \

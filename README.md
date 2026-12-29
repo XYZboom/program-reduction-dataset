@@ -197,11 +197,12 @@ directly, while only entries that need extra image environment use a per-entry
 ### Published images
 
 The images are also published on Docker Hub, one repository with one tag per
-image — the same layout the upstream benchmark images use:
+image (replace `<account>` with the publishing account) — the same layout the
+upstream benchmark images use:
 
 ```bash
-docker pull xyzboom123/program-reduction:toolchain-clf
-docker pull xyzboom123/program-reduction:rust-70746
+docker pull <account>/program-reduction:toolchain-clf
+docker pull <account>/program-reduction:rust-70746
 ```
 
 The tag of an image is the name of the local image without the `program-reduction/`
@@ -332,13 +333,13 @@ Every entry records where it came from in `metadata.json`:
 
 ```json
 "source": {
-  "repo": "https://github.com/XYZboom/DRReduceData",
+  "repo": "https://github.com/<owner>/DRReduceData",
   "path": "CLF-IR",
   "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b"
 }
 ```
 
-The CLF-IR entries additionally record the `DRReduceData` commit that contains
+The CLF-IR entries additionally record the upstream repository commit that contains
 their source programs; the other entries record their upstream repository and
 path without a `git_head`.
 

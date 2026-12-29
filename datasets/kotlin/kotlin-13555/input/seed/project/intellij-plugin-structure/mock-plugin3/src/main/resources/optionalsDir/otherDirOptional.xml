@@ -1,5 +1,0 @@
-<idea-plugin>
-    <extensionPoints>
-        <extensionPoint name="updater" beanClass="com.intellij.optional.BeanClass"/>
-    </extensionPoints>
-</idea-plugin>

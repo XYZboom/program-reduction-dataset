@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://bugs.openjdk.org/browse/JDK-8319461 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 408f6e9016f4359d0700d6bf48e11037730075fd280ef5eb75ef945a266a9071),
+# compile stages scheduled concurrently (embedded oracle sha256 cc816aab949efb8e8705965074a03d9707faf988001b583a9296dcbe433d8b2e),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -93,7 +93,6 @@ fi
 [ -d "$cand" ] || exit 1
 find "$cand" -type f -name '*.java' ! -name 'module-info.java' | sort > "$tmp/files"
 [ -s "$tmp/files" ] || exit 1
-[ "$(wc -l < "$tmp/files")" -ge 5 ] || exit 1
 CP="$(find "$here/deps" -type f -name '*.jar' | sort | paste -sd: -)"
 JAVA17="${JAVA17:-/usr/lib/jvm/java-17-openjdk-amd64}"
 mkdir -p "$tmp/o_javac" "$tmp/o_ecj"

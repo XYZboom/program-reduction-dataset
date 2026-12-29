@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/llvm/llvm-project/issues/140584 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 c18c0fd18df98e500329aa0c087e8f84f5fad15098f03b33a86c51f524475bf0),
+# compile stages scheduled concurrently (embedded oracle sha256 54296c6105bf950026d6211f84098da5a62d022a6a3c8e7ead1e77faf8e5bbfb),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -101,7 +101,7 @@ trap 'rm -rf "$tmp"' EXIT
 cd "$seed/scx" || exit 1
 FLAGS=(-target bpf -mcpu=v3 -O2 -g -D__TARGET_ARCH_x86
     -I scheds/include -I scheds/include/arch/x86 -I .
-    -I "$seed/libbpf_inc" -I "$seed/libbpf/include" -I "$seed/libbpf/include/uapi"
+    -I "$seed/libbpf_inc"
     -c lib/topology.bpf.c)
 LC_ALL=C timeout 90 clang-19 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/bad.log" 2>&1
 rc=$?
@@ -119,7 +119,7 @@ if grep -Fq "PLEASE submit a bug report" "$tmp/good.log"; then exit 1; fi
 if grep -Fq "exit code 139" "$tmp/good.log"; then exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed/scx/lib
+  bash r.sh seed
 }
 
 #################################################################################
@@ -151,8 +151,8 @@ fi
 PRIMARY=$(read_meta primary)
 case "$PRIMARY" in
   input/*) PRIMARY_REL=${PRIMARY#input/} ;;
-  "")      PRIMARY_REL="seed/scx/lib" ;;
-  /*)      PRIMARY_REL="seed/scx/lib" ;;
+  "")      PRIMARY_REL="seed" ;;
+  /*)      PRIMARY_REL="seed" ;;
   *)       PRIMARY_REL="$PRIMARY" ;;
 esac
 

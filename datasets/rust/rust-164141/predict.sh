@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/164141 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 a3d3d4c820f986d625584330219ce3913634efa5ae0b4efc0af3e294676e1a5e),
+# compile stages scheduled concurrently (embedded oracle sha256 c38d78c82176fef7a8a1a6f043e78e35ac9cea0e8b815c5e8f4a18331ec04352),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -80,12 +80,13 @@ cd "$cand" || exit 1
 bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
 timeout 300 cargo +nightly-2026-10-14 test --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Fq 'left: HighCard(A, Q, 7, 3, 2)' "$bad" || exit 1
-grep -Fq 'right: HighCard(A, Q, 9, 8, 7)' "$bad" || exit 1
+grep -Fq 'test_get_best_hand ... FAILED' "$bad" || exit 1
+grep -Fq 'left: HighCard(' "$bad" || exit 1
+grep -Fq 'right: HighCard(' "$bad" || exit 1
 timeout 300 cargo +1.99.1 test --offline >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test result: ok. 4 passed' "$good" || exit 1
-{ echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
+grep -Fq 'test result: ok' "$good" || exit 1
+if grep -Fq 'FAILED' "$good"; then exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

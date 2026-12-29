@@ -34,8 +34,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/rust-lang/rust/issues/9 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 f6fd1eebda18e12e3e87349072a77e57474b598f15bad15fcf4005d148f757cb),
+# The oracle is derived from https://github.com/rust-lang/rust/issues/166566 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 9654287d87a38e03d44f8860c130c5cbe6d9801ffe11e7f412512c5b2b9ffce3),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -96,12 +96,11 @@ fi
 cd "$work" || exit 1
 timeout 600 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-11-25 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Eq 'the table generator: 2,000 rows made [0-9,]+ allocations, more than [0-9,]+ a row' "$bad" || exit 1
+grep -Eq 'the table generator: [0-9,]+ rows made [0-9,]+ allocations, more than [0-9,]+ a row' "$bad" || exit 1
 grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... FAILED' "$bad" || exit 1
 timeout 600 env CARGO_TARGET_DIR="$tgood" cargo +nightly-2026-12-01 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
 grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... ok' "$good" || exit 1
-{ echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

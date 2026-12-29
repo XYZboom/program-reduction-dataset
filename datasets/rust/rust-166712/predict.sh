@@ -34,8 +34,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/rust-lang/rust/issues/9 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 bda9f9f8f29a7a6e77d1626eeb911fdde0cd6dfc30ffd99980deada8fbd2802c),
+# The oracle is derived from https://github.com/rust-lang/rust/issues/166712 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 2b5c5fa78b3471470fe356b6b90f15761af7f30fb2299c1ed5cbac4a2d1f3e5b),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -120,7 +120,6 @@ rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 grep -Eq 'test result: ok\. 1 passed; 0 failed' "$tmp/good" || exit 1
 
-{ echo "=== BAD compiler output ==="; cat "$tmp/bad"; echo "=== GOOD compiler output ==="; cat "$tmp/good"; } > "$here/run.log"
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

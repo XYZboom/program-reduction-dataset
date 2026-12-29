@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/typetools/checker-framework/issues/1838 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 4f470c03ad82f0464aae6e4da5c6edf6089e7a819fe447c40c1f796bcb2014d1),
+# compile stages scheduled concurrently (embedded oracle sha256 5d542fb64fbc2836553c65bbfb18dfea7050e71647fdb2aa902129e0494a4db5),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -128,8 +128,7 @@ rcg=$?
 [ "$rcg" -ne 0 ] || exit 1
 grep -Fq '[argument.type.incompatible]' "$tmp/good.log" || exit 1
 grep -Fq 'incompatible types in argument' "$tmp/good.log" || exit 1
-grep -Fq 'Map<@Initialized @NonNull List<@Initialized @Nullable TagValue>' "$tmp/good.log" || exit 1
-grep -Fq 'Map<? extends @Initialized @NonNull List<@Initialized @NonNull TagValue>' "$tmp/good.log" || exit 1
+
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

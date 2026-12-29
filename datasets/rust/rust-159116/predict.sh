@@ -34,8 +34,8 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is derived from https://github.com/rust-lang/rust/issues/9 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 ecb09282a90b822ceda06627782154d8249e162ebb5ac4e2ca914284047047d5),
+# The oracle is derived from https://github.com/rust-lang/rust/issues/159116 with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 0407a1cad3c1e4217ae49303c3bcd6f6e5ba6aa7c8c7083b9c09b4cef13b64ff),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -94,15 +94,15 @@ else
   tgood="$tmp/tgood"
 fi
 cd "$work" || exit 1
-timeout 600 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-07-11 test -p embed-btree --release --offline >"$bad" 2>&1; rc=$?
+test_name=btree::tests::entry_move::test_alter_key_after_move_update_sep_height_2
+timeout 300 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-07-11 test -p embed-btree --release --offline --lib "$test_name" >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'SIGSEGV' "$bad" || exit 1
 grep -Fq 'signal: 11' "$bad" || exit 1
-timeout 600 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test -p embed-btree --release --offline >"$good" 2>&1; rc2=$?
-if [ "$rc2" -eq 124 ]; then exit 1; fi
-if grep -Fq 'SIGSEGV' "$good"; then exit 1; fi
-grep -Fq 'test result: FAILED' "$good" || exit 1
-{ echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
+grep -Fq "$test_name" "$bad" || exit 1
+timeout 300 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test -p embed-btree --release --offline --lib "$test_name" >"$good" 2>&1; rc2=$?
+if [ "$rc2" -ne 0 ]; then exit 1; fi
+grep -Fq 'test result: ok. 1 passed; 0 failed' "$good" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

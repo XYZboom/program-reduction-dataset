@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/161913 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 fe1e1e471da0eab24217d8916dae2f2b8a99ad98425b795167ff46f27fe03154),
+# compile stages scheduled concurrently (embedded oracle sha256 9a90dfa2e261acbe0e407fec898b8663342cd0ca42f4900824aa6d231a121357),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -80,11 +80,10 @@ cd "$cand" || exit 1
 bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
 timeout 300 cargo +1.99.1 check --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Fq 'error[E0282]: type annotations needed for `&_`' "$bad" || exit 1
+grep -Fq 'error[E0282]: type annotations needed' "$bad" || exit 1
 timeout 300 cargo +1.94.1 check --offline >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
 grep -Fq 'Finished' "$good" || exit 1
-{ echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

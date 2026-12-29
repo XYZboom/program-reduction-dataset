@@ -176,8 +176,8 @@ CompCert 只以源码形式发布，许可证是 INRIA Non-Commercial License Ag
 镜像的布局一致：
 
 ```bash
-docker pull xyzboom123/program-reduction:toolchain-clf
-docker pull xyzboom123/program-reduction:rust-70746
+docker pull <account>/program-reduction:toolchain-clf
+docker pull <account>/program-reduction:rust-70746
 ```
 
 tag 就是本地镜像名去掉 `program-reduction/` 前缀。大多数条目直接使用家族的
@@ -299,13 +299,13 @@ datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c  
 
 ```json
 "source": {
-  "repo": "https://github.com/XYZboom/DRReduceData",
+  "repo": "https://github.com/<owner>/DRReduceData",
   "path": "CLF-IR",
   "git_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b"
 }
 ```
 
-CLF-IR 条目额外记录包含其源程序的 `DRReduceData` 提交；其他条目记录上游仓库与路径，
+CLF-IR 条目额外记录包含其源程序的上游仓库提交；其他条目记录上游仓库与路径，
 不带 `git_head`。
 
 `metadata.json` 还记录了条目目录下每个文件的 sha256，使用者据此可以确认手上的条目

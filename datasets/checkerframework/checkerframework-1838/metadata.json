@@ -108,7 +108,6 @@
     ],
     "primary": "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java",
     "sha256": {
-      "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java": "6dfb8b36efb22007b36bf22a8693121030acafb75f5f63beb2d26c3ecdb6b5dc",
       "input/deps/auto-value-1.4.jar": "64eb1e909354ca11a03661bd6d2d00fc4669a329b26bbd7f2f4fe08fef8699f9",
       "input/deps/error_prone_annotations-2.2.0.jar": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
       "input/deps/grpc-context-1.9.0.jar": "3e9a41772b9cafd38f3aa550b8c92341d745a189cf3675ca1fe459ec48f7ec98",
@@ -176,6 +175,7 @@
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MeasureMapInternal.java": "e3e05c587b1432add1276dc2816b15201e7f76d8659c40ceda2680c2119dfce9",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MeasureToViewMap.java": "ca4cb94cbe4682f334fca804af35cab7225a4cb9279e2eda8cc385939e9547e4",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableAggregation.java": "e3ce8ae1d54a188bd2fcf77afe1e0fcf9152fbdc350146e7d03675e929620672",
+      "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java": "6dfb8b36efb22007b36bf22a8693121030acafb75f5f63beb2d26c3ecdb6b5dc",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/StatsComponentImplBase.java": "b2cae989ba6e883a6a923fa669f13f5935b79494d519a419d76c1d401a7c9884",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/StatsManager.java": "6b6c7dd7466ffbf477b4fc32c0812ef7899e7204fcda9a8ef1f989fafefa3a55",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/StatsRecorderImpl.java": "f40e5cebeec5b264939ecfa8c661da67a74b4a5f9654e5f853b4a3b27f7677e9",
@@ -202,11 +202,11 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "d1e215763a662aaacae0148327a9bc90997c5aa9f8fd72348a36c99b3ddc8bc7",
+    "canonical_sha256": "f06e509a6c78633bd43f644d155272038d403a8754a305814f78013cc74869fc",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#1838 (producer-side)",
     "upstream_path": "cf#1838",
-    "upstream_note": "Issue https://github.com/typetools/checker-framework/issues/1838 links original OpenCensus project source at https://github.com/census-instrumentation/opencensus-java/pull/998#issuecomment-366015863; seed is the original api+impl_core stats/common/tags/internal source subset at PR 998 base commit 40341c15471727809102f27bfc020f1ed6c7656a (77 Java files, 55,267 cl100k_base tokens; trigger file MutableViewData.java 23,985 B, 5,280 cl100k_base tokens). No candidate source was modified or synthesized. Toolchains installed at ~/.cr/java/CheckerFramework/{2.3.2,2.5.8}; dependency jars and original guava.astub in deps/.",
+    "upstream_note": "Issue https://github.com/typetools/checker-framework/issues/1838 links original OpenCensus project source at https://github.com/census-instrumentation/opencensus-java/pull/998#issuecomment-366015863; seed is the original api+impl_core stats/common/tags/internal source subset at PR 998 base commit 40341c15471727809102f27bfc020f1ed6c7656a (77 Java files, 55,267 cl100k_base tokens; trigger file MutableViewData.java 23,985 B, 5,280 cl100k_base tokens). No candidate source was modified or synthesized. Toolchains installed at /opt/cf/{2.3.2,2.5.8}; dependency jars and original guava.astub in deps/.",
     "exit_codes": {
       "0": "interesting: candidate still reproduces this defect",
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
@@ -218,8 +218,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "d1e215763a662aaacae0148327a9bc90997c5aa9f8fd72348a36c99b3ddc8bc7",
-    "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java": "6dfb8b36efb22007b36bf22a8693121030acafb75f5f63beb2d26c3ecdb6b5dc",
+    "predict.sh": "f06e509a6c78633bd43f644d155272038d403a8754a305814f78013cc74869fc",
     "input/deps/auto-value-1.4.jar": "64eb1e909354ca11a03661bd6d2d00fc4669a329b26bbd7f2f4fe08fef8699f9",
     "input/deps/error_prone_annotations-2.2.0.jar": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
     "input/deps/grpc-context-1.9.0.jar": "3e9a41772b9cafd38f3aa550b8c92341d745a189cf3675ca1fe459ec48f7ec98",
@@ -287,6 +286,7 @@
     "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MeasureMapInternal.java": "e3e05c587b1432add1276dc2816b15201e7f76d8659c40ceda2680c2119dfce9",
     "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MeasureToViewMap.java": "ca4cb94cbe4682f334fca804af35cab7225a4cb9279e2eda8cc385939e9547e4",
     "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableAggregation.java": "e3ce8ae1d54a188bd2fcf77afe1e0fcf9152fbdc350146e7d03675e929620672",
+    "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java": "6dfb8b36efb22007b36bf22a8693121030acafb75f5f63beb2d26c3ecdb6b5dc",
     "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/StatsComponentImplBase.java": "b2cae989ba6e883a6a923fa669f13f5935b79494d519a419d76c1d401a7c9884",
     "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/StatsManager.java": "6b6c7dd7466ffbf477b4fc32c0812ef7899e7204fcda9a8ef1f989fafefa3a55",
     "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/StatsRecorderImpl.java": "f40e5cebeec5b264939ecfa8c661da67a74b4a5f9654e5f853b4a3b27f7677e9",

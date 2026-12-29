@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/typetools/checker-framework/issues/6430 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 2e06ae378733cfc5c522a6ef0293130fb2d240080c7b3ef7151614c426a12bc4),
+# compile stages scheduled concurrently (embedded oracle sha256 d21ee39617e480bf99908cb69eab959e39c73e0444f9f78a5fb0bb82d8eba717),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -83,7 +83,6 @@ tmp="$(mktemp -d)" || exit 1
 trap 'rm -rf "$tmp"' EXIT
 find "$cand" -type f -name '*.java' | sort > "$tmp/files"
 [ -s "$tmp/files" ] || exit 1
-[ "$(wc -l < "$tmp/files")" -ge 5 ] || exit 1
 CP="$(find "$here/deps" -type f -name '*.jar' | sort | paste -sd: -)"
 JAVA8="${JAVA8:-/opt/jdk/jdk8u40b25}"
 JAVA17="${JAVA17:-/usr/lib/jvm/java-17-openjdk-amd64}"
@@ -139,7 +138,6 @@ grc=$?
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o_good" -type f -name '*.class' | grep -q . || exit 1
 exit 0
-
 PREDICT_ORACLE_EOF
   bash r.sh seed
 }

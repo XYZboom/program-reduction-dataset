@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/162245 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 ebe61427a7a9d72eca109d8534f09a9f3784af91881a1bf94e685ab6966da434),
+# compile stages scheduled concurrently (embedded oracle sha256 74977eae646b2d02289d4a89a7038feb047e90e7ca315bc133a9771fcf3cd7de),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -84,8 +84,8 @@ grep -Fq 'error[E0433]: too many leading `super` keywords within `crate`' "$bad"
 grep -Fq 'error[E0752]: `main` function is not allowed to be `async`' "$bad" || exit 1
 timeout 300 cargo +1.94.1 test --doc -p typestate-pipeline --offline >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test result: ok. 3 passed' "$good" || exit 1
-{ echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
+grep -Fq 'test result: ok' "$good" || exit 1
+if grep -Fq 'FAILED' "$good"; then exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

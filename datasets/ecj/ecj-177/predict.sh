@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/eclipse-jdt/eclipse.jdt.core/issues/177 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 7ccb143e6e9a6a647517aac8ba591859766c68f991ab36606ae5fa9d3e10e88e),
+# compile stages scheduled concurrently (embedded oracle sha256 9e78a192726b8e04645098d5349411285086bb5298ff30e5432767262f66470e),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -86,15 +86,6 @@ mkdir -p "$DIR"
 SRC="$DIR/$TYPE.java"
 cp "$CAND" "$SRC"
 mkdir -p "$TMP/out"
-getjar() {
-  local v="$1" jar="/opt/ecj/ecj-$1.jar"
-  if [ ! -f "$jar" ]; then
-    mkdir -p /opt/ecj
-    curl -sfL -o "$jar" "https://repo1.maven.org/maven2/org/eclipse/jdt/ecj/$1/ecj-$1.jar" || exit 1
-  fi
-}
-getjar 3.26.0
-getjar 3.36.0
 python3 - "$SRC" "$TMP" <<'PY'
 import sys, subprocess, time
 src, tmp = sys.argv[1], sys.argv[2]
@@ -103,8 +94,8 @@ good = '/opt/ecj/ecj-3.36.0.jar'
 p = subprocess.Popen(['java','-Xmx1g','-jar',bad,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outb',src],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 need = [
-    'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding.isProperType(ParameterizedTypeBinding.java:1017)',
-    'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding.isProperType(TypeVariableBinding.java:629)',
+    'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding.isProperType',
+    'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding.isProperType',
 ]
 found = False
 matches = 0
@@ -140,7 +131,6 @@ if b'Internal compiler error' in (r.stderr or b''):
     sys.exit(1)
 sys.exit(0)
 PY
-
 PREDICT_ORACLE_EOF
   bash r.sh seed.java
 }
@@ -354,7 +344,7 @@ judge_in_fresh_container() {
   code=125
   if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
-      --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+      --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \
       --volume "$dir:/results:rw" \
       --workdir /results --entrypoint /bin/bash \

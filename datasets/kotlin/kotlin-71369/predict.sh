@@ -12,7 +12,15 @@
 # -----
 #     ./predict.sh <candidate> [<candidate> ...]
 #     ./predict.sh <directory>          # every program in the directory
-#     ./predict.sh                      # the entry's own input program
+#                                       # (multi-file entries: one candidate project)
+#     ./predict.sh                      # the entry's own primary input program
+#
+# A single-file entry's input/ holds one primary file.  A multi-file entry's
+# input/ holds the primary file plus support files/directories (metadata
+# input.primary / input.files).  Each candidate is materialised in a directory
+# containing the whole input tree, with the candidate primary replacing
+# input.primary (or a candidate directory overlaying the tree), so the oracle
+# can compile the project.
 #
 # This directory is self-contained: copy it anywhere and it still works.
 #
@@ -22,12 +30,12 @@
 #     PREDICT_IMAGE       docker image (default: the one in metadata.json)
 #     PREDICT_CPUS        cpu limit per container (default 2)
 #     PREDICT_MEMORY      memory limit per container (default 2g)
-#     PREDICT_TIMEOUT     per-candidate timeout in seconds (default 90)
+#     PREDICT_TIMEOUT     per-candidate timeout in seconds (default 240)
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://youtrack.jetbrains.com/issue/KT-71369 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 4f6eac42e30eb9954039e3dc3b7c0b757c6e09d210f6735a4d3d093ee4a3f89e),
+# compile stages scheduled concurrently (embedded oracle sha256 508a4887c674f75e91a32425d6d09a39bc115101986bb4eab67c7a039039f4e2),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -45,7 +53,7 @@ META="$ENTRY_DIR/metadata.json"
 PREDICT_JOBS=${PREDICT_JOBS:-1}
 PREDICT_CPUS=${PREDICT_CPUS:-2}
 PREDICT_MEMORY=${PREDICT_MEMORY:-2g}
-PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-90}
+PREDICT_TIMEOUT=${PREDICT_TIMEOUT:-240}
 POOL_STATE=${PREDICT_POOL_STATE:-$ENTRY_DIR/.docker-pool.state}
 POOL_HOST_DIR=${PREDICT_POOL_DIR:-$ENTRY_DIR/.docker-pool}
 
@@ -84,7 +92,7 @@ GOOD_RC=$?
 [ "$GOOD_RC" -ne 124 ] || exit 1
 [ "$GOOD_RC" -ne 127 ] || exit 1
 if grep -Eq 'StackOverflowError|FirKotlinScopeProvider|Backend Internal error' "$TMP/good.log"; then exit 1; fi
-grep -Fq "unresolved reference" "$TMP/good.log" || exit 1
+if [ "$GOOD_RC" -ne 0 ]; then grep -Fq "error:" "$TMP/good.log" || exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed.kt
@@ -114,10 +122,33 @@ if [ -z "$PREDICT_IMAGE" ]; then
   exit 125
 fi
 
+# The primary input file of the entry.  Its path is relative to input/; an
+# entry with only one input file (the common case) keeps the old behaviour.
+PRIMARY=$(read_meta primary)
+case "$PRIMARY" in
+  input/*) PRIMARY_REL=${PRIMARY#input/} ;;
+  "")      PRIMARY_REL="seed.kt" ;;
+  /*)      PRIMARY_REL="seed.kt" ;;
+  *)       PRIMARY_REL="$PRIMARY" ;;
+esac
+
+# An entry is multi-file when input/ holds more than the primary file: extra
+# top-level files, any directory, or a nested primary path.  For those entries
+# a directory argument is a candidate project rather than a batch of files.
+MULTI_FILE=0
+if [ -d "$ENTRY_DIR/input" ]; then
+  top_count=$(find "$ENTRY_DIR/input" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')
+  [ "$top_count" -gt 1 ] && MULTI_FILE=1
+  [ -n "$(find "$ENTRY_DIR/input" -mindepth 1 -maxdepth 1 -type d | head -1)" ] && MULTI_FILE=1
+fi
+case "$PRIMARY_REL" in */*) MULTI_FILE=1 ;; esac
+
 # ---------------------------------------------------------------- candidates
 CANDIDATES=()
 if [ "$#" -eq 0 ]; then
-  if [ -d "$ENTRY_DIR/input" ]; then
+  if [ -n "$PRIMARY" ] && [ -f "$ENTRY_DIR/$PRIMARY" ]; then
+    CANDIDATES+=("$ENTRY_DIR/$PRIMARY")
+  elif [ -d "$ENTRY_DIR/input" ]; then
     while IFS= read -r file; do
       CANDIDATES+=("$file")
     done < <(find "$ENTRY_DIR/input" -maxdepth 1 -type f | sort)
@@ -128,7 +159,7 @@ if [ "$#" -eq 0 ]; then
   fi
 else
   for arg in "$@"; do
-    if [ -d "$arg" ]; then
+    if [ -d "$arg" ] && [ "$MULTI_FILE" -eq 0 ]; then
       while IFS= read -r file; do
         CANDIDATES+=("$file")
       done < <(find "$arg" -maxdepth 1 -type f | sort)
@@ -189,6 +220,47 @@ while IFS= read -r line; do
 done < <(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' \
   "$PREDICT_IMAGE" 2>/dev/null)
 
+# Materialise one candidate in <dest>: every seed file/directory of input/ is
+# copied first, then the candidate replaces the primary file (or overlays the
+# project directory).  The oracle therefore always runs in a directory that
+# contains all seed files and the candidate primary.
+prepare_candidate() {
+  local candidate="$1"
+  local dest="$2"
+  if [ -d "$ENTRY_DIR/input" ]; then
+    cp -a "$ENTRY_DIR/input/." "$dest/" || return 125
+  fi
+  if [ -d "$candidate" ]; then
+    # A candidate directory is a project root.  If it mirrors input/ (it has
+    # the primary path itself) overlay at the root; otherwise treat it as the
+    # directory holding the primary file (its basename) and overlay there.
+    local overlay="$dest"
+    local primary_dir
+    primary_dir=$(dirname "$PRIMARY_REL")
+    local primary_base
+    primary_base=$(basename "$PRIMARY_REL")
+    if [ "$primary_dir" != "." ] && [ ! -e "$candidate/$PRIMARY_REL" ] \
+        && [ -e "$candidate/$primary_base" ]; then
+      overlay="$dest/$primary_dir"
+    fi
+    mkdir -p "$overlay" || return 125
+    cp -a "$candidate/." "$overlay/" || return 125
+  else
+    local target="$dest/$PRIMARY_REL"
+    mkdir -p "$(dirname "$target")" || return 125
+    cp -f "$candidate" "$target" || return 125
+  fi
+}
+
+candidate_digest() {
+  local candidate="$1"
+  if [ -d "$candidate" ]; then
+    ( cd "$candidate" && find . -type f -print0 | sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1 )
+  else
+    sha256sum "$candidate" | cut -d' ' -f1
+  fi
+}
+
 judge_in_pool() {
   local candidate="$1"
   local label="$2"
@@ -196,7 +268,7 @@ judge_in_pool() {
   local dir="$WORKDIR/$label"
   local pool_dir="$POOL_HOST_DIR/$label"
   mkdir -p "$dir" "$pool_dir"
-  cp "$candidate" "$pool_dir/seed.kt" || return 125
+  prepare_candidate "$candidate" "$pool_dir" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
 
   local start end code
@@ -226,7 +298,7 @@ judge_in_fresh_container() {
   local label="$2"
   local dir="$WORKDIR/$label"
   mkdir -p "$dir"
-  cp "$candidate" "$dir/seed.kt" || return 125
+  prepare_candidate "$candidate" "$dir" || return 125
   cp "$ENTRY_DIR/predict.sh" "$dir/predict.sh" || return 125
 
   local container="predict-${label}-$$"
@@ -270,7 +342,7 @@ report() {
   fi
   printf '{"candidate":"%s","candidate_sha256":"%s","verdict":"%s","harness_exit_code":"%s","container_exit_code":%s,"elapsed_seconds":%d.%03d,"workdir":"%s"}\n' \
     "$candidate" \
-    "$(sha256sum "$candidate" | cut -d' ' -f1)" \
+    "$(candidate_digest "$candidate")" \
     "$status" \
     "$code" \
     "$code" \

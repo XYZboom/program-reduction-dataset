@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/159519 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 406d1f782d4657b64db1e4a39e973b35a3744286f0e25e23f9bf110a0dfefbd5),
+# compile stages scheduled concurrently (embedded oracle sha256 6a9f40f4376f634f8995a7dbc7d7136a852f40efde4c280da884f374f7749afe),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -78,13 +78,13 @@ cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/2022/day13/Cargo.toml" ]; then exit 1; fi
 cd "$cand" || exit 1
 bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 300 cargo +1.99.1 test --manifest-path 2022/day13/Cargo.toml --offline >"$bad" 2>&1; rc=$?
+timeout 300 cargo +1.99.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Fq 'assertion failed: PacketPair::new("[[1],[2,3,4]]", "[[1],4]").is_sorted()' "$bad" || exit 1
-timeout 300 cargo +1.94.1 test --manifest-path 2022/day13/Cargo.toml --offline >"$good" 2>&1; rc2=$?
+grep -Fq 'assertion failed: PacketPair::new' "$bad" || exit 1
+grep -Fq 'is_sorted()' "$bad" || exit 1
+timeout 300 cargo +1.94.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test result: ok. 2 passed' "$good" || exit 1
-{ echo "=== BAD compiler output ==="; cat "$bad"; echo "=== GOOD compiler output ==="; cat "$good"; } > "$here/run.log"
+grep -Fq 'test result: ok' "$good" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

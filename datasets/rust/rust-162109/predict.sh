@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/162109 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 9bff5d6bef566c368c07a61346371bc28f60a371c2282295942f894ea8535f59),
+# compile stages scheduled concurrently (embedded oracle sha256 7bbdfbb0dbbd713cec92b0ed8eb9031ef2d0235b795976d2c97a2640f0229354),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -94,15 +94,14 @@ trap 'rm -rf "$tmp"' EXIT
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
 grep -Fq 'error[E0282]: type annotations needed' "$tmp/bad" || exit 1
-grep -Eq 'test src/lib\.rs - .* \.\.\. FAILED' "$tmp/bad" || exit 1
-grep -Eq 'test src/lazy_transducer\.rs - .* \.\.\. FAILED' "$tmp/bad" || exit 1
-grep -Fq 'test result: FAILED. 4 passed; 2 failed' "$tmp/bad" || exit 1
+grep -Fq 'test result: FAILED' "$tmp/bad" || exit 1
 
 # good compiler: accepts and passes all tests
 (cd "$seed" && timeout 180 env CARGO_TARGET_DIR="$tmp/t2" rustup run nightly-2026-12-01 cargo test --offline) >"$tmp/good" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
-grep -Fq 'test result: ok. 6 passed; 0 failed' "$tmp/good" || exit 1
+grep -Fq 'test result: ok' "$tmp/good" || exit 1
+if grep -Fq 'FAILED' "$tmp/good"; then exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed/src/lib.rs

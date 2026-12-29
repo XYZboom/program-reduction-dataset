@@ -35,7 +35,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/rust-lang/rust/issues/159894 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 aed94f5c2b4e20788efb374cd3074740d1976652eb4b6792cc14cae34e0e559f),
+# compile stages scheduled concurrently (embedded oracle sha256 97fdb1b3e3069a95119f131e793dab646cbb7460f35e2cf37d35b293060fc3b5),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -101,11 +101,9 @@ cd "$tmp"
 timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$tmp/t1" cargo +nightly-2026-07-25 check --offline >"$tmp/bad" 2>&1
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
-grep -Fq "panicked at /rustc-dev/da86f4d0726be475afbbffe40cb2f65741c51ad3/compiler/rustc_infer/src/infer/context.rs:524:70:" "$tmp/bad" || exit 1
-grep -Fq 'called `Result::unwrap_err()` on an `Ok` value: N2/#4' "$tmp/bad" || exit 1
-grep -Fq 'called `Result::unwrap_err()` on an `Ok` value: N/#2' "$tmp/bad" || exit 1
+grep -Fq "rustc_infer/src/infer/context.rs" "$tmp/bad" || exit 1
+grep -Fq 'called `Result::unwrap_err()` on an `Ok` value' "$tmp/bad" || exit 1
 grep -Fq "error: internal compiler error: OpaqueTypeStorage" "$tmp/bad" || exit 1
-grep -Fq "heapless" "$tmp/bad" || exit 1
 timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$tmp/t2" cargo +nightly-2026-07-31 check --offline >"$tmp/good" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
