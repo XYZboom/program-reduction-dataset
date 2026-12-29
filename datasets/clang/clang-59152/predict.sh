@@ -82,18 +82,21 @@ while [ "$seed" != "/" ] && [ ! -f "$seed/cppfront.cpp" ]; do seed=$(dirname "$s
 seed=$(cd "$seed" && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
+# Reference: -O0 completes normally; run it concurrently with the 8 s gdb
+# stack inspection of the hung -O1 compile.
+( timeout 60 clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+good_pid=$!
 timeout -s INT 8 gdb -q -batch \
   -ex 'set pagination off' -ex 'set confirm off' \
   -ex 'run' -ex 'thread apply all bt 40' -ex 'kill' \
   --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" \
   >"$tmp/stack.log" 2>&1
 # Must have been interrupted while compiling, and stack must hit issue's LLVM frames.
-grep -q 'Program received signal SIGINT' "$tmp/stack.log" || exit 1
-grep -Eq 'llvm::LoopRotatePass::run|llvm::LoopRotation' "$tmp/stack.log" || exit 1
-grep -q 'llvm::MemorySSAUpdater' "$tmp/stack.log" || exit 1
-# Reference: -O0 completes normally.
-timeout 60 clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1
-[ "$?" -eq 0 ] || exit 1
+grep -q 'Program received signal SIGINT' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+grep -Eq 'llvm::LoopRotatePass::run|llvm::LoopRotation' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+grep -q 'llvm::MemorySSAUpdater' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+wait "$good_pid"
+[ "$(cat "$tmp/good.rc")" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed/source

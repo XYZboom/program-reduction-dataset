@@ -1,81 +1,81 @@
 {
- "entry_id": "clang-59152",
- "compiler": "clang",
- "bug_id": "59152",
- "language": "c++",
- "source_language": "c++20",
- "defect_class": "hang",
- "image": "program-reduction/toolchain-c-cpp:latest",
- "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
- "image_build": {
-  "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
-  "base_image": "ubuntu:24.04",
-  "build_script": "docker/build-all.sh",
-  "note": "shared toolchain image; entries with the same environment use it directly"
- },
- "source": {
-  "repo": "https://github.com/llvm/llvm-project/issues",
-  "path": "clang#59152",
-  "notes": "bug report https://github.com/llvm/llvm-project/issues/59152; reproducer extracted from the report, verified with clang++-15 (Ubuntu 15.0.7) hang at -O1 -DNDEBUG; -O0 succeeds"
- },
- "entry_point": "predict.sh",
- "input": {
-  "directory": "input",
-  "files": [
-   "input/seed/source/cppfront.cpp",
-   "input/seed/source/common.h",
-   "input/seed/source/lex.h",
-   "input/seed/source/load.h",
-   "input/seed/source/parse.h",
-   "input/seed/source/sema.h"
-  ],
-  "primary": "input/seed/source/cppfront.cpp",
-  "sha256": {
-   "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
-   "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
-   "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",
-   "input/seed/source/load.h": "1a3dd6de5775bc41903a862b84956986fb6748f10168ba2323d278bd6aa1454f",
-   "input/seed/source/parse.h": "1d5eac8d167d75a90c734a5aa077e947ee577113aaa52c9b3051fc8af54bc7ab",
-   "input/seed/source/sema.h": "3aa8cfbabc8ba3467f50a34a552ba6ed5e743efcd1c2545339b22038b7da3892"
+  "entry_id": "clang-59152",
+  "compiler": "clang",
+  "bug_id": "59152",
+  "language": "c++",
+  "source_language": "c++20",
+  "defect_class": "hang",
+  "image": "program-reduction/toolchain-c-cpp:latest",
+  "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
+  "image_build": {
+    "dockerfile": "docker/Dockerfile.toolchain-c-cpp",
+    "base_image": "ubuntu:24.04",
+    "build_script": "docker/build-all.sh",
+    "note": "shared toolchain image; entries with the same environment use it directly"
   },
-  "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
-  "reduction_targets": [
-   "input/seed/source/common.h",
-   "input/seed/source/cppfront.cpp",
-   "input/seed/source/lex.h",
-   "input/seed/source/load.h",
-   "input/seed/source/parse.h",
-   "input/seed/source/sema.h"
-  ],
-  "source_dependency_files": []
- },
- "scripts": {
-  "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
- },
- "oracle": {
-  "canonical": "predict.sh",
-  "canonical_sha256": "b945a50b11d7b43dd821c457788e9b31fbaafac6967e89c9903059b68c94cd0a",
-  "scheduling": "strict",
-  "source": "bug-specific strict oracle for clang#59152 (producer-side)",
-  "upstream_path": "clang#59152",
-  "upstream_note": "Original cppfront source commit 2bc624b (6 files, no preprocessed line markers); hang requires -DNDEBUG; -O0 compiles in ~3s.",
-  "exit_codes": {
-   "0": "interesting: candidate still reproduces this defect",
-   "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-   "125": "infrastructure failure: harness or container problem"
+  "source": {
+    "repo": "https://github.com/llvm/llvm-project/issues",
+    "path": "clang#59152",
+    "notes": "bug report https://github.com/llvm/llvm-project/issues/59152; reproducer extracted from the report, verified with clang++-15 (Ubuntu 15.0.7) hang at -O1 -DNDEBUG; -O0 succeeds"
   },
-  "defect_class": "compile-hang",
-  "observed": "clang++-15 -O1 -DNDEBUG hangs (gdb stack in LLVM LoopRotate/MemorySSA); -O0 exits 0",
-  "hang_stack": "gdb interrupt after 12s; requires live stack with llvm::LoopRotatePass::run/LoopRotation and llvm::MemorySSAUpdater frames; then clang++-15 -O0 rc=0",
-  "variants": []
- },
- "files": {
-  "predict.sh": "b945a50b11d7b43dd821c457788e9b31fbaafac6967e89c9903059b68c94cd0a",
-  "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
-  "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
-  "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",
-  "input/seed/source/load.h": "1a3dd6de5775bc41903a862b84956986fb6748f10168ba2323d278bd6aa1454f",
-  "input/seed/source/parse.h": "1d5eac8d167d75a90c734a5aa077e947ee577113aaa52c9b3051fc8af54bc7ab",
-  "input/seed/source/sema.h": "3aa8cfbabc8ba3467f50a34a552ba6ed5e743efcd1c2545339b22038b7da3892"
- }
+  "entry_point": "predict.sh",
+  "input": {
+    "directory": "input",
+    "files": [
+      "input/seed/source/cppfront.cpp",
+      "input/seed/source/common.h",
+      "input/seed/source/lex.h",
+      "input/seed/source/load.h",
+      "input/seed/source/parse.h",
+      "input/seed/source/sema.h"
+    ],
+    "primary": "input/seed/source/cppfront.cpp",
+    "sha256": {
+      "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
+      "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
+      "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",
+      "input/seed/source/load.h": "1a3dd6de5775bc41903a862b84956986fb6748f10168ba2323d278bd6aa1454f",
+      "input/seed/source/parse.h": "1d5eac8d167d75a90c734a5aa077e947ee577113aaa52c9b3051fc8af54bc7ab",
+      "input/seed/source/sema.h": "3aa8cfbabc8ba3467f50a34a552ba6ed5e743efcd1c2545339b22038b7da3892"
+    },
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "reduction_targets": [
+      "input/seed/source/common.h",
+      "input/seed/source/cppfront.cpp",
+      "input/seed/source/lex.h",
+      "input/seed/source/load.h",
+      "input/seed/source/parse.h",
+      "input/seed/source/sema.h"
+    ],
+    "source_dependency_files": []
+  },
+  "scripts": {
+    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
+  },
+  "oracle": {
+    "canonical": "predict.sh",
+    "canonical_sha256": "3c9be1723ebe68b1f4afeba16c8aa6fcb8a67bf05ef1d5057d3ef3313d9d83b9",
+    "scheduling": "strict",
+    "source": "bug-specific strict oracle for clang#59152 (producer-side)",
+    "upstream_path": "clang#59152",
+    "upstream_note": "Original cppfront source commit 2bc624b (6 files, no preprocessed line markers); hang requires -DNDEBUG; -O0 compiles in ~3s.",
+    "exit_codes": {
+      "0": "interesting: candidate still reproduces this defect",
+      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+      "125": "infrastructure failure: harness or container problem"
+    },
+    "defect_class": "compile-hang",
+    "observed": "clang++-15 -O1 -DNDEBUG hangs (gdb stack in LLVM LoopRotate/MemorySSA); -O0 exits 0",
+    "hang_stack": "gdb interrupt after 12s; requires live stack with llvm::LoopRotatePass::run/LoopRotation and llvm::MemorySSAUpdater frames; then clang++-15 -O0 rc=0",
+    "variants": []
+  },
+  "files": {
+    "predict.sh": "3c9be1723ebe68b1f4afeba16c8aa6fcb8a67bf05ef1d5057d3ef3313d9d83b9",
+    "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
+    "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
+    "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",
+    "input/seed/source/load.h": "1a3dd6de5775bc41903a862b84956986fb6748f10168ba2323d278bd6aa1454f",
+    "input/seed/source/parse.h": "1d5eac8d167d75a90c734a5aa077e947ee577113aaa52c9b3051fc8af54bc7ab",
+    "input/seed/source/sema.h": "3aa8cfbabc8ba3467f50a34a552ba6ed5e743efcd1c2545339b22038b7da3892"
+  }
 }
