@@ -106,7 +106,7 @@ kill_tree() {
   kill -9 "$root" 2>/dev/null || true
 }
 LC_ALL=C LANG=C JAVA_HOME="$JAVA8" PATH="$JAVA8/bin:$PATH" timeout 30 \
-  "$CF_BAD/checker/bin/javac" -cp "$CP" \
+  "$CF_BAD/checker/bin/javac" -J-XX:TieredStopAtLevel=1 -cp "$CP" \
   -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
   -Adetailedmsgtext -Awarns -J-Xmx2G -d "$tmp/o_bad" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
 p=$!
@@ -141,7 +141,7 @@ if [ "$found" -ne 1 ] || ! kill -0 "$p" 2>/dev/null; then
 fi
 kill_tree "$p"; wait "$p" 2>/dev/null || true
 LC_ALL=C LANG=C JAVA_HOME="$JAVA17" PATH="$JAVA17/bin:$PATH" timeout 60 \
-  "$CF_GOOD/checker/bin/javac" -cp "$CP" \
+  "$CF_GOOD/checker/bin/javac" -J-XX:TieredStopAtLevel=1 -cp "$CP" \
   -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
   -Adetailedmsgtext -Awarns -J-Xmx2G -d "$tmp/o_good" @"$tmp/files" >"$tmp/good.log" 2>&1
 grc=$?
