@@ -126,7 +126,7 @@ done
 exec "$@"
 WRAP
 chmod +x "$TMP/wrap.sh"
-cp -p "$F" "$WORK/src/lib.rs"
+cp "$F" "$WORK/src/lib.rs"
 
 stack_matches() {
   grep -Fq 'rustc_middle::ty::fold' "$1" && grep -Fq 'TypeFoldable' "$1"
