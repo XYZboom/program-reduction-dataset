@@ -5,8 +5,8 @@
   "language": "rust",
   "source_language": "rust",
   "defect_class": "reject-valid",
-  "image": "program-reduction/toolchain-rustc-compilers:replace9",
-  "image_id": "sha256:f660c4b95ab6ae747681b5e5b4827ae44449f81bc2c80d8f824c53dfa6ef8cae",
+  "image": "program-reduction/toolchain-rustc-compilers:cache-162245",
+  "image_id": "sha256:deccd8c3d2a3d212b355dd5012a2829a9da701effd5cee1b0875994551ca1f64",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",
