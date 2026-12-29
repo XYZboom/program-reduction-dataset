@@ -113,8 +113,14 @@ p=$!
 found=0
 matches=0
 for i in $(seq 1 20); do
-  sleep 1
-  if ! kill -0 "$p" 2>/dev/null; then break; fi
+  # Poll liveness every 0.1s during the 1s sampling interval so a candidate
+  # that fails fast exits immediately instead of waiting for the next sample.
+  alive=1
+  for j in 1 2 3 4 5 6 7 8 9 10; do
+    if ! kill -0 "$p" 2>/dev/null; then alive=0; break; fi
+    sleep 0.1
+  done
+  if [ "$alive" -eq 0 ] || ! kill -0 "$p" 2>/dev/null; then break; fi
   jp="$(find_javac_desc "$p" || true)"
   [ -n "$jp" ] || continue
   "$JAVA8/bin/jstack" "$jp" >"$tmp/bad.stack" 2>&1 || true
