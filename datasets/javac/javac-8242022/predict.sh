@@ -101,13 +101,15 @@ if [ -d "$SEED/res" ]; then
 fi
 cp="$(find "$DEPS" -name '*.jar' | sort | tr '\n' ':')"
 mkdir -p "$tmp/bad" "$tmp/good"
-LC_ALL=C timeout 180 "$BADJAVAC" -nowarn -cp "$cp" -d "$tmp/bad" @/tmp/.srcs.$$ >"$tmp/bad.log" 2>&1 || exit 1
+( LC_ALL=C timeout 180 "$BADJAVAC" -J-XX:TieredStopAtLevel=1 -nowarn -cp "$cp" -d "$tmp/bad" @/tmp/.srcs.$$ >"$tmp/bad.log" 2>&1; echo $? >"$tmp/bad.rc" ) &
+bad_pid=$!
+( LC_ALL=C timeout 180 "$GOODJAVAC" -J-XX:TieredStopAtLevel=1 -nowarn -cp "$cp" -d "$tmp/good" @/tmp/.srcs.$$ >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+good_pid=$!
+wait "$bad_pid"
+wait "$good_pid"
+[ "$(cat "$tmp/bad.rc")" -eq 0 ] || exit 1
 find "$tmp/bad" -name '*.class' | grep -q . || exit 1
-set +e
-LC_ALL=C timeout 180 "$GOODJAVAC" -nowarn -cp "$cp" -d "$tmp/good" @/tmp/.srcs.$$ >"$tmp/good.log" 2>&1
-rc=$?
-set -e
-[ "$rc" -ne 0 ] || exit 1
+[ "$(cat "$tmp/good.rc")" -ne 0 ] || exit 1
 grep -qE 'error: type argument .* is not within bounds of type-variable' "$tmp/good.log" || exit 1
 exit 0
 PREDICT_ORACLE_EOF

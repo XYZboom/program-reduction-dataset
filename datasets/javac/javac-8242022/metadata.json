@@ -703,7 +703,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "23bddbb80ffd2867d985227adc3526becb30e46e8fce6dd9f506620e4ae3544b",
+    "canonical_sha256": "29179b4a68c21a7e2cec2f36d3da7a94215f58f40addaa808073fb7185a024a0",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace11/JDK-8242022 (producer-side)",
     "upstream_path": "replace11/JDK-8242022",
@@ -719,7 +719,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "23bddbb80ffd2867d985227adc3526becb30e46e8fce6dd9f506620e4ae3544b",
+    "predict.sh": "29179b4a68c21a7e2cec2f36d3da7a94215f58f40addaa808073fb7185a024a0",
     "input/seed/java/com/github/hborders/heathcast/fragments/PodcastListFragment.java": "ac98a261f93a50115f6299a0a307e99c76c1fed337be487e63b3722362c830a0",
     "input/deps/activity-1.0.0.jar": "13522a68c7a8a1acc1761e4f22d2647f510bd8a91f0694c1bbe73782c745c584",
     "input/deps/android.jar": "f3e624eeb4171f94c901b6823339df76f0113591dac168a69a7b919327180644",
