@@ -111,8 +111,8 @@ LC_ALL=C LANG=C JAVA_HOME="$JAVA8" PATH="$JAVA8/bin:$PATH" timeout 30 \
 p=$!
 found=0
 matches=0
-max_samples=20
-sample_interval_ns=1000000000
+max_samples=40
+sample_interval_ns=500000000
 poll_interval=0.1
 for i in $(seq 1 "$max_samples"); do
   # Poll liveness every poll_interval seconds until the next 1s stack sample;

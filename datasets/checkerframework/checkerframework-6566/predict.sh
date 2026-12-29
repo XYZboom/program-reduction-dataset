@@ -111,8 +111,8 @@ LC_ALL=C LANG=C JAVA_HOME="$JAVA11" PATH="$JAVA11/bin:$PATH" timeout 45 \
 p=$!
 found=0
 matches=0
-for i in $(seq 1 30); do
-  sleep 1
+for i in $(seq 1 60); do
+  sleep 0.5
   if ! kill -0 "$p" 2>/dev/null; then break; fi
   jp="$(find_javac_desc "$p" || true)"
   [ -n "$jp" ] || continue

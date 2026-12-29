@@ -101,8 +101,8 @@ need = [
 found = False
 matches = 0
 try:
-    for _ in range(20):
-        time.sleep(1)
+    for _ in range(40):
+        time.sleep(0.5)
         if p.poll() is not None:
             break
         try:

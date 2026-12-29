@@ -226,7 +226,7 @@ rm -f "$TMP/stack.log"
 touch "$WORK/src/lib.rs"
 ( cd "$WORK" && timeout 90 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
       STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
-      SAMPLE_INTERVAL=1 SAMPLE_TIMEOUT=45 \
+      SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=45 \
       cargo +1.45.0 build --offline >"$TMP/bad" 2>&1 )
 if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
 [ "$ok" -eq 1 ] || exit 1

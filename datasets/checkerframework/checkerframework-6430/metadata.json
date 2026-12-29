@@ -258,7 +258,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8777b82a53048bda77a6fa408cd7778d32a7fc34c08a760d8b67ada5c681bdca",
+    "canonical_sha256": "7b4f38fce1d16cda0d771f39910cdc10b8b6107a165bb97d7efe313e86868ad3",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#6430 (producer-side)",
     "upstream_path": "cf#6430",
@@ -274,7 +274,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "8777b82a53048bda77a6fa408cd7778d32a7fc34c08a760d8b67ada5c681bdca",
+    "predict.sh": "7b4f38fce1d16cda0d771f39910cdc10b8b6107a165bb97d7efe313e86868ad3",
     "input/deps/hamcrest-core-1.1.jar": "0361d1493ff0d94f861359efea91200720635072134792efb7217f6e09d5cffb",
     "input/deps/junit-4.10.jar": "36a747ca1e0b86f6ea88055b8723bb87030d627766da6288bf077afdeeb0f75a",
     "input/deps/slf4j-api-1.6.4.jar": "367b909030f714ee1176ab096b681e06348f03385e98d1bce0ed801b5452357e",

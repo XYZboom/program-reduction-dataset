@@ -148,7 +148,7 @@ GDBPY
 # stack inspection of the hung -O1 compile.
 ( timeout 60 clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
 good_pid=$!
-STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=1 SAMPLE_TIMEOUT=20 timeout 30 gdb -q -batch \
+STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=20 timeout 30 gdb -q -batch \
   -ex "python exec(open('$tmp/gdbsample.py').read())" \
   --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" \
   >"$tmp/stack.log" 2>&1

@@ -165,7 +165,7 @@ GDBPY
 good_pid=$!
 # Bug: clang-18 hangs at -O1 for armv7; sample the live stack continuously
 # until two consecutive samples match the SelectionDAG frames (or timeout).
-STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=1 SAMPLE_TIMEOUT=20 timeout 30 gdb -q -batch \
+STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=20 timeout 30 gdb -q -batch \
   -ex "python exec(open('$tmp/gdbsample.py').read())" \
   --args clang++-18 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/stack.log" 2>&1
 grep -Fq 'CONFIRMED 1' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }

@@ -4842,7 +4842,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "929158450421b8fdb45f4c5c9879fa769c0e62522751eac03e2f8a4f0f13a872",
+    "canonical_sha256": "a5fd58948d34843f13b396b1292c8637c2600beed080231ff9479813e97d542b",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#151088 (producer-side)",
     "upstream_path": "rust#151088",
@@ -4858,7 +4858,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "929158450421b8fdb45f4c5c9879fa769c0e62522751eac03e2f8a4f0f13a872",
+    "predict.sh": "a5fd58948d34843f13b396b1292c8637c2600beed080231ff9479813e97d542b",
     "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
     "input/seed/columnar/columnar_derive/Cargo.toml": "0c90cd22351c9cd2fa429bd3d20b4594aeb0ca3c59d13238c4a0dacb8237402d",
     "input/seed/columnar/columnar_derive/src/lib.rs": "e9cdb66cfe44bf8c627403c6271cea645187cdebd469a306ed4b5c2a66805b90",

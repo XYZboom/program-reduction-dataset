@@ -293,7 +293,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "d50322dbd9db0ae7c37959db6c47c46ecd81a3522f3c24ac5c93e7ab25602d94",
+    "canonical_sha256": "b37e36aa48eaef6e1af62e6d3006ccfb38d760a6c4e46529d8665d73392d8ac9",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#6566 (producer-side)",
     "upstream_path": "cf#6566",
@@ -309,7 +309,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "d50322dbd9db0ae7c37959db6c47c46ecd81a3522f3c24ac5c93e7ab25602d94",
+    "predict.sh": "b37e36aa48eaef6e1af62e6d3006ccfb38d760a6c4e46529d8665d73392d8ac9",
     "input/seed/src/MyFuzzyLiteClass.java": "739fd67c481db6f8b1bf037a1b4fe6463c59e32467209590c2aedab2dabc3d9c",
     "input/seed/src/com/fuzzylite/Console.java": "616d01e634999246f77c37a7b3968af5ddc5d25b387c14173988fc7e3344d25a",
     "input/seed/src/com/fuzzylite/Engine.java": "4e8a9da99f91b77d6b9024cbe919545efcef952e0b84799f1bd1099b51a7fead",

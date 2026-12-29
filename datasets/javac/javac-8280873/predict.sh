@@ -117,8 +117,8 @@ p=$!
 good_pid=$!
 found=0
 matches=0
-for i in $(seq 1 20); do
-  sleep 1
+for i in $(seq 1 40); do
+  sleep 0.5
   if ! kill -0 "$p" 2>/dev/null; then break; fi
   jp="$(find_java_desc "$p" || true)"
   [ -n "$jp" ] || continue
