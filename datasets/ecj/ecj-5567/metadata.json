@@ -343,7 +343,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "ec0862908e35f5a66a6b94f928f819f3c45fbf63e078113065c06f1c052ba599",
+    "canonical_sha256": "8f9c974ad834a2b2d544c0db550b1535bbe097b127a17057e5202217854b8002",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for ecj-5567-vavr (producer-side)",
     "upstream_path": "ecj-5567-vavr",
@@ -359,7 +359,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "ec0862908e35f5a66a6b94f928f819f3c45fbf63e078113065c06f1c052ba599",
+    "predict.sh": "8f9c974ad834a2b2d544c0db550b1535bbe097b127a17057e5202217854b8002",
     "input/seed/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",
     "input/seed/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
     "input/seed/vavr-1.0.1/vavr/src-gen/main/java/io/vavr/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",

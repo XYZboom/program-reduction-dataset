@@ -95,13 +95,15 @@ python3 - "$CAND" "$SP" "$CP" "$BAD" "$GOOD" <<'PY'
 import sys, subprocess, time, tempfile
 cand, sp, cp, bad, good = sys.argv[1:6]
 def cmd(jar, out):
-    c = ['java', '-Xmx2g', '-jar', jar, '-17', '-proc:none', '-nowarn', '-d', out]
+    c = ['java', '-Xmx2g', '-XX:TieredStopAtLevel=1', '-jar', jar, '-17', '-proc:none', '-nowarn', '-d', out]
     if cp: c += ['-cp', cp]
     if sp: c += ['-sourcepath', sp]
     return c + [cand]
 tmp = tempfile.mkdtemp()
 p = subprocess.Popen(cmd(bad, tmp + '/ob'), stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL)
+goodp = subprocess.Popen(cmd(good, tmp + '/og'), stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
 need = [
     'org.eclipse.jdt.internal.compiler.lookup.Scope.findMethod0',
     'InferenceContext18.addJDK_8153748ConstraintsFromFunctionalExpr',
@@ -128,18 +130,23 @@ try:
                 break
         else:
             matches = 0
-    if not found or p.poll() is not None:
-        sys.exit(1)
+    bad_ok = found and p.poll() is None
 finally:
     if p.poll() is None:
         p.kill()
     p.wait()
-try:
-    r = subprocess.run(cmd(good, tmp + '/og'), stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL, timeout=30)
-except subprocess.TimeoutExpired:
+if not bad_ok:
+    if goodp.poll() is None:
+        goodp.kill()
+    goodp.wait()
     sys.exit(1)
-sys.exit(0 if r.returncode == 0 else 1)
+try:
+    rc = goodp.wait(timeout=30)
+except subprocess.TimeoutExpired:
+    goodp.kill()
+    goodp.wait()
+    sys.exit(1)
+sys.exit(0 if rc == 0 else 1)
 PY
 PREDICT_ORACLE_EOF
   bash r.sh seed/API.java
