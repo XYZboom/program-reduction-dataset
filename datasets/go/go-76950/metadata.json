@@ -4,8 +4,8 @@
   "bug_id": "76950",
   "language": "go",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/toolchain-go:latest",
-  "image_id": "sha256:57a25763e116021d2a93a20a74cac5278993ac8a6f9ba0da88e181678bb3dd61",
+  "image": "program-reduction/toolchain-go:cache-76950",
+  "image_id": "sha256:6992435581048e3ab018fe9ac1255d435adc2510f487b654dbf2d3d38c4fa7b7",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-go",
     "base_image": "ubuntu:24.04",
