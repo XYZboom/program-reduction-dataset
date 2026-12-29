@@ -80,15 +80,21 @@ SEED="${1:-${CFILE:-$DIR/seed.kt}}"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/kt71369.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 [ -f "$SEED" ] || exit 1
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx1g" timeout 90 bash "/opt/kotlin/2.0.21/kotlinc/bin/kotlinc" "$SEED" -d "$TMP/bad.jar" >"$TMP/bad.log" 2>&1
-BAD_RC=$?
+# Both compiler runs are independent; evaluate them concurrently.  Cap heaps
+# so the two JVMs fit in the 2g container memory limit.
+( JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx640m -XX:TieredStopAtLevel=1" timeout 90 bash "/opt/kotlin/2.0.21/kotlinc/bin/kotlinc" "$SEED" -d "$TMP/bad.jar" >"$TMP/bad.log" 2>&1; echo $? >"$TMP/bad.rc" ) &
+bad_pid=$!
+( JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx1g -XX:TieredStopAtLevel=1" timeout 90 bash "/opt/kotlin/2.5.0/kotlinc/bin/kotlinc" "$SEED" -d "$TMP/good.jar" >"$TMP/good.log" 2>&1; echo $? >"$TMP/good.rc" ) &
+good_pid=$!
+wait "$bad_pid"
+wait "$good_pid"
+BAD_RC=$(cat "$TMP/bad.rc")
 [ "$BAD_RC" -ne 0 ] || exit 1
 grep -Fq "exception: java.lang.StackOverflowError" "$TMP/bad.log" || exit 1
 grep -Fq "FirKotlinScopeProvider" "$TMP/bad.log" || exit 1
 # Reference: Kotlin 2.5.0 must analyze the same file normally (ordinary unresolved
 # references are expected because the snippet targets Kotlin/JS); it must not crash.
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx1g" timeout 90 bash "/opt/kotlin/2.5.0/kotlinc/bin/kotlinc" "$SEED" -d "$TMP/good.jar" >"$TMP/good.log" 2>&1
-GOOD_RC=$?
+GOOD_RC=$(cat "$TMP/good.rc")
 [ "$GOOD_RC" -ne 124 ] || exit 1
 [ "$GOOD_RC" -ne 127 ] || exit 1
 if grep -Eq 'StackOverflowError|FirKotlinScopeProvider|Backend Internal error' "$TMP/good.log"; then exit 1; fi
