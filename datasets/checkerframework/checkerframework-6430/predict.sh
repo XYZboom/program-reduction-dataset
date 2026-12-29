@@ -112,13 +112,17 @@ LC_ALL=C LANG=C JAVA_HOME="$JAVA8" PATH="$JAVA8/bin:$PATH" timeout 30 \
 p=$!
 found=0
 matches=0
-for i in $(seq 1 20); do
-  # Poll liveness every 0.1s during the 1s sampling interval so a candidate
-  # that fails fast exits immediately instead of waiting for the next sample.
+max_samples=20
+sample_interval_ns=1000000000
+poll_interval=0.1
+for i in $(seq 1 "$max_samples"); do
+  # Poll liveness every poll_interval seconds until the next 1s stack sample;
+  # a candidate that fails fast exits immediately instead of waiting for it.
   alive=1
-  for j in 1 2 3 4 5 6 7 8 9 10; do
+  deadline=$(( $(date +%s%N) + sample_interval_ns ))
+  while [ "$(date +%s%N)" -lt "$deadline" ]; do
     if ! kill -0 "$p" 2>/dev/null; then alive=0; break; fi
-    sleep 0.1
+    sleep "$poll_interval"
   done
   if [ "$alive" -eq 0 ] || ! kill -0 "$p" 2>/dev/null; then break; fi
   jp="$(find_javac_desc "$p" || true)"
