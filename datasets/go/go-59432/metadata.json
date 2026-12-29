@@ -3,7 +3,7 @@
   "compiler": "go",
   "bug_id": "59432",
   "language": "go",
-  "defect_class": "wrong-result",
+  "defect_class": "wrong-code",
   "image": "program-reduction/toolchain-go:cache-59432",
   "image_id": "sha256:a0b563fcad53d327501663ca29bd798c0d7f46318dff9ee27b6575023d65b1aa",
   "image_build": {

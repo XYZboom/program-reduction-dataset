@@ -4,7 +4,7 @@
   "bug_id": "9",
   "language": "rust",
   "source_language": "rust",
-  "defect_class": "wrong-result",
+  "defect_class": "wrong-code",
   "image": "program-reduction/toolchain-rustc-compilers:cache-166566",
   "image_id": "sha256:badb8092ec130e6474b81d76d1b05f362562b8f84ba7715d3e6418ad5aa785e7",
   "image_build": {

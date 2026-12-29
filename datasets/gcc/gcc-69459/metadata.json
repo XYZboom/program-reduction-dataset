@@ -3,7 +3,7 @@
   "compiler": "gcc",
   "bug_id": "69459",
   "language": "c",
-  "defect_class": "wrong-result",
+  "defect_class": "wrong-code",
   "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
   "image_build": {
