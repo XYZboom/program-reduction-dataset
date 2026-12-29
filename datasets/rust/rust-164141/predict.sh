@@ -76,21 +76,22 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
-bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
+cand=$(readlink -f "$cand") || exit 1
+bad=$(mktemp); good=$(mktemp); tmproot=$(mktemp -d)
+trap 'rm -rf "$tmproot" "$bad" "$good"' EXIT
 cache=/opt/precache/rust-164141
 if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
-  WORK="$cache/project"
-  rm -rf "$WORK" || exit 1
-  cp -a "$cand" "$WORK" || exit 1
-  find "$WORK" -type f -name '*.rs' -exec touch {} + || exit 1
   tbad="$cache/bad-target"
   tgood="$cache/good-target"
 else
-  WORK="$cand"
-  tbad="$(mktemp -d)"
-  tgood="$(mktemp -d)"
+  tbad="$tmproot/bad-target"
+  tgood="$tmproot/good-target"
 fi
-cd "$WORK" || exit 1
+cd "$cand" || exit 1
+# Candidate sources can carry older mtimes than the baked target caches;
+# refresh them so Cargo recompiles the candidate while reusing dependency
+# artifacts from the prebuilt target directories.
+find . -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
 timeout 300 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-10-14 test --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'test_get_best_hand ... FAILED' "$bad" || exit 1
