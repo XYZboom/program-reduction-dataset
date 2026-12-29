@@ -1,0 +1,19 @@
+# Go toolchain image with pre-warmed GOCACHE directories for go-59432,
+# so every oracle call reuses compiled standard library and packages.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-go:cache-59432 \
+#     -f docker/Dockerfile.toolchain-go-cache-59432 .
+FROM program-reduction/toolchain-go:2026-new
+USER root
+COPY datasets/go/go-59432/input/seed /results/seed
+RUN set -eux; \
+    cd /results/seed/cmd/star-tex; \
+    GOMAXPROCS=2 GOCACHE=/opt/gocache/go-59432/bad \
+      GOTOOLCHAIN=local GOFLAGS=-mod=mod GOPROXY=off \
+      /opt/go/go1.20.3/bin/go test -count=1 >/tmp/bad.log 2>&1 || true; \
+    GOMAXPROCS=2 GOCACHE=/opt/gocache/go-59432/good \
+      GOTOOLCHAIN=local GOFLAGS=-mod=mod GOPROXY=off \
+      /opt/go/go1.18.10/bin/go test -count=1 >/tmp/good.log 2>&1; \
+    chmod -R a+rwX /opt/gocache; \
+    rm -rf /results/seed
+WORKDIR /results

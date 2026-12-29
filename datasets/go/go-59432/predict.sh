@@ -81,17 +81,22 @@ while [ "$seed" != "/" ] && [ ! -f "$seed/go.mod" ]; do seed=$(dirname "$seed");
 [ -f "$seed/go.mod" ] || exit 1
 seed=$(cd "$seed" && pwd) || exit 1
 [ -d "$seed/cmd/star-tex" ] || exit 1
+cache=/opt/gocache/go-59432
+if [ ! -d "$cache/bad" ] || [ ! -d "$cache/good" ] || [ ! -w "$cache" ]; then
+  echo "go-59432 oracle: missing go build cache" >&2
+  exit 125
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$seed/cmd/star-tex" || exit 1
-timeout 60 env GOMAXPROCS=2 GOCACHE="$tmp/gc1" GOTOOLCHAIN=local GOFLAGS=-mod=mod GOPROXY=off /opt/go/go1.20.3/bin/go test -count=1 -exec "timeout 2" >"$tmp/bad" 2>&1
+timeout 60 env GOMAXPROCS=2 GOCACHE="$cache/bad" GOTOOLCHAIN=local GOFLAGS=-mod=mod GOPROXY=off /opt/go/go1.20.3/bin/go test -count=1 -exec "timeout 2" >"$tmp/bad" 2>&1
 rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq -- "--- FAIL: TestProcess" "$tmp/bad" || exit 1
 grep -Fq -- "--- FAIL: TestProcess/hello.tex" "$tmp/bad" || exit 1
 grep -Fq "could not process TeX document: xtex.pasError(-2)" "$tmp/bad" || exit 1
 grep -Fq "FAIL	star-tex.org/x/tex/cmd/star-tex" "$tmp/bad" || exit 1
-timeout 60 env GOMAXPROCS=2 GOCACHE="$tmp/gc2" GOTOOLCHAIN=local GOFLAGS=-mod=mod GOPROXY=off /opt/go/go1.18.10/bin/go test -count=1 -exec "timeout 2" >"$tmp/good" 2>&1
+timeout 60 env GOMAXPROCS=2 GOCACHE="$cache/good" GOTOOLCHAIN=local GOFLAGS=-mod=mod GOPROXY=off /opt/go/go1.18.10/bin/go test -count=1 -exec "timeout 2" >"$tmp/good" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 grep -Fq "PASS" "$tmp/good" || exit 1
