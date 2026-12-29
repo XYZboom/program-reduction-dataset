@@ -1759,7 +1759,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "e6de55109ba2e398e368270374fade2a748613c8315aad0f303a7d3449dfdc78",
+    "canonical_sha256": "def70bb5127b9adc600831b1fd57ca009533064282774cb452f1161b23e88005",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#162245-typestate-pipeline-reject-valid (producer-side)",
     "upstream_path": "replace9/rust#162245-typestate-pipeline-reject-valid",
@@ -1775,7 +1775,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "e6de55109ba2e398e368270374fade2a748613c8315aad0f303a7d3449dfdc78",
+    "predict.sh": "def70bb5127b9adc600831b1fd57ca009533064282774cb452f1161b23e88005",
     "input/seed/Cargo.lock": "e3bcebb976f64c219b5218ae3b74229ed2d4059681619242682aae72793fc098",
     "input/seed/Cargo.toml": "3bf77b809db2c5d3511bce4053426771ad4038d832596e294f0713a45d69aeab",
     "input/seed/crates/typestate-pipeline-core/Cargo.toml": "0d1dc2c8790a669f91db3dadcee8b4363fef8c0b835b17fff73d3828ef2b04a4",

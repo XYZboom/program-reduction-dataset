@@ -86,9 +86,19 @@ tbad="$cache/bad-target"
 tgood="$cache/good-target"
 bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
 cd "$cand" || exit 1
-# Refresh candidate source mtimes so Cargo recompiles the candidate while
-# reusing dependency artifacts from the prebuilt target directories.
-find . -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
+# Restore the mtime of every file identical to the baked seed and touch only
+# files the candidate actually changed.  This keeps unchanged workspace crates
+# clean in Cargo's incremental fingerprint without rebuilding them.
+pristine=/opt/precache/rust-162245/seed
+[ -d "$pristine" ] || exit 125
+while IFS= read -r f; do
+  rel=${f#./}
+  if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
+    touch -r "$pristine/$rel" "$f"
+  else
+    touch "$f"
+  fi
+done < <(find . -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \))
 timeout 300 env CARGO_TARGET_DIR="$tbad" cargo +1.99.1 test --doc -p typestate-pipeline --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'error[E0433]: too many leading `super` keywords within `crate`' "$bad" || exit 1
