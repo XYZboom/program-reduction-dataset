@@ -111,8 +111,11 @@ kill_tree() {
   for c in $(pgrep -P "$root" 2>/dev/null); do kill_tree "$c"; done
   kill -9 "$root" 2>/dev/null || true
 }
-timeout 30 "$JAVAC_BAD" -J-Duser.language=en -d "$tmp/o8" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
+timeout 30 "$JAVAC_BAD" -J-XX:TieredStopAtLevel=1 -J-Duser.language=en -d "$tmp/o8" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
 p=$!
+# Good compiler is independent of the bad hang monitoring; run concurrently.
+( timeout 30 "$JAVAC_GOOD" -J-XX:TieredStopAtLevel=1 -J-Duser.language=en -d "$tmp/o17" @"$tmp/files" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+good_pid=$!
 found=0
 matches=0
 for i in $(seq 1 20); do
@@ -133,11 +136,13 @@ for i in $(seq 1 20); do
 done
 if [ "$found" -ne 1 ] || ! kill -0 "$p" 2>/dev/null; then
   kill_tree "$p"; wait "$p" 2>/dev/null || true
+  kill "$good_pid" 2>/dev/null || true
+  wait "$good_pid" 2>/dev/null || true
   exit 1
 fi
 kill_tree "$p"; wait "$p" 2>/dev/null || true
-timeout 30 "$JAVAC_GOOD" -J-Duser.language=en -d "$tmp/o17" @"$tmp/files" >"$tmp/good.log" 2>&1
-grc=$?
+wait "$good_pid"
+grc=$(cat "$tmp/good.rc")
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o17" -type f -name '*.class' | grep -q . || exit 1
 exit 0
