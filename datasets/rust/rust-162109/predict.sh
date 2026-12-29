@@ -85,6 +85,25 @@ while [ "$seed" != "/" ] && [ ! -f "$seed/Cargo.toml" ]; do seed=$(dirname "$see
 [ -f "$seed/Cargo.toml" ] || exit 1
 [ -f "$seed/src/lib.rs" ] || exit 1
 [ -d "$here/vendor" ] || exit 1
+restore_mtimes() {
+  local work="$1" pristine="$2" line left rel d n
+  [ -d "$work" ] && [ -d "$pristine" ] || return 0
+  # Bulk-copy pristine timestamps/attributes onto matching candidate paths,
+  # then give files whose content differs (or that are new) a fresh mtime.
+  ( cd "$pristine" && find "$work" -type f -printf '%P\0' | \
+      xargs -0 -r cp -a --attributes-only --parents -t "$work" ) 2>/dev/null || true
+  while IFS= read -r line; do
+    case "$line" in
+      "Files $pristine/"*" and $work/"*" differ")
+        left=${line#Files }; left=${left%% and *}; rel=${left#"$pristine"/}
+        touch "$work/$rel" ;;
+      "Only in $work"*)
+        d=${line#Only in }; d=${d%%: *}; n=${line##*: }
+        [ -f "$d/$n" ] && touch "$d/$n" ;;
+    esac
+  done < <(diff -rq "$pristine" "$work" 2>/dev/null)
+}
+
 cache=/opt/precache/rust-162109
 if [ ! -d "$cache/bad-target" ] || [ ! -d "$cache/good-target" ] || [ ! -w "$cache" ]; then
   echo "rust-162109 oracle: missing cargo target cache" >&2
@@ -98,14 +117,7 @@ trap 'rm -rf "$tmp"' EXIT
 # recorded when the target cache was built, so Cargo reuses prebuilt artifacts.
 pristine=/opt/precache/rust-162109/seed
 [ -d "$pristine" ] || { echo "rust-162109 oracle: missing pristine seed" >&2; exit 125; }
-while IFS= read -r f; do
-  rel=${f#"$seed"/}
-  if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
-    touch -r "$pristine/$rel" "$f"
-  else
-    touch "$f"
-  fi
-done < <(find "$seed" \( -path "$seed/vendor" -o -path "$seed/target" \) -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -print)
+restore_mtimes "$seed" "$pristine"
 
 # bad compiler: must fail with E0282 while compiling valid doctests/tests
 (cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tbad" rustup run 1.99.1 cargo test --offline) >"$tmp/bad" 2>&1

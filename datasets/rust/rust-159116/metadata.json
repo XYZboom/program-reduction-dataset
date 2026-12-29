@@ -181,7 +181,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "f07bc77f60af9dce4498be0762ba14bb993ce67da9d2578b303c653f63ddad87",
+    "canonical_sha256": "52782ac6bfbe070e47ce7b0ee33040b04061f184fd893b67b3aab430e46cf365",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#159116-embed-collections-exec-crash (producer-side)",
     "upstream_path": "replace9/rust#159116-embed-collections-exec-crash",
@@ -197,7 +197,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "f07bc77f60af9dce4498be0762ba14bb993ce67da9d2578b303c653f63ddad87",
+    "predict.sh": "52782ac6bfbe070e47ce7b0ee33040b04061f184fd893b67b3aab430e46cf365",
     "input/seed/Cargo.lock": "7426388409056206ff5901ae8649988881e97d2c48e88b81d2114b78db8f0e64",
     "input/seed/Cargo.toml": "11822a713a74855f64186ec1fa583cf6c3696e86b98a7feb4d79e402fc03f7bb",
     "input/seed/avl/Cargo.toml": "e85e1d4e0b8430da5cf5f151aecfcd5dfc5e67ee86a67b821ad5303f98539a46",

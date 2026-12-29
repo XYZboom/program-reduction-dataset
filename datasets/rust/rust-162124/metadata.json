@@ -51,7 +51,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "d598ef178c3a90d7da970b61950400cb4238c96b3a6fd90e9093e3eb9f21ff1e",
+    "canonical_sha256": "6bc3bb1cca94a0ca3ae2b86cdb9185ec91dd6ea200f463b165f9cf947ec467b3",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#162124-extended-notify-exec-crash (producer-side)",
     "upstream_path": "replace9/rust#162124-extended-notify-exec-crash",
@@ -67,7 +67,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "d598ef178c3a90d7da970b61950400cb4238c96b3a6fd90e9093e3eb9f21ff1e",
+    "predict.sh": "6bc3bb1cca94a0ca3ae2b86cdb9185ec91dd6ea200f463b165f9cf947ec467b3",
     "input/seed/Cargo.lock": "dd58dec873d9b45768b36e582fb03d3f5ffed5728d205f79b19159fc959dd076",
     "input/seed/Cargo.toml": "1877a86abbfefa6cedecfec5427b0326115d6c73af43ea414a80da56293b91c3",
     "input/seed/src/lib.rs": "7d1b6ce523794cb15bca9d03af9b1a7f97b6c232fc64c8b3ec4484c56de153d3",

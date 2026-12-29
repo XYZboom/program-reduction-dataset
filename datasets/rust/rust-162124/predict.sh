@@ -79,6 +79,25 @@ tmp=$(mktemp -d) || exit 1
 bad="$tmp/bad"; good="$tmp/good"
 trap 'rm -rf "$tmp"' EXIT
 
+restore_mtimes() {
+  local work="$1" pristine="$2" line left rel d n
+  [ -d "$work" ] && [ -d "$pristine" ] || return 0
+  # Bulk-copy pristine timestamps/attributes onto matching candidate paths,
+  # then give files whose content differs (or that are new) a fresh mtime.
+  ( cd "$pristine" && find "$work" -type f -printf '%P\0' | \
+      xargs -0 -r cp -a --attributes-only --parents -t "$work" ) 2>/dev/null || true
+  while IFS= read -r line; do
+    case "$line" in
+      "Files $pristine/"*" and $work/"*" differ")
+        left=${line#Files }; left=${left%% and *}; rel=${left#"$pristine"/}
+        touch "$work/$rel" ;;
+      "Only in $work"*)
+        d=${line#Only in }; d=${d%%: *}; n=${line##*: }
+        [ -f "$d/$n" ] && touch "$d/$n" ;;
+    esac
+  done < <(diff -rq "$pristine" "$work" 2>/dev/null)
+}
+
 cache=/opt/precache/rust-162124
 if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
   work="$cache/project"
@@ -86,14 +105,7 @@ if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ];
   cp -a "$cand" "$work" || exit 1
   pristine="$cache/seed"
   [ -d "$pristine" ] || exit 125
-  while IFS= read -r f; do
-    rel=${f#"$work"/}
-    if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
-      touch -r "$pristine/$rel" "$f"
-    else
-      touch "$f"
-    fi
-  done < <(find "$work" \( -path "$work/vendor" -o -path "$work/target" \) -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -print)
+  restore_mtimes "$work" "$pristine"
   tbad="$cache/bad-target"
   tgood="$cache/good-target"
 else

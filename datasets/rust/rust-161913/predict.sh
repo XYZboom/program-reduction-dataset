@@ -77,6 +77,25 @@ cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
 cand=$(readlink -f "$cand") || exit 1
 bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
+restore_mtimes() {
+  local work="$1" pristine="$2" line left rel d n
+  [ -d "$work" ] && [ -d "$pristine" ] || return 0
+  # Bulk-copy pristine timestamps/attributes onto matching candidate paths,
+  # then give files whose content differs (or that are new) a fresh mtime.
+  ( cd "$pristine" && find "$work" -type f -printf '%P\0' | \
+      xargs -0 -r cp -a --attributes-only --parents -t "$work" ) 2>/dev/null || true
+  while IFS= read -r line; do
+    case "$line" in
+      "Files $pristine/"*" and $work/"*" differ")
+        left=${line#Files }; left=${left%% and *}; rel=${left#"$pristine"/}
+        touch "$work/$rel" ;;
+      "Only in $work"*)
+        d=${line#Only in }; d=${d%%: *}; n=${line##*: }
+        [ -f "$d/$n" ] && touch "$d/$n" ;;
+    esac
+  done < <(diff -rq "$pristine" "$work" 2>/dev/null)
+}
+
 cache=/opt/precache/rust-161913
 if [ ! -d "$cache/bad-target" ] || [ ! -d "$cache/good-target" ] || [ ! -w "$cache" ]; then
   echo "rust-161913 oracle: missing cargo target cache" >&2
@@ -91,14 +110,7 @@ rm -rf "$work" || exit 1
 cp -a "$cand" "$work" || exit 1
 # Only changed files get a fresh mtime; unchanged files keep the pristine mtime
 # recorded when the target cache was built, so Cargo reuses prebuilt artifacts.
-while IFS= read -r f; do
-  rel=${f#"$work"/}
-  if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
-    touch -r "$pristine/$rel" "$f"
-  else
-    touch "$f"
-  fi
-done < <(find "$work" \( -path "$work/vendor" -o -path "$work/target" \) -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -print)
+restore_mtimes "$work" "$pristine"
 cd "$work" || exit 1
 timeout 300 env CARGO_TARGET_DIR="$tbad" cargo +1.99.1 check --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi

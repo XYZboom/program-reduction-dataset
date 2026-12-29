@@ -273,7 +273,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8fea0c0359bbcf438781d2355f4350a74d5332bb1d931adb6298145dc376a0ea",
+    "canonical_sha256": "bf62e0b13bd69422be00836b22dd1d0b0e299d666573f2cfb14da9a39f140352",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#161913-primitive-reject-valid (producer-side)",
     "upstream_path": "replace9/rust#161913-primitive-reject-valid",
@@ -289,7 +289,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "8fea0c0359bbcf438781d2355f4350a74d5332bb1d931adb6298145dc376a0ea",
+    "predict.sh": "bf62e0b13bd69422be00836b22dd1d0b0e299d666573f2cfb14da9a39f140352",
     "input/seed/Cargo.lock": "fde6d769c51968c22baa5168624709eab93b3022f03c1ca3038e75e115dee17c",
     "input/seed/Cargo.toml": "9bfba0ffb7d511e421d4a7b64ae4a33f0b950edfb4c25335a50f26a2e1cde96f",
     "input/seed/src/analysis/assume.rs": "1ad80165bb78223b992f66ed0e2b49b6abe99764cb4580bc5db1ce7a1d56f65a",

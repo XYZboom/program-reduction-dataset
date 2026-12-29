@@ -1608,7 +1608,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8dd905c202b2ccdde731e8011a65a3df0ee169efbe7476aef3baa097f57f50e5",
+    "canonical_sha256": "5a5afd0247891b5c083a54ab2a8dc01c40b79ba5077240f86f1d285581af517a",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#162109-lazy-transducer (producer-side)",
     "upstream_path": "rust#162109-lazy-transducer",
@@ -1624,7 +1624,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "8dd905c202b2ccdde731e8011a65a3df0ee169efbe7476aef3baa097f57f50e5",
+    "predict.sh": "5a5afd0247891b5c083a54ab2a8dc01c40b79ba5077240f86f1d285581af517a",
     "input/seed/.cargo/config.toml": "b67476bece014d48f7abb395da0db7a4c87762ebef0479dd2eef7f656f24dc78",
     "input/seed/Cargo.lock": "54ea1164a1d59ff6c5acc092b4f09f113f52035cf616a061764daee50eefb4ed",
     "input/seed/Cargo.toml": "73e70754882596e2a1c8fbb4319bdae8cdb60f1c99f40431ebd6c7f3cf4ad46e",
