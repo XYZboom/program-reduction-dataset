@@ -240,7 +240,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8eca54adf42cbce3b2acc6c4d3d2163d26e5aad7f8aecc8b2722601463b1cd92",
+    "canonical_sha256": "25db2f3c4ecbd8fbd2792cd72bb511231132a17b5bb30ac2014505cc470b5f66",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#166566-vla-lang-wrong-code (producer-side)",
     "upstream_path": "replace9/rust#166566-vla-lang-wrong-code",
@@ -256,7 +256,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "8eca54adf42cbce3b2acc6c4d3d2163d26e5aad7f8aecc8b2722601463b1cd92",
+    "predict.sh": "25db2f3c4ecbd8fbd2792cd72bb511231132a17b5bb30ac2014505cc470b5f66",
     "input/seed/Cargo.lock": "28149c58e306a0f913c4f1499bd4c67c27e7ab192b4a9e62f8116aa9356889de",
     "input/seed/Cargo.toml": "6f423ca1bb9fe3f58138316354b7dfba78a0101fff53b18ea0aaac5b35cf8e29",
     "input/seed/data/headtable.vla": "b3529b402f661741ee2fe4da9d973a282c93a2014625c312ce2d702f2aabea2b",

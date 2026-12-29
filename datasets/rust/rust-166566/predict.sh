@@ -78,6 +78,7 @@ cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
 tmp=$(mktemp -d) || exit 1
 bad="$tmp/bad"; good="$tmp/good"
+bad_run="$tmp/bad.run"; good_run="$tmp/good.run"
 trap 'rm -rf "$tmp"' EXIT
 
 cache=/opt/precache/rust-166566
@@ -94,13 +95,23 @@ else
   tgood="$tmp/tgood"
 fi
 cd "$work" || exit 1
-timeout 600 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-11-25 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$bad" 2>&1; rc=$?
+# Compile separately from execution so a candidate whose test loops does not
+# consume the full compile timeout.
+timeout 300 env CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-11-25 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square --no-run >"$bad" 2>&1; rc=$?
+if [ "$rc" -ne 0 ]; then exit 1; fi
+exe=$(sed -n 's/.*Executable .*(\(.*\))/\1/p' "$bad" | tail -1)
+if [ -z "$exe" ] || [ ! -x "$exe" ]; then exit 1; fi
+timeout 2 "$exe" a_walk_over_a_table_costs_its_rows_not_their_square --nocapture >"$bad_run" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Eq 'the table generator: [0-9,]+ rows made [0-9,]+ allocations, more than [0-9,]+ a row' "$bad" || exit 1
-grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... FAILED' "$bad" || exit 1
-timeout 600 env CARGO_TARGET_DIR="$tgood" cargo +nightly-2026-12-01 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square -- --nocapture >"$good" 2>&1; rc2=$?
+grep -Eq 'the table generator: [0-9,]+ rows made [0-9,]+ allocations, more than [0-9,]+ a row' "$bad_run" || exit 1
+grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... FAILED' "$bad_run" || exit 1
+timeout 300 env CARGO_TARGET_DIR="$tgood" cargo +nightly-2026-12-01 test --offline --test walks a_walk_over_a_table_costs_its_rows_not_their_square --no-run >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... ok' "$good" || exit 1
+exe=$(sed -n 's/.*Executable .*(\(.*\))/\1/p' "$good" | tail -1)
+if [ -z "$exe" ] || [ ! -x "$exe" ]; then exit 1; fi
+timeout 2 "$exe" a_walk_over_a_table_costs_its_rows_not_their_square --nocapture >"$good_run" 2>&1; rc2=$?
+if [ "$rc2" -ne 0 ]; then exit 1; fi
+grep -Fq 'test a_walk_over_a_table_costs_its_rows_not_their_square ... ok' "$good_run" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed
