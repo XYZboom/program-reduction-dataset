@@ -144,7 +144,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "72334104aef4c7d038cab8fb68edb151c8acfdbc1c76e177bcd4d912344a57dc",
+    "canonical_sha256": "4806eb750fea274f968363bb78d62603bd87813d84b3828e932f39def729ba23",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#159894 (producer-side)",
     "upstream_path": "rust#159894",
@@ -160,7 +160,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "72334104aef4c7d038cab8fb68edb151c8acfdbc1c76e177bcd4d912344a57dc",
+    "predict.sh": "4806eb750fea274f968363bb78d62603bd87813d84b3828e932f39def729ba23",
     "input/seed/Cargo.lock": "a6c87390cc2a3554b6bd66b90b7ec77f71d4e989d86177a961fb61f876d7acd8",
     "input/seed/Cargo.toml": "21463bf53d8b8505eb7a48a11c92b7bb04771f4cf4ab71b9f79ca85d0f447197",
     "input/seed/build.rs": "8bb1b56df2c231f086314c0e61fa995594b221a4c8b67c1bab2d743bc8e2957c",

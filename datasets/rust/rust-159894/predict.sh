@@ -86,25 +86,22 @@ seed=$(cd "$seed" && pwd) || exit 1
 [ -f "$seed/src/lib.rs" ] || exit 1
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/src"
-printf 'pub fn f() {}\n' > "$tmp/src/lib.rs"
-cat > "$tmp/Cargo.toml" <<EOF
-[package]
-name = "cand159894"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-heapless = { path = "$seed" }
-EOF
-cd "$tmp"
-timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$tmp/t1" cargo +nightly-2026-07-25 check --offline >"$tmp/bad" 2>&1
+cache=/opt/precache/rust-159894
+if [ ! -d "$cache/project" ] || [ ! -d "$cache/bad-target" ] || [ ! -d "$cache/good-target" ] || [ ! -w "$cache" ]; then
+  echo "rust-159894 oracle: missing cargo target cache" >&2
+  exit 125
+fi
+rm -rf "$cache/heapless" || exit 1
+cp -a "$seed" "$cache/heapless" || exit 1
+find "$cache/heapless" -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
+cd "$cache/project" || exit 1
+timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$cache/bad-target" cargo +nightly-2026-07-25 check --offline >"$tmp/bad" 2>&1
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
 grep -Fq "rustc_infer/src/infer/context.rs" "$tmp/bad" || exit 1
 grep -Fq 'called `Result::unwrap_err()` on an `Ok` value' "$tmp/bad" || exit 1
 grep -Fq "error: internal compiler error: OpaqueTypeStorage" "$tmp/bad" || exit 1
-timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$tmp/t2" cargo +nightly-2026-07-31 check --offline >"$tmp/good" 2>&1
+timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$cache/good-target" cargo +nightly-2026-07-31 check --offline >"$tmp/good" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 if grep -Fq "internal compiler error" "$tmp/good"; then exit 1; fi

@@ -1,0 +1,20 @@
+# Rust toolchain image with precompiled next-solver check target caches for
+# rust-159894.  Fixed project path and heapless candidate copy at
+# /opt/precache/rust-159894/heapless keep Cargo fingerprints reusable.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-rustc-compilers:cache-159894 \
+#     -f docker/Dockerfile.toolchain-rustc-compilers-cache-159894 .
+FROM program-reduction/toolchain-rustc-compilers:2026-new
+USER root
+COPY datasets/rust/rust-159894/input/seed /opt/precache/rust-159894/heapless
+RUN set -eux; \
+    mkdir -p /opt/precache/rust-159894/project/src; \
+    cd /opt/precache/rust-159894/project; \
+    printf 'pub fn f() {}\n' > src/lib.rs; \
+    printf '[package]\nname = "cand159894"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nheapless = { path = "../heapless" }\n' > Cargo.toml; \
+    RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR=/opt/precache/rust-159894/bad-target \
+      cargo +nightly-2026-07-25 check --offline || true; \
+    RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR=/opt/precache/rust-159894/good-target \
+      cargo +nightly-2026-07-31 check --offline; \
+    chmod -R a+rwX /opt/precache/rust-159894
+WORKDIR /results
