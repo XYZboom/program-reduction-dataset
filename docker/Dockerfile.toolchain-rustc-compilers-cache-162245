@@ -1,17 +1,19 @@
-# Rust toolchain image with precompiled cargo doc-test target caches for rust-162245,
-# so every oracle call reuses dependency artifacts instead of rebuilding them.
+# Rust toolchain image with precompiled cargo doc-test target caches for rust-162245.
+# The project and its cargo target caches are built at /results/seed, the same
+# path used by the oracle at run time, so Cargo fingerprints stay valid.
 # Build (context = dataset root):
 #   docker build -t program-reduction/toolchain-rustc-compilers:cache-162245 \
 #     -f docker/Dockerfile.toolchain-rustc-compilers-cache-162245 .
 FROM program-reduction/toolchain-rustc-compilers:replace9
 USER root
-COPY datasets/rust/rust-162245/input/seed /tmp/rust-162245
+COPY datasets/rust/rust-162245/input/seed /results/seed
+COPY datasets/rust/rust-162245/input/seed /opt/precache/rust-162245/seed
 RUN set -eux; \
-    cd /tmp/rust-162245; \
+    cd /results/seed; \
     CARGO_TARGET_DIR=/opt/precache/rust-162245/bad-target \
       cargo +1.99.1 test --doc -p typestate-pipeline --offline || true; \
     CARGO_TARGET_DIR=/opt/precache/rust-162245/good-target \
       cargo +1.94.1 test --doc -p typestate-pipeline --offline; \
     chmod -R a+rwX /opt/precache; \
-    rm -rf /tmp/rust-162245
+    rm -rf /results/seed
 WORKDIR /results
