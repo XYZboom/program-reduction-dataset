@@ -76,13 +76,24 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd)
 cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/Cargo.toml" ]; then exit 1; fi
-cd "$cand" || exit 1
+cand=$(readlink -f "$cand") || exit 1
+cache=/opt/precache/rust-162245
+if [ ! -d "$cache/bad-target" ] || [ ! -d "$cache/good-target" ] || [ ! -w "$cache" ]; then
+  echo "rust-162245 oracle: missing cargo target cache" >&2
+  exit 125
+fi
+tbad="$cache/bad-target"
+tgood="$cache/good-target"
 bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 300 cargo +1.99.1 test --doc -p typestate-pipeline --offline >"$bad" 2>&1; rc=$?
+cd "$cand" || exit 1
+# Refresh candidate source mtimes so Cargo recompiles the candidate while
+# reusing dependency artifacts from the prebuilt target directories.
+find . -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
+timeout 300 env CARGO_TARGET_DIR="$tbad" cargo +1.99.1 test --doc -p typestate-pipeline --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'error[E0433]: too many leading `super` keywords within `crate`' "$bad" || exit 1
 grep -Fq 'error[E0752]: `main` function is not allowed to be `async`' "$bad" || exit 1
-timeout 300 cargo +1.94.1 test --doc -p typestate-pipeline --offline >"$good" 2>&1; rc2=$?
+timeout 300 env CARGO_TARGET_DIR="$tgood" cargo +1.94.1 test --doc -p typestate-pipeline --offline >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
 grep -Fq 'test result: ok' "$good" || exit 1
 if grep -Fq 'FAILED' "$good"; then exit 1; fi
