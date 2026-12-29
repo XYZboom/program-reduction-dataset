@@ -120,13 +120,13 @@ BADK="$(findk 1.0.3)"
 GOODK="$(findk 1.9.24)"
 [ -f "$BADK" ] || exit 1
 [ -f "$GOODK" ] || exit 1
-JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 JAVA_OPTS="-Xmx1g" \
+JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 JAVA_OPTS="-Xmx1g -XX:TieredStopAtLevel=1" \
   timeout 120 bash "$BADK" -cp "$CP" "${FILES[@]}" -d "$TMP/bad.jar" >"$TMP/bad.log" 2>&1
 BAD_RC=$?
 [ "$BAD_RC" -ne 0 ] || exit 1
 grep -Fq "resolveToInstruction: incorrect index" "$TMP/bad.log" || exit 1
 grep -Fq "PseudocodeImpl" "$TMP/bad.log" || exit 1
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx1g" \
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 JAVA_OPTS="-Xmx1g -XX:TieredStopAtLevel=1" \
   timeout 180 bash "$GOODK" -cp "$CP" "${FILES[@]}" -d "$TMP/good.jar" >"$TMP/good.log" 2>&1
 GOOD_RC=$?
 [ "$GOOD_RC" -ne 124 ] || exit 1

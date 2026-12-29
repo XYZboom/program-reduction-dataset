@@ -391,7 +391,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "38dae85b3c9988c82578f25af6ac2e8843c34e9e40308796666a091dab5d9bf1",
+    "canonical_sha256": "c4336e2d3e87e49fa9edf9e9956c285377bef80bad19d92baac91b28a8e1afcd",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for KT-13555 (producer-side)",
     "upstream_path": "KT-13555",
@@ -407,7 +407,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "38dae85b3c9988c82578f25af6ac2e8843c34e9e40308796666a091dab5d9bf1",
+    "predict.sh": "c4336e2d3e87e49fa9edf9e9956c285377bef80bad19d92baac91b28a8e1afcd",
     "input/seed/lib/annotations-12.0.jar": "f8ab13b14be080fe2f617f90e55599760e4a1b4deeea5c595df63d0d6375ed6d",
     "input/seed/lib/asm-all-5.0.4.jar": "f2f3a7e41674226013ba35dc6bdcb39c2cf6bf0baf7d367b94d8b91846136446",
     "input/seed/lib/cli-parser-1.1.2.jar": "0669a2524fb9be33c389a9aef22d0fe8fced6e81b995945084937aff54f62c36",
