@@ -243,6 +243,20 @@ cd datasets/xml/xml-071d221-1
 datasets/clang/clang-22382/predict.sh datasets/clang/clang-22382/input/small.c   # 期望 exit 0
 ```
 
+### 快速冒烟测试
+
+`smoke_test.py` 用于在做缩减实验前快速检查本机环境是否完整。在仓库根目录运行：
+
+```bash
+python3 smoke_test.py                 # 约 10 秒：metadata、镜像、四个代表性 seed
+python3 smoke_test.py --no-run        # 只检查 metadata 与镜像是否存在
+python3 smoke_test.py --hashes        # 同时校验 metadata 中记录的全部 sha256
+python3 smoke_test.py --all           # 检查所有条目的 seed（较慢）
+python3 smoke_test.py rust/rust-164141
+```
+
+默认 seed 检查从每个工具链环境（C/C++、JVM、Go、Rust）选一个代表性条目；全部通过才返回 0。
+
 ### 环境变量
 
 | 变量 | 默认 | 含义 |

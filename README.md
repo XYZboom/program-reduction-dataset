@@ -11,10 +11,12 @@ drive it.
 
 ## What this repository contains
 
-Exactly two things, both of them needed by a **user** of the dataset:
+Things a **user** of the dataset needs:
 
 1. **Build (user side)** — the recipe for the oracle images: `docker/`.
 2. **Use (user side)** — the entries and their judging script: `datasets/`.
+3. **Check (user side)** — `smoke_test.py`: a quick check that the local Docker
+   images and a representative entry of each toolchain run.
 
 Nothing that only the *dataset producer* needs lives here. A checkout of this
 repository is therefore exactly what a user needs, with no build-time
@@ -23,6 +25,7 @@ leftovers.
 ## Layout
 
 ```
+smoke_test.py                  quick infrastructure smoke test (see below)
 docker/                        build recipes for the oracle images
   Dockerfile.base              the shared build base of the toolchains
   Dockerfile.runtime           the run-time base of the oracle images
@@ -269,6 +272,22 @@ datasets/kotlin/kotlin-74147/predict.sh datasets/kotlin/kotlin-74147/input/progr
 
 Several `predict.sh` processes of the same entry may run at the same time: the
 candidate directories are unique across processes, not only within one call.
+
+### Quick smoke test
+
+`smoke_test.py` checks that the local setup is complete before a reduction
+run. From the repository root:
+
+```bash
+python3 smoke_test.py                 # about 10s: metadata, images, four seeds
+python3 smoke_test.py --no-run        # metadata and image presence only
+python3 smoke_test.py --hashes        # also verify every recorded sha256
+python3 smoke_test.py --all           # seed-check all entries (slower)
+python3 smoke_test.py rust/rust-164141
+```
+
+The default seed check picks one representative entry per toolchain environment
+(C/C++, JVM, Go, Rust). It exits 0 only when every check passes.
 
 ### Environment variables
 
