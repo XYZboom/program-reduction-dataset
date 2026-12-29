@@ -84,7 +84,6 @@ if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ];
   work="$cache/project"
   rm -rf "$work" || exit 1
   cp -a "$cand" "$work" || exit 1
-  find "$work" -path "$work/vendor" -prune -o -type f -name '*.rs' -exec touch {} +
   tbad="$cache/bad-target"
   tgood="$cache/good-target"
 else
@@ -104,6 +103,19 @@ awk '
 !skip { print }
 ' "$work/Cargo.toml" > "$work/Cargo.toml.trim" || exit 1
 mv "$work/Cargo.toml.trim" "$work/Cargo.toml" || exit 1
+
+if [ "$work" = "$cache/project" ]; then
+  pristine="$cache/seed"
+  [ -d "$pristine" ] || exit 125
+  while IFS= read -r f; do
+    rel=${f#"$work"/}
+    if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
+      touch -r "$pristine/$rel" "$f"
+    else
+      touch "$f"
+    fi
+  done < <(find "$work" \( -path "$work/vendor" -o -path "$work/target" \) -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -print)
+fi
 
 test_name=xlsb_updater::tests::stream_replace_then_save_streaming
 ( cd "$work" && timeout 120 env CARGO_TARGET_DIR="$tbad" \

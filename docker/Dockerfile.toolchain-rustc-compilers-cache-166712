@@ -1,0 +1,23 @@
+# Rust toolchain image with precompiled release test target caches for rust-166712.
+# Keeps a pristine stripped-Cargo.toml seed at /opt/precache/rust-166712/seed
+# so the oracle restores unchanged-file mtimes and reuses the test binaries.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-rustc-compilers:cache-166712 \
+#     -f docker/Dockerfile.toolchain-rustc-compilers-cache-166712 .
+FROM program-reduction/toolchain-rustc-compilers:replace9
+USER root
+COPY datasets/rust/rust-166712/input/seed /opt/precache/rust-166712/project
+RUN set -eux; \
+    cd /opt/precache/rust-166712/project; \
+    awk '/^\[dev-dependencies/ { skip=1; next } /^\[/ { skip=0 } !skip { print }' \
+      Cargo.toml > Cargo.toml.trim; \
+    mv Cargo.toml.trim Cargo.toml; \
+    cp -a /opt/precache/rust-166712/project /opt/precache/rust-166712/seed; \
+    CARGO_TARGET_DIR=/opt/precache/rust-166712/bad-target \
+      cargo +nightly-2026-11-25 test --release --offline --lib \
+        xlsb_updater::tests::stream_replace_then_save_streaming --no-run; \
+    CARGO_TARGET_DIR=/opt/precache/rust-166712/good-target \
+      cargo +1.99.1 test --release --offline --lib \
+        xlsb_updater::tests::stream_replace_then_save_streaming --no-run; \
+    chmod -R a+rwX /opt/precache
+WORKDIR /results
