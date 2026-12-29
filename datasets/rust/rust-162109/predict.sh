@@ -86,18 +86,28 @@ while [ "$seed" != "/" ] && [ ! -f "$seed/Cargo.toml" ]; do seed=$(dirname "$see
 [ -f "$seed/Cargo.toml" ] || exit 1
 [ -f "$seed/src/lib.rs" ] || exit 1
 [ -d "$here/vendor" ] || exit 1
+cache=/opt/precache/rust-162109
+if [ ! -d "$cache/bad-target" ] || [ ! -d "$cache/good-target" ] || [ ! -w "$cache" ]; then
+  echo "rust-162109 oracle: missing cargo target cache" >&2
+  exit 125
+fi
+tbad="$cache/bad-target"
+tgood="$cache/good-target"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Refresh candidate source mtimes so Cargo recompiles the candidate while
+# reusing dependency artifacts from the prebuilt target directories.
+find "$seed" -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
 
 # bad compiler: must fail with E0282 while compiling valid doctests/tests
-(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tmp/t1" rustup run 1.99.1 cargo test --offline) >"$tmp/bad" 2>&1
+(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tbad" rustup run 1.99.1 cargo test --offline) >"$tmp/bad" 2>&1
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
 grep -Fq 'error[E0282]: type annotations needed' "$tmp/bad" || exit 1
 grep -Fq 'test result: FAILED' "$tmp/bad" || exit 1
 
 # good compiler: accepts and passes all tests
-(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tmp/t2" rustup run nightly-2026-12-01 cargo test --offline) >"$tmp/good" 2>&1
+(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tgood" rustup run nightly-2026-12-01 cargo test --offline) >"$tmp/good" 2>&1
 rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 grep -Fq 'test result: ok' "$tmp/good" || exit 1

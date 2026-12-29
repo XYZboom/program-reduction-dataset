@@ -1,0 +1,21 @@
+# Rust toolchain image with precompiled cargo test target caches for rust-162109,
+# so every oracle call reuses dependency artifacts instead of rebuilding them.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-rustc-compilers:cache-162109 \
+#     -f docker/Dockerfile.toolchain-rustc-compilers-cache-162109 .
+FROM program-reduction/toolchain-rustc-compilers:latest
+USER root
+# The project's .cargo/config.toml resolves vendor as ../vendor; prebuild at
+# the same /results/seed path that the oracle uses at run time so Cargo's
+# fingerprints for the vendored dependencies remain valid.
+COPY datasets/rust/rust-162109/input/seed /results/seed
+COPY datasets/rust/rust-162109/input/vendor /results/vendor
+RUN set -eux; \
+    cd /results/seed; \
+    CARGO_TARGET_DIR=/opt/precache/rust-162109/bad-target \
+      cargo +1.99.1 test --offline || true; \
+    CARGO_TARGET_DIR=/opt/precache/rust-162109/good-target \
+      cargo +nightly-2026-12-01 test --offline; \
+    chmod -R a+rwX /opt/precache; \
+    rm -rf /results/seed /results/vendor
+WORKDIR /results
