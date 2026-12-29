@@ -85,11 +85,22 @@ if [ ! -d "$cache/bad-target" ] || [ ! -d "$cache/good-target" ] || [ ! -w "$cac
 fi
 tbad="$cache/bad-target"
 tgood="$cache/good-target"
-cd "$cand" || exit 1
-# Candidate sources can carry older mtimes than the baked target caches;
-# refresh them so Cargo recompiles the candidate while reusing dependency
-# artifacts from the prebuilt target directories.
-find . -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
+work="$cache/project"
+pristine="$cache/seed"
+[ -d "$pristine" ] || { echo "rust-164141 oracle: missing pristine seed" >&2; exit 125; }
+rm -rf "$work" || exit 1
+cp -a "$cand" "$work" || exit 1
+# Only changed files get a fresh mtime; unchanged files keep the pristine mtime
+# recorded when the target cache was built, so Cargo reuses prebuilt artifacts.
+while IFS= read -r f; do
+  rel=${f#"$work"/}
+  if [ -f "$pristine/$rel" ] && cmp -s "$f" "$pristine/$rel"; then
+    touch -r "$pristine/$rel" "$f"
+  else
+    touch "$f"
+  fi
+done < <(find "$work" \( -path "$work/vendor" -o -path "$work/target" \) -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -print)
+cd "$work" || exit 1
 timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-10-14 test --offline >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'test_get_best_hand ... FAILED' "$bad" || exit 1
