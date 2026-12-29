@@ -74,35 +74,16 @@ run_oracle() {
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 F="${1:-$HERE/seed.rs}"
+cache=/opt/precache/rust-160242
+if [ ! -d "$cache/project" ] || [ ! -d "$cache/target" ] || [ ! -w "$cache" ]; then
+  echo "rust-160242 oracle: missing cargo target cache" >&2
+  exit 125
+fi
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/src"
-cp "$F" "$TMP/src/lib.rs"
-cat > "$TMP/Cargo.toml" <<'EOF'
-[package]
-name = "lcp"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-async-channel = "2.5.0"
-codec = "0.0.9"
-embassy-futures = "0.1.2"
-embassy-time = "0.5.1"
-embedded-io-async = "0.7.0"
-heapless = "0.9.3"
-EOF
-mkdir -p "$TMP/.cargo"
-cp "$HERE/Cargo.lock" "$TMP/Cargo.lock" || exit 1
-cp -r "$HERE/vendor" "$TMP/vendor" || exit 1
-cat > "$TMP/.cargo/config" <<'EOF2'
-[source.crates-io]
-replace-with = "vendored-sources"
-
-[source.vendored-sources]
-directory = "vendor"
-EOF2
-( cd "$TMP" && timeout 80 cargo +nightly-2026-08-01 build --offline >"$TMP/log" 2>&1 )
+cp "$(readlink -f "$F")" "$cache/project/src/lib.rs" || exit 1
+touch "$cache/project/src/lib.rs"
+( cd "$cache/project" && timeout 80 env CARGO_TARGET_DIR="$cache/target" cargo +nightly-2026-08-01 build --offline >"$TMP/log" 2>&1 )
 rc=$?
 [ "$rc" -eq 101 ] || exit 1
 grep -Eq 'type parameter .* out of range when instantiating' "$TMP/log" || exit 1

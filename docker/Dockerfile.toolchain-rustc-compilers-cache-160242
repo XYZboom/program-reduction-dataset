@@ -1,0 +1,19 @@
+# Rust toolchain image with a fixed vendored project and precompiled cargo
+# build target cache for rust-160242.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-rustc-compilers:cache-160242 \
+#     -f docker/Dockerfile.toolchain-rustc-compilers-cache-160242 .
+FROM program-reduction/toolchain-rustc-compilers:latest
+USER root
+COPY datasets/rust/rust-160242/input/seed.rs /opt/precache/rust-160242/project/src/lib.rs
+COPY datasets/rust/rust-160242/input/Cargo.lock /opt/precache/rust-160242/project/Cargo.lock
+COPY datasets/rust/rust-160242/input/vendor /opt/precache/rust-160242/project/vendor
+RUN set -eux; \
+    cd /opt/precache/rust-160242/project; \
+    printf '[package]\nname = "lcp"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\nasync-channel = "2.5.0"\ncodec = "0.0.9"\nembassy-futures = "0.1.2"\nembassy-time = "0.5.1"\nembedded-io-async = "0.7.0"\nheapless = "0.9.3"\n' > Cargo.toml; \
+    mkdir -p .cargo; \
+    printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n' > .cargo/config; \
+    CARGO_TARGET_DIR=/opt/precache/rust-160242/target \
+      cargo +nightly-2026-08-01 build --offline || true; \
+    chmod -R a+rwX /opt/precache/rust-160242
+WORKDIR /results
