@@ -5,8 +5,8 @@
   "language": "rust",
   "source_language": "rust",
   "defect_class": "reject-valid",
-  "image": "program-reduction/toolchain-rustc-compilers:replace9",
-  "image_id": "sha256:f660c4b95ab6ae747681b5e5b4827ae44449f81bc2c80d8f824c53dfa6ef8cae",
+  "image": "program-reduction/toolchain-rustc-compilers:cache-161913",
+  "image_id": "sha256:1bbb0079abfb6c6582939dedbace0e2d124425c9b09555f13a3611f6f9876602",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-rustc-compilers",
     "base_image": "ubuntu:24.04",
@@ -274,7 +274,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "c98759e1e56b7e0478576ee49481f29d3a0a91a733c6043850e07727f5501d33",
+    "canonical_sha256": "6d82b4c4364562d7d4f9aea1a9cea54dbfd6d3957eba637e4aa30a600469e079",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#161913-primitive-reject-valid (producer-side)",
     "upstream_path": "replace9/rust#161913-primitive-reject-valid",
@@ -290,7 +290,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "c98759e1e56b7e0478576ee49481f29d3a0a91a733c6043850e07727f5501d33",
+    "predict.sh": "6d82b4c4364562d7d4f9aea1a9cea54dbfd6d3957eba637e4aa30a600469e079",
     "input/seed/Cargo.lock": "fde6d769c51968c22baa5168624709eab93b3022f03c1ca3038e75e115dee17c",
     "input/seed/Cargo.toml": "9bfba0ffb7d511e421d4a7b64ae4a33f0b950edfb4c25335a50f26a2e1cde96f",
     "input/seed/src/analysis/assume.rs": "1ad80165bb78223b992f66ed0e2b49b6abe99764cb4580bc5db1ce7a1d56f65a",

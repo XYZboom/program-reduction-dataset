@@ -1,0 +1,17 @@
+# Rust toolchain image with precompiled cargo check target caches for rust-161913,
+# so every oracle call reuses dependency artifacts instead of rebuilding them.
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-rustc-compilers:cache-161913 \
+#     -f docker/Dockerfile.toolchain-rustc-compilers-cache-161913 .
+FROM program-reduction/toolchain-rustc-compilers:replace9
+USER root
+COPY datasets/rust/rust-161913/input/seed /tmp/rust-161913
+RUN set -eux; \
+    cd /tmp/rust-161913; \
+    CARGO_TARGET_DIR=/opt/precache/rust-161913/bad-target \
+      cargo +1.99.1 check --offline || true; \
+    CARGO_TARGET_DIR=/opt/precache/rust-161913/good-target \
+      cargo +1.94.1 check --offline; \
+    chmod -R a+rwX /opt/precache; \
+    rm -rf /tmp/rust-161913
+WORKDIR /results
