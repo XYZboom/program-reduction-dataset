@@ -4,8 +4,8 @@
   "bug_id": "159894",
   "language": "rust",
   "defect_class": "compiler-ice",
-  "image": "program-reduction/toolchain-rustc-compilers:2026-new",
-  "image_id": "sha256:84b492ca843ed0ddf704bddbb0faa99f27f68668f3801e06cd5e72f8f9f3d1f7",
+  "image": "program-reduction/toolchain-rustc-compilers:cache-159894",
+  "image_id": "sha256:78b8688a53154c3d70b5ec987922db90d277861865b114e67ec7a701ddaf17ed",
   "image_build": {
     "dockerfile": "docker/Dockerfile.toolchain-unknown-rust",
     "base_image": "ubuntu:24.04",
