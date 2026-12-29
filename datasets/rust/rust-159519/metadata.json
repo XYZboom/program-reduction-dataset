@@ -43,7 +43,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "92ad5da62dd758633f4582c2294b7119847324274c2888f179741d81d32d5994",
+    "canonical_sha256": "10ef4c05238af788d15eb24e734b7e5fa0e7d3b4fb0402442d71fcf0b25603e1",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#159519-advent-wrong-code (producer-side)",
     "upstream_path": "replace9/rust#159519-advent-wrong-code",
@@ -59,7 +59,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "92ad5da62dd758633f4582c2294b7119847324274c2888f179741d81d32d5994",
+    "predict.sh": "10ef4c05238af788d15eb24e734b7e5fa0e7d3b4fb0402442d71fcf0b25603e1",
     "input/seed/2022/day13/Cargo.toml": "589dbeffb016a5dc8debdec5fd193dc3bde48804e51413fc19e522facb80dc65",
     "input/seed/2022/day13/src/main.rs": "544b439243c3ac89d9e32a1bcc32454971e029b09d3feb833680cbce6e682aba"
   }

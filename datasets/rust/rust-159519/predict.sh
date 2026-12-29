@@ -78,11 +78,11 @@ cand=${1:-${CFILE:-$here/seed}}
 if [ ! -d "$cand" ] || [ ! -f "$cand/2022/day13/Cargo.toml" ]; then exit 1; fi
 cd "$cand" || exit 1
 bad=$(mktemp); good=$(mktemp); trap 'rm -f "$bad" "$good"' EXIT
-timeout 300 cargo +1.99.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$bad" 2>&1; rc=$?
+timeout 10 cargo +1.99.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$bad" 2>&1; rc=$?
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'assertion failed: PacketPair::new' "$bad" || exit 1
 grep -Fq 'is_sorted()' "$bad" || exit 1
-timeout 300 cargo +1.94.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$good" 2>&1; rc2=$?
+timeout 10 cargo +1.94.1 test --manifest-path 2022/day13/Cargo.toml --offline example_part1 >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
 grep -Fq 'test result: ok' "$good" || exit 1
 exit 0
