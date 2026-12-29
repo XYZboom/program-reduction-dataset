@@ -97,17 +97,20 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cd "$seed/src" || exit 1
 FLAGS=(--target=armv7a-linux-gnueabihf -O1 -I. -Wno-undefined-internal -c settings.cpp)
+# Reference: same source/flags on clang-19 completes quickly; run it
+# concurrently with the 8 s gdb stack inspection of the hung clang-18.
+( LC_ALL=C timeout 30 clang++-19 "${FLAGS[@]}" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+good_pid=$!
 # Bug: clang-18 hangs at -O1 for armv7; inspect live gdb stack after 8s.
 timeout -s INT 8 gdb -q -batch -ex 'set pagination off' -ex 'set confirm off' \
   -ex 'run' -ex 'thread apply all bt 30' -ex kill \
   --args clang++-18 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/stack.log" 2>&1
-grep -q 'Program received signal SIGINT' "$tmp/stack.log" || exit 1
-grep -q 'llvm::SelectionDAGISel' "$tmp/stack.log" || exit 1
-grep -q 'llvm::SelectionDAG' "$tmp/stack.log" || exit 1
-[ ! -s "$tmp/bad.o" ] || exit 1
-# Reference: same source/flags on clang-19 completes quickly.
-LC_ALL=C timeout 30 clang++-19 "${FLAGS[@]}" -o "$tmp/good.o" >"$tmp/good.log" 2>&1
-rc=$?
+grep -q 'Program received signal SIGINT' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+grep -q 'llvm::SelectionDAGISel' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+grep -q 'llvm::SelectionDAG' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+[ ! -s "$tmp/bad.o" ] || { wait "$good_pid" 2>/dev/null; exit 1; }
+wait "$good_pid"
+rc=$(cat "$tmp/good.rc")
 [ "$rc" -eq 0 ] || exit 1
 [ -s "$tmp/good.o" ] || exit 1
 # Reference: same compiler at -O0 completes quickly.
