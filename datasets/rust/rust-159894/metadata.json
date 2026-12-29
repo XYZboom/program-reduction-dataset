@@ -58,7 +58,6 @@
       "input/seed/src/vec/mod.rs",
       "input/seed/suppressions.txt"
     ],
-    "primary": "input/seed/src/lib.rs",
     "sha256": {
       "input/seed/Cargo.lock": "a6c87390cc2a3554b6bd66b90b7ec77f71d4e989d86177a961fb61f876d7acd8",
       "input/seed/Cargo.toml": "21463bf53d8b8505eb7a48a11c92b7bb04771f4cf4ab71b9f79ca85d0f447197",
@@ -97,7 +96,7 @@
       "input/seed/src/vec/mod.rs": "31ca793f0f60d81cce99302e4d305dfc41abea4a945fdb408717e7966e0281c4",
       "input/seed/suppressions.txt": "531ca2293c65b2ced87e2ffff06abce49c60cceeb1a0c1fc4c551e816528a34a"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/build.rs",
       "input/seed/src/binary_heap.rs",
@@ -144,7 +143,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "4806eb750fea274f968363bb78d62603bd87813d84b3828e932f39def729ba23",
+    "canonical_sha256": "bce11eb306628bc45e1375152d06e52f7d285145989a803e4db9d444be8cd68c",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#159894 (producer-side)",
     "upstream_path": "rust#159894",
@@ -160,7 +159,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "4806eb750fea274f968363bb78d62603bd87813d84b3828e932f39def729ba23",
+    "predict.sh": "bce11eb306628bc45e1375152d06e52f7d285145989a803e4db9d444be8cd68c",
     "input/seed/Cargo.lock": "a6c87390cc2a3554b6bd66b90b7ec77f71d4e989d86177a961fb61f876d7acd8",
     "input/seed/Cargo.toml": "21463bf53d8b8505eb7a48a11c92b7bb04771f4cf4ab71b9f79ca85d0f447197",
     "input/seed/build.rs": "8bb1b56df2c231f086314c0e61fa995594b221a4c8b67c1bab2d743bc8e2957c",

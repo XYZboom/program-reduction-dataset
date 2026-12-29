@@ -245,7 +245,6 @@
       "input/seed/res/values/strings.xml",
       "input/seed/res/values/styles.xml"
     ],
-    "primary": "input/seed/java/com/github/hborders/heathcast/fragments/PodcastListFragment.java",
     "sha256": {
       "input/seed/java/com/github/hborders/heathcast/fragments/PodcastListFragment.java": "ac98a261f93a50115f6299a0a307e99c76c1fed337be487e63b3722362c830a0",
       "input/deps/activity-1.0.0.jar": "13522a68c7a8a1acc1761e4f22d2647f510bd8a91f0694c1bbe73782c745c584",
@@ -470,7 +469,7 @@
       "input/seed/res/values/strings.xml": "775790f7e372b3a5c309006b4997c28586aeba88625620356ad34f08cbc63d5b",
       "input/seed/res/values/styles.xml": "7be528fd4393a20bcedf1cf478bc5308d5919bd98f5abc853cd89b7f8758dcd9"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.primary names the file a candidate replaces, the other input files are its support siblings",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/java/com/github/hborders/heathcast/fragments/PodcastListFragment.java"
     ],
@@ -703,7 +702,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "29179b4a68c21a7e2cec2f36d3da7a94215f58f40addaa808073fb7185a024a0",
+    "canonical_sha256": "05586b78a7c51271a114a8f24b0ce5b56791c5eb693a915d81118463450c7430",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace11/JDK-8242022 (producer-side)",
     "upstream_path": "replace11/JDK-8242022",
@@ -719,7 +718,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "29179b4a68c21a7e2cec2f36d3da7a94215f58f40addaa808073fb7185a024a0",
+    "predict.sh": "05586b78a7c51271a114a8f24b0ce5b56791c5eb693a915d81118463450c7430",
     "input/seed/java/com/github/hborders/heathcast/fragments/PodcastListFragment.java": "ac98a261f93a50115f6299a0a307e99c76c1fed337be487e63b3722362c830a0",
     "input/deps/activity-1.0.0.jar": "13522a68c7a8a1acc1761e4f22d2647f510bd8a91f0694c1bbe73782c745c584",
     "input/deps/android.jar": "f3e624eeb4171f94c901b6823339df76f0113591dac168a69a7b919327180644",

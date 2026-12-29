@@ -24,7 +24,6 @@
     "files": [
       "input/seed.cpp"
     ],
-    "primary": "input/seed.cpp",
     "sha256": {
       "input/seed.cpp": "e048348dbe45e590f8cd0c1f740e440e86eb647b9a6598b4a1385b83c84dea26"
     },
@@ -39,7 +38,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "3bd3da4ede80ab12abbadca60e12271c8ea1b527f026ba61c037358f13b82301",
+    "canonical_sha256": "7c49379c15f2b0685322808692351e75c02cc81bfed3ccdb2ead463f85f7206c",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for gcc-pr72845 (producer-side)",
     "upstream_path": "gcc-pr72845",
@@ -55,7 +54,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "3bd3da4ede80ab12abbadca60e12271c8ea1b527f026ba61c037358f13b82301",
+    "predict.sh": "7c49379c15f2b0685322808692351e75c02cc81bfed3ccdb2ead463f85f7206c",
     "input/seed.cpp": "e048348dbe45e590f8cd0c1f740e440e86eb647b9a6598b4a1385b83c84dea26"
   }
 }

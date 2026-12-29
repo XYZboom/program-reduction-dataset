@@ -547,7 +547,6 @@
       "input/vendor/unicode-xid/src/tables.rs",
       "input/vendor/unicode-xid/src/tests.rs"
     ],
-    "primary": "input/seed/src/lib.rs",
     "sha256": {
       "input/seed/.cargo/config.toml": "b67476bece014d48f7abb395da0db7a4c87762ebef0479dd2eef7f656f24dc78",
       "input/seed/Cargo.lock": "54ea1164a1d59ff6c5acc092b4f09f113f52035cf616a061764daee50eefb4ed",
@@ -1074,7 +1073,7 @@
       "input/vendor/unicode-xid/src/tables.rs": "40f3711b453ea58a02e69a37f66ebe4fcb49d2cc4da5b013c732539cfceee48c",
       "input/vendor/unicode-xid/src/tests.rs": "c2bb7412b6cee1a330c85f3d60eb77e98162f98f268b6fe9f748d8910f78a026"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/builder.rs",
       "input/seed/src/lazy_transducer.rs",
@@ -1609,7 +1608,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "16472c260a749052c4a9777ee5e627f27614362687bd2833ffc3d8d869ba1b21",
+    "canonical_sha256": "8dd905c202b2ccdde731e8011a65a3df0ee169efbe7476aef3baa097f57f50e5",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#162109-lazy-transducer (producer-side)",
     "upstream_path": "rust#162109-lazy-transducer",
@@ -1625,7 +1624,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "16472c260a749052c4a9777ee5e627f27614362687bd2833ffc3d8d869ba1b21",
+    "predict.sh": "8dd905c202b2ccdde731e8011a65a3df0ee169efbe7476aef3baa097f57f50e5",
     "input/seed/.cargo/config.toml": "b67476bece014d48f7abb395da0db7a4c87762ebef0479dd2eef7f656f24dc78",
     "input/seed/Cargo.lock": "54ea1164a1d59ff6c5acc092b4f09f113f52035cf616a061764daee50eefb4ed",
     "input/seed/Cargo.toml": "73e70754882596e2a1c8fbb4319bdae8cdb60f1c99f40431ebd6c7f3cf4ad46e",

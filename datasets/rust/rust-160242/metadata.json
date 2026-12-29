@@ -23,7 +23,6 @@
     "files": [
       "input/seed.rs"
     ],
-    "primary": "input/seed.rs",
     "sha256": {
       "input/seed.rs": "3559fbf8d60106933cf83d9ab2e390123a20b64f15ff2f959abc8c781d6f8afb"
     },
@@ -38,7 +37,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "0a9602f5cec91ec9a3fd806c78eb3f64cbd8250e01aed271da310ed795dd3095",
+    "canonical_sha256": "f5c16c00a265a1e5a8b47e03ad4b28015ccea45464292ec2bf71c78eda958465",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#160242 (producer-side)",
     "upstream_path": "rust#160242",
@@ -54,7 +53,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "0a9602f5cec91ec9a3fd806c78eb3f64cbd8250e01aed271da310ed795dd3095",
+    "predict.sh": "f5c16c00a265a1e5a8b47e03ad4b28015ccea45464292ec2bf71c78eda958465",
     "input/Cargo.lock": "0f2db18019e4bbdcd5fa9f76c4beef8d7f40f614c90bec32547e9d9b47bbf69e",
     "input/seed.rs": "3559fbf8d60106933cf83d9ab2e390123a20b64f15ff2f959abc8c781d6f8afb",
     "input/vendor/async-channel/.cargo-checksum.json": "253ea936b0804c79b6412fcfa1f5e55107c6a29fef354a70f54cc11b63a33fde",

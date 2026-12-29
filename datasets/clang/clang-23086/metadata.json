@@ -123,7 +123,6 @@
       "input/seed/include/obstack.h",
       "input/seed/include/symcat.h"
     ],
-    "primary": "input/seed/gdb/remote.c",
     "sha256": {
       "input/seed/build/bfd/bfd.h": "8d4f0ac7cdfe220b9d35dd9fb68632712fdddb6927e7d236e56bfb49ca080aab",
       "input/seed/build/gdb/build-gnulib/config.h": "fd2199444da178eca44f28748c5ac6205cae51854c75803400ea31403b998fae",
@@ -226,17 +225,13 @@
       "input/seed/include/obstack.h": "aec9a4278147622b8b94d4e3ba8370bf83b25790a1658fcc222d4be12ed298cf",
       "input/seed/include/symcat.h": "399b3406a9b110fca768b302c22a0e693e1c15f4a3dc4f9aea12c17d38e5bf8b"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.primary names the file a candidate replaces, the other input files are its support siblings",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/gdb/remote.c"
-    ],
-    "source_dependency_files": [
       "input/seed/build/bfd/bfd.h",
       "input/seed/build/gdb/build-gnulib/config.h",
       "input/seed/build/gdb/config.h",
       "input/seed/build/gdb/nm.h",
       "input/seed/build/gdb/observer.h",
-      "input/seed/gdb/ada-operator.def",
       "input/seed/gdb/ax-gdb.h",
       "input/seed/gdb/ax.h",
       "input/seed/gdb/breakpoint.h",
@@ -245,7 +240,6 @@
       "input/seed/gdb/cli/cli-setshow.h",
       "input/seed/gdb/command.h",
       "input/seed/gdb/common/agent.h",
-      "input/seed/gdb/common/ax.def",
       "input/seed/gdb/common/break-common.h",
       "input/seed/gdb/common/btrace-common.h",
       "input/seed/gdb/common/cleanups.h",
@@ -301,10 +295,10 @@
       "input/seed/gdb/registry.h",
       "input/seed/gdb/remote-fileio.h",
       "input/seed/gdb/remote-notif.h",
+      "input/seed/gdb/remote.c",
       "input/seed/gdb/remote.h",
       "input/seed/gdb/serial.h",
       "input/seed/gdb/solib.h",
-      "input/seed/gdb/std-operator.def",
       "input/seed/gdb/symfile.h",
       "input/seed/gdb/symtab.h",
       "input/seed/gdb/target-descriptions.h",
@@ -316,7 +310,6 @@
       "input/seed/gdb/tracepoint.h",
       "input/seed/gdb/ui-file.h",
       "input/seed/gdb/ui-out.h",
-      "input/seed/gdb/unwind_stop_reasons.def",
       "input/seed/gdb/utils.h",
       "input/seed/gdb/value.h",
       "input/seed/gdb/xml-support.h",
@@ -324,12 +317,18 @@
       "input/seed/include/floatformat.h",
       "input/seed/include/fopen-bin.h",
       "input/seed/include/gdb/fileio.h",
-      "input/seed/include/gdb/signals.def",
       "input/seed/include/gdb/signals.h",
       "input/seed/include/hashtab.h",
       "input/seed/include/libiberty.h",
       "input/seed/include/obstack.h",
       "input/seed/include/symcat.h"
+    ],
+    "source_dependency_files": [
+      "input/seed/gdb/ada-operator.def",
+      "input/seed/gdb/common/ax.def",
+      "input/seed/gdb/std-operator.def",
+      "input/seed/gdb/unwind_stop_reasons.def",
+      "input/seed/include/gdb/signals.def"
     ]
   },
   "scripts": {
@@ -337,7 +336,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "7b035c6a05b10c4cbec2d3ac5510d573442dcf16b59a0db59268fbe39a4f4004",
+    "canonical_sha256": "54ea7ab77589adaa2d19b6b8778b4dad3cb9c7de879a8785d3f815217d817c18",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#23086 (producer-side)",
     "upstream_path": "clang#23086",
@@ -353,7 +352,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "7b035c6a05b10c4cbec2d3ac5510d573442dcf16b59a0db59268fbe39a4f4004",
+    "predict.sh": "54ea7ab77589adaa2d19b6b8778b4dad3cb9c7de879a8785d3f815217d817c18",
     "input/seed/build/bfd/bfd.h": "8d4f0ac7cdfe220b9d35dd9fb68632712fdddb6927e7d236e56bfb49ca080aab",
     "input/seed/build/gdb/build-gnulib/config.h": "fd2199444da178eca44f28748c5ac6205cae51854c75803400ea31403b998fae",
     "input/seed/build/gdb/config.h": "65479e75a27ff4acd267cefe2836582e43a19597ea6c380b3cb42199b0431ede",

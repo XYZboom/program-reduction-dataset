@@ -22,7 +22,6 @@
     "files": [
       "input/seed.kt"
     ],
-    "primary": "input/seed.kt",
     "sha256": {
       "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
     },
@@ -37,7 +36,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "f53a18f04d156f90828e1bf7cf80941169aae9301fb625ca44888400d3a5d960",
+    "canonical_sha256": "617303437811ba5f919bdf53291dae47c1d69d6cc5dea55d9f8de632abf38f40",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for KT-71369 (producer-side)",
     "upstream_path": "KT-71369",
@@ -53,7 +52,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "f53a18f04d156f90828e1bf7cf80941169aae9301fb625ca44888400d3a5d960",
+    "predict.sh": "617303437811ba5f919bdf53291dae47c1d69d6cc5dea55d9f8de632abf38f40",
     "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
   }
 }

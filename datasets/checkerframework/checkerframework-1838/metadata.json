@@ -106,7 +106,6 @@
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/tags/propagation/TagContextBinarySerializerImpl.java",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/tags/propagation/TagPropagationComponentImpl.java"
     ],
-    "primary": "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java",
     "sha256": {
       "input/deps/auto-value-1.4.jar": "64eb1e909354ca11a03661bd6d2d00fc4669a329b26bbd7f2f4fe08fef8699f9",
       "input/deps/error_prone_annotations-2.2.0.jar": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
@@ -192,7 +191,7 @@
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/tags/propagation/TagContextBinarySerializerImpl.java": "ee245774cfcfb6e18a1653dd332e01610a8538243cc379f60dd16b82e96f0ecf",
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/tags/propagation/TagPropagationComponentImpl.java": "36aba17b2b7312e07728ef6096710de4e06463e8391c9af3f073265d9a3aa4bf"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.primary names the file a candidate replaces, the other input files are its support siblings",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/impl_core/src/main/java/io/opencensus/implcore/stats/MutableViewData.java"
     ],
@@ -286,7 +285,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "f06e509a6c78633bd43f644d155272038d403a8754a305814f78013cc74869fc",
+    "canonical_sha256": "8d59dc9e46ef9ac76eeba685e95feb61b9038595eb5fbb714ccb0f2da3e62d5e",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#1838 (producer-side)",
     "upstream_path": "cf#1838",
@@ -302,7 +301,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "f06e509a6c78633bd43f644d155272038d403a8754a305814f78013cc74869fc",
+    "predict.sh": "8d59dc9e46ef9ac76eeba685e95feb61b9038595eb5fbb714ccb0f2da3e62d5e",
     "input/deps/auto-value-1.4.jar": "64eb1e909354ca11a03661bd6d2d00fc4669a329b26bbd7f2f4fe08fef8699f9",
     "input/deps/error_prone_annotations-2.2.0.jar": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
     "input/deps/grpc-context-1.9.0.jar": "3e9a41772b9cafd38f3aa550b8c92341d745a189cf3675ca1fe459ec48f7ec98",

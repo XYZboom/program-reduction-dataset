@@ -109,7 +109,6 @@
       "input/seed/src/com/fuzzylite/variable/OutputVariable.java",
       "input/seed/src/com/fuzzylite/variable/Variable.java"
     ],
-    "primary": "input/seed/src/com/fuzzylite/Engine.java",
     "sha256": {
       "input/seed/src/MyFuzzyLiteClass.java": "739fd67c481db6f8b1bf037a1b4fe6463c59e32467209590c2aedab2dabc3d9c",
       "input/seed/src/com/fuzzylite/Console.java": "616d01e634999246f77c37a7b3968af5ddc5d25b387c14173988fc7e3344d25a",
@@ -198,7 +197,7 @@
       "input/seed/src/com/fuzzylite/variable/OutputVariable.java": "57a31bbf5bd318bf3035e8601d01a34b16f328eec03408f236eb13282c5260a4",
       "input/seed/src/com/fuzzylite/variable/Variable.java": "a4c7ed91bae5a2de53f5b86dc4c44943d60f77422ab5e75ce612e316d663d497"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/MyFuzzyLiteClass.java",
       "input/seed/src/com/fuzzylite/Console.java",
@@ -294,7 +293,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "a9f31cea1e28381a3d0c6e1c228494d2c8e2613d4d49e04a3f52369d3648361e",
+    "canonical_sha256": "d50322dbd9db0ae7c37959db6c47c46ecd81a3522f3c24ac5c93e7ab25602d94",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#6566 (producer-side)",
     "upstream_path": "cf#6566",
@@ -310,7 +309,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "a9f31cea1e28381a3d0c6e1c228494d2c8e2613d4d49e04a3f52369d3648361e",
+    "predict.sh": "d50322dbd9db0ae7c37959db6c47c46ecd81a3522f3c24ac5c93e7ab25602d94",
     "input/seed/src/MyFuzzyLiteClass.java": "739fd67c481db6f8b1bf037a1b4fe6463c59e32467209590c2aedab2dabc3d9c",
     "input/seed/src/com/fuzzylite/Console.java": "616d01e634999246f77c37a7b3968af5ddc5d25b387c14173988fc7e3344d25a",
     "input/seed/src/com/fuzzylite/Engine.java": "4e8a9da99f91b77d6b9024cbe919545efcef952e0b84799f1bd1099b51a7fead",

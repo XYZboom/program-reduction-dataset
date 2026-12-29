@@ -23,7 +23,6 @@
     "files": [
       "input/seed.c"
     ],
-    "primary": "input/seed.c",
     "sha256": {
       "input/seed.c": "682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85"
     },

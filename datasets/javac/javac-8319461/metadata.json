@@ -254,7 +254,6 @@
       "input/seed/io/github/mmm/property/temporal/zoneddatetime/package-info.java",
       "input/seed/module-info.java"
     ],
-    "primary": "input/seed/io/github/mmm/property/factory/PropertyFactoryManager.java",
     "sha256": {
       "input/deps/mmm-base-0.9.4.jar": "d4420811f42e79ab85af232e77192a9074a02cc08f82eb1e57e6ef1c6322fdb4",
       "input/deps/mmm-event-0.9.4.jar": "d7e6a6d7cc02ece90d16fcba2f42688638d8c206791fc1c2857130d15279b6a1",
@@ -488,7 +487,7 @@
       "input/seed/io/github/mmm/property/temporal/zoneddatetime/package-info.java": "dcadeaf540017299ea6374637c5c67b3a6467b5c9517108155e2c9dc2367a27f",
       "input/seed/module-info.java": "5c8ac6f20ebcb17ae1fbbb81989df0677c0f3087dd319dd8bb434353078df2e6"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/io/github/mmm/property/AbstractPropertyMetadata.java",
       "input/seed/io/github/mmm/property/AttributeReadOnly.java",
@@ -730,7 +729,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "7a3d8b19ee52b20619743c7407f5a9ec0c2f84c495a3921c92390753a32cabda",
+    "canonical_sha256": "50ea79300deeed4db4a693d75423944e0aec2da12b59d8626e21978279ed7e1e",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for JDK-8319461 (producer-side)",
     "upstream_path": "JDK-8319461",
@@ -746,7 +745,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "7a3d8b19ee52b20619743c7407f5a9ec0c2f84c495a3921c92390753a32cabda",
+    "predict.sh": "50ea79300deeed4db4a693d75423944e0aec2da12b59d8626e21978279ed7e1e",
     "input/deps/mmm-base-0.9.4.jar": "d4420811f42e79ab85af232e77192a9074a02cc08f82eb1e57e6ef1c6322fdb4",
     "input/deps/mmm-event-0.9.4.jar": "d7e6a6d7cc02ece90d16fcba2f42688638d8c206791fc1c2857130d15279b6a1",
     "input/deps/mmm-marshall-0.9.4.jar": "16512fea271fa430ae9a87c8a61a929501d8e01d375152534d0ec6c677b8e5c2",

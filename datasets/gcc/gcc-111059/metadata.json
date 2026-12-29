@@ -23,7 +23,6 @@
     "files": [
       "input/seed.c"
     ],
-    "primary": "input/seed.c",
     "sha256": {
       "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
     },
@@ -38,7 +37,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "f8a882132edd48b8347f3b79a4ece600c47c2a05b20d1f7e9bc996acc9f5de55",
+    "canonical_sha256": "e4f0f0c6e42fa99b1ebb7ff8e4dfb51f3adc5717e2a0dc5477b5ec9fec5f34dd",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for gcc-pr111059 (producer-side)",
     "upstream_path": "gcc-pr111059",
@@ -54,7 +53,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "f8a882132edd48b8347f3b79a4ece600c47c2a05b20d1f7e9bc996acc9f5de55",
+    "predict.sh": "e4f0f0c6e42fa99b1ebb7ff8e4dfb51f3adc5717e2a0dc5477b5ec9fec5f34dd",
     "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
   }
 }

@@ -44,7 +44,6 @@
       "input/seed/src/xml_utils.rs",
       "input/seed/src/zip_store.rs"
     ],
-    "primary": "input/seed/src/lib.rs",
     "sha256": {
       "input/seed/Cargo.lock": "b2fb9fa3a1d27850e1cb8a29a77f96eb77043569bdc342e9c6a34ac080f0ced7",
       "input/seed/Cargo.toml": "96e62eead3b7783db06e4de81e464adfbed8db8f601014bcc91b66bb4e249f59",
@@ -68,8 +67,10 @@
       "input/seed/src/xml_utils.rs": "80fd52bb7f69dddbb062bc85a105d163cc3e93e65adda33b3e34430439661b74",
       "input/seed/src/zip_store.rs": "67adf5e3cf2e7bb2ef61a4ba9b4f2ec91baf64159e20524d92798fd7ee95f8ea"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
+      "input/seed/Cargo.lock",
+      "input/seed/Cargo.toml",
       "input/seed/src/atomic_file.rs",
       "input/seed/src/biff12.rs",
       "input/seed/src/biff_reader.rs",
@@ -90,17 +91,14 @@
       "input/seed/src/xml_utils.rs",
       "input/seed/src/zip_store.rs"
     ],
-    "source_dependency_files": [
-      "input/seed/Cargo.lock",
-      "input/seed/Cargo.toml"
-    ]
+    "source_dependency_files": []
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "2b4be17663029526a116928c14088c7f21cf2b932eed350ad46ee0f9551edc89",
+    "canonical_sha256": "935b108b30e4200b0a019bb0e5b93d7a8d27764868c286fbe5e05234c55e9844",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#166712-justybase-spreadsheet-exec-crash (producer-side)",
     "upstream_path": "replace9/rust#166712-justybase-spreadsheet-exec-crash",
@@ -116,7 +114,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "2b4be17663029526a116928c14088c7f21cf2b932eed350ad46ee0f9551edc89",
+    "predict.sh": "935b108b30e4200b0a019bb0e5b93d7a8d27764868c286fbe5e05234c55e9844",
     "input/seed/Cargo.lock": "b2fb9fa3a1d27850e1cb8a29a77f96eb77043569bdc342e9c6a34ac080f0ced7",
     "input/seed/Cargo.toml": "96e62eead3b7783db06e4de81e464adfbed8db8f601014bcc91b66bb4e249f59",
     "input/seed/src/atomic_file.rs": "89ab967b011f11ff986f63060dbe0f679391c760e3370a701f118e45a646c424",

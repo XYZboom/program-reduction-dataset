@@ -25,12 +25,11 @@
       "input/seed/2022/day13/src/main.rs",
       "input/seed/2022/day13/Cargo.toml"
     ],
-    "primary": "input/seed/2022/day13/src/main.rs",
     "sha256": {
       "input/seed/2022/day13/Cargo.toml": "589dbeffb016a5dc8debdec5fd193dc3bde48804e51413fc19e522facb80dc65",
       "input/seed/2022/day13/src/main.rs": "544b439243c3ac89d9e32a1bcc32454971e029b09d3feb833680cbce6e682aba"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/2022/day13/src/main.rs"
     ],
@@ -43,7 +42,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "c1c3ea50f80d0f934637e70d94c375fbe44f02e2d2cd55ce488a9f14b6cb2e89",
+    "canonical_sha256": "084ec7ef6b9082e115c57598926d4886fbf7a4a02b6c2ffc7e0cc864f56ee251",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#159519-advent-wrong-code (producer-side)",
     "upstream_path": "replace9/rust#159519-advent-wrong-code",
@@ -59,7 +58,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "c1c3ea50f80d0f934637e70d94c375fbe44f02e2d2cd55ce488a9f14b6cb2e89",
+    "predict.sh": "084ec7ef6b9082e115c57598926d4886fbf7a4a02b6c2ffc7e0cc864f56ee251",
     "input/seed/2022/day13/Cargo.toml": "589dbeffb016a5dc8debdec5fd193dc3bde48804e51413fc19e522facb80dc65",
     "input/seed/2022/day13/src/main.rs": "544b439243c3ac89d9e32a1bcc32454971e029b09d3feb833680cbce6e682aba"
   }

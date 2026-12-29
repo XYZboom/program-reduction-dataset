@@ -24,7 +24,6 @@
     "files": [
       "input/seed.java"
     ],
-    "primary": "input/seed.java",
     "sha256": {
       "input/seed.java": "1fe549b79022d7364e1acb7cce85361858a630906c612d789179a388cde6dcd3"
     },
@@ -39,7 +38,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "dbd566dbfbcafe1bf196e1c93a57df84c42cfc072422a28d2232a1d2d028ba4f",
+    "canonical_sha256": "c66279b9149fcb3519c32de007b4c606a5f13e6e69e802289cce7d05253d8b75",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#689 (producer-side)",
     "upstream_path": "cf#689",
@@ -55,7 +54,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "dbd566dbfbcafe1bf196e1c93a57df84c42cfc072422a28d2232a1d2d028ba4f",
+    "predict.sh": "c66279b9149fcb3519c32de007b4c606a5f13e6e69e802289cce7d05253d8b75",
     "input/seed.java": "1fe549b79022d7364e1acb7cce85361858a630906c612d789179a388cde6dcd3"
   }
 }

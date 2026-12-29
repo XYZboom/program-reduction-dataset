@@ -125,7 +125,6 @@
       "input/seed/vavr-1.0.1/vavr/src/main/java/io/vavr/control/package-info.java",
       "input/seed/vavr-1.0.1/vavr/src/main/java/io/vavr/package-info.java"
     ],
-    "primary": "input/seed/API.java",
     "sha256": {
       "input/seed/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",
       "input/seed/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
@@ -230,7 +229,7 @@
       "input/seed/vavr-1.0.1/vavr/src/main/java/io/vavr/control/package-info.java": "175f48b3b28d9544a93635c6d59e46b4aaf6efcebd989bf245f0fc608d254cdc",
       "input/seed/vavr-1.0.1/vavr/src/main/java/io/vavr/package-info.java": "0b48cb0db78497dcc055bbfabec093696fa832279a24df00ae335af1ad93865b"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/API.java",
       "input/seed/vavr-1.0.1/vavr/src-gen/main/java/io/vavr/API.java",
@@ -343,7 +342,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8f9c974ad834a2b2d544c0db550b1535bbe097b127a17057e5202217854b8002",
+    "canonical_sha256": "0a66286de9a3f17ff76b378b7da5c5e73e35e4bb2a42b3aa52a3e760726470c0",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for ecj-5567-vavr (producer-side)",
     "upstream_path": "ecj-5567-vavr",
@@ -359,7 +358,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "8f9c974ad834a2b2d544c0db550b1535bbe097b127a17057e5202217854b8002",
+    "predict.sh": "0a66286de9a3f17ff76b378b7da5c5e73e35e4bb2a42b3aa52a3e760726470c0",
     "input/seed/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",
     "input/seed/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
     "input/seed/vavr-1.0.1/vavr/src-gen/main/java/io/vavr/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",

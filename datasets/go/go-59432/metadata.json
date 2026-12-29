@@ -34,7 +34,6 @@
       "input/seed/testdata/hello_golden.dvi",
       "input/seed/tex.go"
     ],
-    "primary": "input/seed/cmd/star-tex/main_test.go",
     "sha256": {
       "input/seed/cmd/star-tex/main.go": "f0fe0fc28603b556d1a7f44a8e007832964121bc537da98edc117e98be4ba2a5",
       "input/seed/cmd/star-tex/main_test.go": "0544937fdc070eecce06799330fa1b310c65cfe1c27fbee4913f68b4dc1f9c45",
@@ -184,7 +183,7 @@
       "input/seed/testdata/hello_golden.dvi": "824472c0dac5ceabd721bc2a161d0a867313d144f22501873efb48fad87de477",
       "input/seed/tex.go": "f339436ac86d7a03ed205a6511b1501784d6d9bd223b696bfe4296a5142a6b49"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/cmd/star-tex/main.go",
       "input/seed/cmd/star-tex/main_test.go",
@@ -207,7 +206,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "b57c562d16cebf0065ddc0cbb58e956b90fe87aef3a6f30aee466a9cf3c16fde",
+    "canonical_sha256": "242cf85115ff557b224c2fba0e52285669c700ea0a0057a910394be2172d77fe",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for go#59432 (producer-side)",
     "upstream_path": "go#59432",
@@ -223,7 +222,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "b57c562d16cebf0065ddc0cbb58e956b90fe87aef3a6f30aee466a9cf3c16fde",
+    "predict.sh": "242cf85115ff557b224c2fba0e52285669c700ea0a0057a910394be2172d77fe",
     "input/seed/cmd/star-tex/main.go": "f0fe0fc28603b556d1a7f44a8e007832964121bc537da98edc117e98be4ba2a5",
     "input/seed/cmd/star-tex/main_test.go": "0544937fdc070eecce06799330fa1b310c65cfe1c27fbee4913f68b4dc1f9c45",
     "input/seed/engine.go": "4871921a7d4994e6bcce15c79294b50c46fecbb8f511649166c0413a72ee1b08",

@@ -40,7 +40,6 @@
       "input/seed/src/town_type.h",
       "input/seed/src/zoom_type.h"
     ],
-    "primary": "input/seed/src/settings.cpp",
     "sha256": {
       "input/seed/src/settings.cpp": "a5b4d11745008f91880ce1e699946c095511c82f2c44e5f1cd7d98bfc4a4a22c",
       "input/seed/src/cargotype.h": "5a01431a82a2f64ba5a5e1217d4f1f3152b4b1a7708e11d7a4fe0e6190656740",
@@ -60,7 +59,7 @@
       "input/seed/src/town_type.h": "89c8555381cea7ba7a8e94e36f50c53ebef2cff5e70a9e7ccc55880c0a0f98b4",
       "input/seed/src/zoom_type.h": "d0192ee26b629d35200f8279ae020ddab797b4f298bc1432e94cfddee2329aee"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/cargotype.h",
       "input/seed/src/company_type.h",
@@ -87,7 +86,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "6e5a3e32e17a5b505f52d316328303cbb75005ae1415a30be6154b63e8741651",
+    "canonical_sha256": "e3c644a6c89682387799cba02b132a27a50b66c3cbffe42dd2a6f848aafcb9cb",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#55798 (producer-side)",
     "upstream_path": "clang#55798",
@@ -103,7 +102,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "6e5a3e32e17a5b505f52d316328303cbb75005ae1415a30be6154b63e8741651",
+    "predict.sh": "e3c644a6c89682387799cba02b132a27a50b66c3cbffe42dd2a6f848aafcb9cb",
     "input/seed/src/settings.cpp": "a5b4d11745008f91880ce1e699946c095511c82f2c44e5f1cd7d98bfc4a4a22c",
     "input/seed/src/cargotype.h": "5a01431a82a2f64ba5a5e1217d4f1f3152b4b1a7708e11d7a4fe0e6190656740",
     "input/seed/src/company_type.h": "37044a7a5678047661ed2afe87cb44f5b3ac7c7e6068dc80517b5eba942203c4",

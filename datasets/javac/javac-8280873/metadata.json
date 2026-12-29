@@ -55,7 +55,6 @@
       "input/seed/com/chwod/robot/util/RobotUtils.java",
       "input/seed/com/chwod/robot/util/UniquenessArrayList.java"
     ],
-    "primary": "input/seed/com/chwod/robot/action/general/service/relation/RelationMappingService.java",
     "sha256": {
       "input/seed/com/chwod/robot/action/general/Word.java": "6ab78777df00e660134386284f96156ed04c9ece5c7f74181fd573e3875e52de",
       "input/seed/com/chwod/robot/action/general/WordList.java": "09fe9bc1df9e66a72be457a40d2e2f2609797319e3cec9f092a278d74f9c7fbf",
@@ -90,7 +89,7 @@
       "input/seed/com/chwod/robot/util/RobotUtils.java": "6064c587f5da14fe47b3078f3442dd898719939eff539f64373c615060f2e0c7",
       "input/seed/com/chwod/robot/util/UniquenessArrayList.java": "388bad9d4fa9c296efac5a12df5f4fe6d5bfe3508edfe0130314a408a601fb39"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/com/chwod/robot/action/general/Word.java",
       "input/seed/com/chwod/robot/action/general/WordList.java",
@@ -132,7 +131,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "71908927552366051d43872f89b59961fc3daa1568f33434ff420621abe91f9e",
+    "canonical_sha256": "e004ca13f741a9ad54fa46c3dcc2ce3e2c79f5b1366a0287e07afda7efb579e4",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for JDK-8280873 (producer-side)",
     "upstream_path": "JDK-8280873",
@@ -148,7 +147,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "71908927552366051d43872f89b59961fc3daa1568f33434ff420621abe91f9e",
+    "predict.sh": "e004ca13f741a9ad54fa46c3dcc2ce3e2c79f5b1366a0287e07afda7efb579e4",
     "input/seed/com/chwod/robot/action/general/Word.java": "6ab78777df00e660134386284f96156ed04c9ece5c7f74181fd573e3875e52de",
     "input/seed/com/chwod/robot/action/general/WordList.java": "09fe9bc1df9e66a72be457a40d2e2f2609797319e3cec9f092a278d74f9c7fbf",
     "input/seed/com/chwod/robot/action/general/service/mapping/AbstractAction.java": "2aebf863144b1f0335fcc0c1ef31bfaaf0987260eedccd2a4b2928fb0cec806d",

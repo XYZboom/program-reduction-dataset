@@ -23,7 +23,6 @@
     "files": [
       "input/seed.go"
     ],
-    "primary": "input/seed.go",
     "sha256": {
       "input/seed.go": "222cb04025b0d01bfc6c2e86ff0494ae45a56a64e769a71c667e7908a587b83d"
     },
@@ -38,7 +37,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "8b31b450ff5428d12fee7b8cc11ed992235fa3ceba7bcd08f7efcefe128eeea0",
+    "canonical_sha256": "04f5273305c2b8fcd4eec28757d1f7ab174a436470b1d4e1e0bd03528002ab2a",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for go#76950 (producer-side)",
     "upstream_path": "go#76950",
@@ -54,7 +53,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "8b31b450ff5428d12fee7b8cc11ed992235fa3ceba7bcd08f7efcefe128eeea0",
+    "predict.sh": "04f5273305c2b8fcd4eec28757d1f7ab174a436470b1d4e1e0bd03528002ab2a",
     "input/seed.go": "222cb04025b0d01bfc6c2e86ff0494ae45a56a64e769a71c667e7908a587b83d"
   }
 }

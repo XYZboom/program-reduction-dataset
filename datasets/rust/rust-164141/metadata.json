@@ -29,7 +29,6 @@
       "input/seed/src/poker_hand.rs",
       "input/seed/src/poker_utils.rs"
     ],
-    "primary": "input/seed/src/main.rs",
     "sha256": {
       "input/seed/Cargo.lock": "e7f40284e1f6c430cdc2f94e23fff98a0e7ffb4a3911bbc634fd2e97eeeb1cc1",
       "input/seed/Cargo.toml": "5177a2ec4231a9b7895150eb12a4e21c72d351932b82238d688da91ba5074762",
@@ -38,7 +37,7 @@
       "input/seed/src/poker_hand.rs": "9b193bc6db630f6f4969e5dc4f784600243d44dff357e693cfb1afa27157cdfd",
       "input/seed/src/poker_utils.rs": "45e3e180bffeef584a422e1e6df27c752707d9432bf31b8e4b3683672101e881"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/card.rs",
       "input/seed/src/main.rs",
@@ -55,7 +54,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "34e383a8f587dcf0305d56ce6f207bb0a6a64e851cf095ccb3401279871e5f59",
+    "canonical_sha256": "82d37a7c3c62e4e139c7847ca2832313887587ed8f11c21cd6d022534f7964f2",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#164141-equity-cli-wrong-code (producer-side)",
     "upstream_path": "replace9/rust#164141-equity-cli-wrong-code",
@@ -71,7 +70,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "34e383a8f587dcf0305d56ce6f207bb0a6a64e851cf095ccb3401279871e5f59",
+    "predict.sh": "82d37a7c3c62e4e139c7847ca2832313887587ed8f11c21cd6d022534f7964f2",
     "input/seed/Cargo.lock": "e7f40284e1f6c430cdc2f94e23fff98a0e7ffb4a3911bbc634fd2e97eeeb1cc1",
     "input/seed/Cargo.toml": "5177a2ec4231a9b7895150eb12a4e21c72d351932b82238d688da91ba5074762",
     "input/seed/src/card.rs": "546ffc6ca277886c8c13687c78ed55144eec8646045aa2d1f8189350dc2be040",

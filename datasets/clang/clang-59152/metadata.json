@@ -29,7 +29,6 @@
       "input/seed/source/parse.h",
       "input/seed/source/sema.h"
     ],
-    "primary": "input/seed/source/cppfront.cpp",
     "sha256": {
       "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
       "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
@@ -38,7 +37,7 @@
       "input/seed/source/parse.h": "1d5eac8d167d75a90c734a5aa077e947ee577113aaa52c9b3051fc8af54bc7ab",
       "input/seed/source/sema.h": "3aa8cfbabc8ba3467f50a34a552ba6ed5e743efcd1c2545339b22038b7da3892"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists the source files that are reduced, input.source_dependency_files lists dependency/support files required by the oracle",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/source/common.h",
       "input/seed/source/cppfront.cpp",
@@ -54,7 +53,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "3c9be1723ebe68b1f4afeba16c8aa6fcb8a67bf05ef1d5057d3ef3313d9d83b9",
+    "canonical_sha256": "1879d0ca7345f9cfa2595a11469a661d831ce5849d48d2eba5abee8ec7b45d52",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#59152 (producer-side)",
     "upstream_path": "clang#59152",
@@ -70,7 +69,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "3c9be1723ebe68b1f4afeba16c8aa6fcb8a67bf05ef1d5057d3ef3313d9d83b9",
+    "predict.sh": "1879d0ca7345f9cfa2595a11469a661d831ce5849d48d2eba5abee8ec7b45d52",
     "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
     "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
     "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",

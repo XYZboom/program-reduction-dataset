@@ -13,14 +13,13 @@
 #     ./predict.sh <candidate> [<candidate> ...]
 #     ./predict.sh <directory>          # every program in the directory
 #                                       # (multi-file entries: one candidate project)
-#     ./predict.sh                      # the entry's own primary input program
+#     ./predict.sh                      # the entry's own seed input tree
 #
-# A single-file entry's input/ holds one primary file.  A multi-file entry's
-# input/ holds the primary file plus support files/directories (metadata
-# input.primary / input.files).  Each candidate is materialised in a directory
-# containing the whole input tree, with the candidate primary replacing
-# input.primary (or a candidate directory overlaying the tree), so the oracle
-# can compile the project.
+# A single-file entry's input/ holds one file.  A multi-file entry's input/
+# holds the project tree.  input.reduction_targets is the authoritative list of
+# files subject to reduction: when it has one entry a single-file candidate may
+# replace that file; when it has multiple joint targets a candidate must be a
+# directory overlaying the input tree.
 #
 # This directory is self-contained: copy it anywhere and it still works.
 #
@@ -150,36 +149,53 @@ if [ -z "$PREDICT_IMAGE" ]; then
   exit 125
 fi
 
-# The primary input file of the entry.  Its path is relative to input/; an
-# entry with only one input file (the common case) keeps the old behaviour.
-PRIMARY=$(read_meta primary)
-case "$PRIMARY" in
-  input/*) PRIMARY_REL=${PRIMARY#input/} ;;
-  "")      PRIMARY_REL="seed/src/lib.rs" ;;
-  /*)      PRIMARY_REL="seed/src/lib.rs" ;;
-  *)       PRIMARY_REL="$PRIMARY" ;;
+# input.reduction_targets is the authoritative list of reduced files.  The
+# list has one entry for a single-file candidate; multiple entries are joint
+# reduction targets and require a candidate directory overlay.
+mapfile -t REDUCTION_TARGETS < <(
+  awk '
+    /"reduction_targets"[[:space:]]*:/ { in_targets=1; next }
+    in_targets && /\]/ { exit }
+    in_targets {
+      line=$0
+      sub(/^[[:space:]]*"/, "", line)
+      sub(/"[[:space:]]*,?[[:space:]]*$/, "", line)
+      if (length(line)) print line
+    }
+  ' "$META"
+)
+TARGET_COUNT=${#REDUCTION_TARGETS[@]}
+TARGET=""
+[ "$TARGET_COUNT" -eq 1 ] && TARGET=${REDUCTION_TARGETS[0]}
+TARGET_REL=""
+case "$TARGET" in
+  input/*) TARGET_REL=${TARGET#input/} ;;
+  "") ;;
+  /*) ;;
+  *) TARGET_REL="$TARGET" ;;
 esac
 
-# An entry is multi-file when input/ holds more than the primary file: extra
-# top-level files, any directory, or a nested primary path.  For those entries
-# a directory argument is a candidate project rather than a batch of files.
+# An entry is multi-file when input/ is a project tree rather than a single
+# file.  For those entries a directory argument is a candidate project rather
+# than a batch of files.
 MULTI_FILE=0
 if [ -d "$ENTRY_DIR/input" ]; then
   top_count=$(find "$ENTRY_DIR/input" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')
   [ "$top_count" -gt 1 ] && MULTI_FILE=1
   [ -n "$(find "$ENTRY_DIR/input" -mindepth 1 -maxdepth 1 -type d | head -1)" ] && MULTI_FILE=1
 fi
-case "$PRIMARY_REL" in */*) MULTI_FILE=1 ;; esac
 
 # ---------------------------------------------------------------- candidates
 CANDIDATES=()
 if [ "$#" -eq 0 ]; then
-  if [ -n "$PRIMARY" ] && [ -f "$ENTRY_DIR/$PRIMARY" ]; then
-    CANDIDATES+=("$ENTRY_DIR/$PRIMARY")
-  elif [ -d "$ENTRY_DIR/input" ]; then
-    while IFS= read -r file; do
-      CANDIDATES+=("$file")
-    done < <(find "$ENTRY_DIR/input" -maxdepth 1 -type f | sort)
+  if [ -d "$ENTRY_DIR/input" ]; then
+    if [ "$MULTI_FILE" -eq 0 ]; then
+      while IFS= read -r file; do
+        CANDIDATES+=("$file")
+      done < <(find "$ENTRY_DIR/input" -maxdepth 1 -type f | sort)
+    else
+      CANDIDATES+=("$ENTRY_DIR/input")
+    fi
   fi
   if [ "${#CANDIDATES[@]}" -eq 0 ]; then
     echo "predict.sh: no candidates given and no input/ directory" >&2
@@ -249,9 +265,10 @@ done < <(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}
   "$PREDICT_IMAGE" 2>/dev/null)
 
 # Materialise one candidate in <dest>: every seed file/directory of input/ is
-# copied first, then the candidate replaces the primary file (or overlays the
-# project directory).  The oracle therefore always runs in a directory that
-# contains all seed files and the candidate primary.
+# copied first, then the candidate overlays the project tree (or, for a
+# single-target entry only, replaces that one file).  The oracle therefore
+# always runs in a directory containing all seed/support files and the
+# candidate sources.
 prepare_candidate() {
   local candidate="$1"
   local dest="$2"
@@ -259,22 +276,24 @@ prepare_candidate() {
     cp -a "$ENTRY_DIR/input/." "$dest/" || return 125
   fi
   if [ -d "$candidate" ]; then
-    # A candidate directory is a project root.  If it mirrors input/ (it has
-    # the primary path itself) overlay at the root; otherwise treat it as the
-    # directory holding the primary file (its basename) and overlay there.
     local overlay="$dest"
-    local primary_dir
-    primary_dir=$(dirname "$PRIMARY_REL")
-    local primary_base
-    primary_base=$(basename "$PRIMARY_REL")
-    if [ "$primary_dir" != "." ] && [ ! -e "$candidate/$PRIMARY_REL" ] \
-        && [ -e "$candidate/$primary_base" ]; then
-      overlay="$dest/$primary_dir"
+    if [ "$TARGET_COUNT" -eq 1 ] && [ -n "$TARGET_REL" ]; then
+      local target_dir target_base
+      target_dir=$(dirname "$TARGET_REL")
+      target_base=$(basename "$TARGET_REL")
+      if [ "$target_dir" != "." ] && [ ! -e "$candidate/$TARGET_REL" ] \
+          && [ -e "$candidate/$target_base" ]; then
+        overlay="$dest/$target_dir"
+      fi
     fi
     mkdir -p "$overlay" || return 125
     cp -a "$candidate/." "$overlay/" || return 125
   else
-    local target="$dest/$PRIMARY_REL"
+    if [ "$TARGET_COUNT" -ne 1 ] || [ -z "$TARGET_REL" ]; then
+      echo "predict.sh: entry has $TARGET_COUNT joint reduction targets; pass a candidate directory" >&2
+      return 125
+    fi
+    local target="$dest/$TARGET_REL"
     mkdir -p "$(dirname "$target")" || return 125
     cp -f "$candidate" "$target" || return 125
   fi

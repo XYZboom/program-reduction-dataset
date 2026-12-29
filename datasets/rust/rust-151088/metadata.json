@@ -1625,7 +1625,6 @@
       "input/seed/vendor/zmij/src/tests.rs",
       "input/seed/vendor/zmij/src/traits.rs"
     ],
-    "primary": "input/seed/columnar/src/lib.rs",
     "sha256": {
       "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
       "input/seed/columnar/columnar_derive/Cargo.toml": "0c90cd22351c9cd2fa429bd3d20b4594aeb0ca3c59d13238c4a0dacb8237402d",
@@ -3230,8 +3229,10 @@
       "input/seed/vendor/zmij/src/tests.rs": "7b4c56f3b79836ca00de82952f246a303e7a9754849a6e5939a2c5aa6d62a6fb",
       "input/seed/vendor/zmij/src/traits.rs": "c88b2b8282b423cd925f1999e2de9b03cef4d5d4d17b035d20c0708a5692a935"
     },
-    "note": "joint reduction targets are all 17 project files under input/seed/columnar and input/seed/repro; input/seed/vendor (offline third-party dependencies) stays fixed; a candidate directory overlays the full input tree",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
+      "input/seed/columnar/Cargo.toml",
+      "input/seed/columnar/columnar_derive/Cargo.toml",
       "input/seed/columnar/columnar_derive/src/lib.rs",
       "input/seed/columnar/src/adts/art.rs",
       "input/seed/columnar/src/adts/mod.rs",
@@ -3242,14 +3243,12 @@
       "input/seed/columnar/src/lib.rs",
       "input/seed/columnar/src/main.rs",
       "input/seed/columnar/src/rc.rs",
-      "input/seed/repro/src/main.rs"
-    ],
-    "source_dependency_files": [
-      "input/seed/columnar/Cargo.toml",
-      "input/seed/columnar/columnar_derive/Cargo.toml",
       "input/seed/repro/.cargo/config.toml",
       "input/seed/repro/Cargo.lock",
       "input/seed/repro/Cargo.toml",
+      "input/seed/repro/src/main.rs"
+    ],
+    "source_dependency_files": [
       "input/seed/vendor/anes/.cargo-checksum.json",
       "input/seed/vendor/anes/Cargo.toml",
       "input/seed/vendor/anes/src/lib.rs",
@@ -4843,7 +4842,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "f0ac5de477dbe1c87f4921d6fbfffd33f0dce1b076daf13ea01662a2e968b2de",
+    "canonical_sha256": "30c334af41ef40e30b8d0431298c8acb890d6a12e99094b0a1a3cc8c9984dab0",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#151088 (producer-side)",
     "upstream_path": "rust#151088",
@@ -4859,7 +4858,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "f0ac5de477dbe1c87f4921d6fbfffd33f0dce1b076daf13ea01662a2e968b2de",
+    "predict.sh": "30c334af41ef40e30b8d0431298c8acb890d6a12e99094b0a1a3cc8c9984dab0",
     "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
     "input/seed/columnar/columnar_derive/Cargo.toml": "0c90cd22351c9cd2fa429bd3d20b4594aeb0ca3c59d13238c4a0dacb8237402d",
     "input/seed/columnar/columnar_derive/src/lib.rs": "e9cdb66cfe44bf8c627403c6271cea645187cdebd469a306ed4b5c2a66805b90",

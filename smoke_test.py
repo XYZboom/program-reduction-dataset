@@ -65,9 +65,14 @@ def check_metadata(verify_hashes: bool = False) -> tuple[dict[str, dict], list[s
                 errors.append(f"{name}: metadata.json has no '{key}'")
         if "image" not in m or "input" not in m or "files" not in m:
             continue
-        primary = (ROOT / "datasets" / name / m["input"]["primary"])
-        if not primary.is_file():
-            errors.append(f"{name}: primary input is missing: {m['input']['primary']}")
+        if "primary" in m["input"]:
+            errors.append(f"{name}: input.primary is forbidden; use reduction_targets")
+        targets = m["input"].get("reduction_targets") or []
+        if not targets:
+            errors.append(f"{name}: input.reduction_targets is missing or empty")
+        for rel in targets:
+            if not (ROOT / "datasets" / name / rel).is_file():
+                errors.append(f"{name}: reduction target is missing: {rel}")
         predict = ROOT / "datasets" / name / "predict.sh"
         if not predict.is_file() or not os.access(predict, os.X_OK):
             errors.append(f"{name}: predict.sh is missing or not executable")
@@ -114,12 +119,15 @@ def run_seed(name: str, timeout: int) -> dict:
     if not meta_path.is_file():
         return {"entry": name, "ok": False, "detail": "entry not found"}
     m = json.loads(meta_path.read_text())
-    seed = entry_dir / m["input"]["primary"]
+    targets = m["input"].get("reduction_targets") or []
     predict = entry_dir / "predict.sh"
+    argv = [str(predict)]
+    if len(targets) == 1:
+        argv.append(str(entry_dir / targets[0]))
     started = time.monotonic()
     try:
         proc = subprocess.run(
-            [str(predict), str(seed)],
+            argv,
             capture_output=True, text=True, timeout=timeout,
         )
     except subprocess.TimeoutExpired:

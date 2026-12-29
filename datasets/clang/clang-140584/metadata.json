@@ -43,7 +43,6 @@
       "input/seed/scx/scheds/include/scx/user_exit_info.h",
       "input/seed/scx/scheds/include/vmlinux.h"
     ],
-    "primary": "input/seed/scx/lib/topology.bpf.c",
     "sha256": {
       "input/seed/libbpf/src/bpf_core_read.h": "ffd0d663cb7f3a5c243c7dfc13313438bb83c73d6646da92ef1e912a8d5d9e35",
       "input/seed/libbpf/src/bpf_helper_defs.h": "b41f55d8df80b0e85d1b4ffcc1147627f39794360b3b1728e2631f17dff2652b",
@@ -70,15 +69,13 @@
       "input/seed/scx/scheds/include/scx/user_exit_info.h": "d97a20fce2788244576d838970d4b4a2e8b0bd64515401d0e78459ec767c7ba6",
       "input/seed/scx/scheds/include/vmlinux.h": "f2b197bdce416d8c13e5752a6e7790fb65b2249092505fd6b4c9a0b037e3d606"
     },
-    "note": "the multi-file bug-triggering reproducer project from the bug report; input.primary names the file a candidate replaces, the other input files are its support siblings",
+    "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all files subject to reduction (single-target or joint targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
-      "input/seed/scx/lib/topology.bpf.c"
-    ],
-    "source_dependency_files": [
       "input/seed/libbpf_inc/bpf/bpf_core_read.h",
       "input/seed/libbpf_inc/bpf/bpf_helper_defs.h",
       "input/seed/libbpf_inc/bpf/bpf_helpers.h",
       "input/seed/libbpf_inc/bpf/bpf_tracing.h",
+      "input/seed/scx/lib/topology.bpf.c",
       "input/seed/scx/scheds/include/arch/x86/vmlinux-v6.13-gad3b301aa05a.h",
       "input/seed/scx/scheds/include/arch/x86/vmlinux.h",
       "input/seed/scx/scheds/include/lib/cpumask.h",
@@ -94,14 +91,15 @@
       "input/seed/scx/scheds/include/scx/enums.bpf.h",
       "input/seed/scx/scheds/include/scx/user_exit_info.h",
       "input/seed/scx/scheds/include/vmlinux.h"
-    ]
+    ],
+    "source_dependency_files": []
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "71ffef32781dc64531823e3e42b77da86eac8452e7229d85f536b18642f0cc82",
+    "canonical_sha256": "68fa28e2f4568c342b8ae101366f083ca69189c420577fe6db331dd5bbbe408d",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#140584 (producer-side)",
     "upstream_path": "clang#140584",
@@ -117,7 +115,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "71ffef32781dc64531823e3e42b77da86eac8452e7229d85f536b18642f0cc82",
+    "predict.sh": "68fa28e2f4568c342b8ae101366f083ca69189c420577fe6db331dd5bbbe408d",
     "input/seed/libbpf_inc/bpf/bpf_core_read.h": "ffd0d663cb7f3a5c243c7dfc13313438bb83c73d6646da92ef1e912a8d5d9e35",
     "input/seed/libbpf_inc/bpf/bpf_helper_defs.h": "b41f55d8df80b0e85d1b4ffcc1147627f39794360b3b1728e2631f17dff2652b",
     "input/seed/libbpf_inc/bpf/bpf_helpers.h": "04575f99655917175eef6f44ecc50c081f4e4bfe9b1242d5ecc82f2a57cb3865",
