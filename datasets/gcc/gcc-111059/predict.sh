@@ -81,11 +81,17 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cp "$CFILE" "$tmp/seed.c" || exit 1
 cd "$tmp"
-timeout 20 gcc-13 -w -c seed.c -o bad.o >bad.log 2>&1
-rc=$?
+( timeout 20 gcc-13 -w -c seed.c -o bad.o >bad.log 2>&1; echo $? >bad.rc ) &
+bp=$!
+( timeout 20 clang-18 -w -c seed.c -o good.o >good.log 2>&1; echo $? >good.rc ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f bad.rc ] && [ -f good.rc ] || exit 1
+rc=$(cat bad.rc)
+grc=$(cat good.rc)
 [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] || exit 1
 grep -Fq "internal compiler error: in gimplify_expr" bad.log || exit 1
-timeout 20 clang-18 -w -c seed.c -o good.o >good.log 2>&1 || exit 1
+[ "$grc" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed.c

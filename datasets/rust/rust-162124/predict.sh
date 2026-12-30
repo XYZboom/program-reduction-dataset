@@ -114,12 +114,19 @@ else
   tgood="$tmp/tgood"
 fi
 cd "$work" || exit 1
-timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 3" CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-08-25 test --lib --offline test::delete_file >"$bad" 2>&1; rc=$?
+# bad and good test runs are independent; run them concurrently.
+( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 3" CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-08-25 test --lib --offline test::delete_file >"$bad" 2>&1; echo $? >"$bad.rc" ) &
+bp=$!
+( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 3" CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test --lib --offline test::delete_file >"$good" 2>&1; echo $? >"$good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$bad.rc" ] && [ -f "$good.rc" ] || exit 1
+rc=$(cat "$bad.rc")
+rc2=$(cat "$good.rc")
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'panicked at' "$bad" || exit 1
 grep -Fq 'index out of bounds' "$bad" || exit 1
 grep -Fq 'test result: FAILED' "$bad" || exit 1
-timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 3" CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test --lib --offline test::delete_file >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
 grep -Fq 'test result: ok. 1 passed; 0 failed' "$good" || exit 1
 exit 0

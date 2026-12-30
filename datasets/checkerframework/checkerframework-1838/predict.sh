@@ -116,14 +116,12 @@ run_cf() {
 }
 
 # Bad compiler: must accept the candidate cleanly and emit classes.
-run_cf "$CF_BAD" "$tmp/bad.log" "$tmp/o_bad"
-rcb=$?
+run_cf "$CF_BAD" "$tmp/bad.log" "$tmp/o_bad" & bp=$!
+run_cf "$CF_GOOD" "$tmp/good.log" "$tmp/o_good" & gp=$!
+wait "$bp"; rcb=$?
+wait "$gp"; rcg=$?
 [ "$rcb" -eq 0 ] || exit 1
 find "$tmp/o_bad" -type f -name '*.class' | grep -q . || exit 1
-
-# Good compiler: must reject with the #849 wildcard-bound type mismatch.
-run_cf "$CF_GOOD" "$tmp/good.log" "$tmp/o_good"
-rcg=$?
 [ "$rcg" -ne 0 ] || exit 1
 grep -Fq '[argument.type.incompatible]' "$tmp/good.log" || exit 1
 grep -Fq 'incompatible types in argument' "$tmp/good.log" || exit 1

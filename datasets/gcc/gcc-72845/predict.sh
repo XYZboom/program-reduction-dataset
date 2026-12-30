@@ -81,11 +81,16 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cp "$CFILE" "$tmp/seed.cpp" || exit 1
 cd "$tmp"
-timeout 30 g++-7.1.0 -std=gnu++11 -O0 -w -c seed.cpp -o bad.o >bad.log 2>&1
-rc=$?
+( timeout 30 g++-7.1.0 -std=gnu++11 -O0 -w -c seed.cpp -o bad.o >bad.log 2>&1; echo $? >bad.rc ) &
+bp=$!
+( timeout 30 g++-13 -std=gnu++11 -O0 -w -c seed.cpp -o good.o >good.log 2>&1; echo $? >good.rc ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f bad.rc ] && [ -f good.rc ] || exit 1
+rc=$(cat bad.rc)
+grc=$(cat good.rc)
 [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] || exit 1
 grep -Fq "internal compiler error: in push_access_scope" bad.log || exit 1
-timeout 30 g++-13 -std=gnu++11 -O0 -w -c seed.cpp -o good.o >good.log 2>&1
 if grep -Fq "internal compiler error" good.log; then exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF

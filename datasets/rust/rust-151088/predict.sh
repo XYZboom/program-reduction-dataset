@@ -212,26 +212,22 @@ stack_matches() {
 cd "$WORK/repro" || exit 1
 ok=0
 rm -f "$TMP/stack.log"
-# Bad target cache was warmed with a dummy repro main: force the candidate
-# root crate to compile with rustc 1.94.1 while cached deps stay Fresh.
+# Force the root crate to rebuild for the bad compiler, and start the good
+# reference build concurrently (different CARGO_TARGET_DIR, same source).
 touch "$WORK/repro/src/main.rs"
-timeout 120 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
-  STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
-  SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=45 \
-  cargo +1.94.1 build --release --offline --locked >"$TMP/bad" 2>&1
+( timeout 120 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
+    STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
+    SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=45 \
+    cargo +1.94.1 build --release --offline --locked >"$TMP/bad" 2>&1; echo $? >"$TMP/bad.rc" ) &
+bp=$!
+( timeout 120 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1; echo $? >"$TMP/good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$TMP/bad.rc" ] && [ -f "$TMP/good.rc" ] || exit 1
 if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
 [ "$ok" -eq 1 ] || exit 1
-
-# Restore the root crate mtime before the good build so its prebaked cache is
-# reused when the candidate seed is unchanged.
-if [ -n "$PRISTINE" ] && [ -f "$PRISTINE/repro/src/main.rs" ] && cmp -s "$WORK/repro/src/main.rs" "$PRISTINE/repro/src/main.rs"; then
-  touch -r "$PRISTINE/repro/src/main.rs" "$WORK/repro/src/main.rs"
-else
-  touch "$WORK/repro/src/main.rs"
-fi
 # Good compiler completes without hanging.
-timeout 120 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1
-[ "$?" -eq 0 ] || exit 1
+[ "$(cat "$TMP/good.rc")" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

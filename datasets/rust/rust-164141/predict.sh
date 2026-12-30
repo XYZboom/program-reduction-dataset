@@ -112,12 +112,19 @@ cp -a "$cand" "$work" || exit 1
 # recorded when the target cache was built, so Cargo reuses prebuilt artifacts.
 restore_mtimes "$work" "$pristine"
 cd "$work" || exit 1
-timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-10-14 test --offline >"$bad" 2>&1; rc=$?
+# bad and good test runs are independent; run them concurrently.
+( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-10-14 test --offline >"$bad" 2>&1; echo $? >"$bad.rc" ) &
+bp=$!
+( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test --offline >"$good" 2>&1; echo $? >"$good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$bad.rc" ] && [ -f "$good.rc" ] || exit 1
+rc=$(cat "$bad.rc")
+rc2=$(cat "$good.rc")
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq 'test_get_best_hand ... FAILED' "$bad" || exit 1
 grep -Fq 'left: HighCard(' "$bad" || exit 1
 grep -Fq 'right: HighCard(' "$bad" || exit 1
-timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test --offline >"$good" 2>&1; rc2=$?
 if [ "$rc2" -ne 0 ]; then exit 1; fi
 grep -Fq 'test result: ok' "$good" || exit 1
 if grep -Fq 'FAILED' "$good"; then exit 1; fi

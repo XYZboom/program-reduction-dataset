@@ -221,25 +221,22 @@ stack_matches() {
 
 ok=0
 rm -f "$TMP/stack.log"
-# Bad target cache was warmed with a dummy lib.rs: force the candidate root
-# crate to compile with rustc 1.45.0 while leaving cached dependencies Fresh.
+# Force the root crate to rebuild for the bad compiler, and start the good
+# reference check concurrently (different CARGO_TARGET_DIR, same source).
 touch "$WORK/src/lib.rs"
 ( cd "$WORK" && timeout 90 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
       STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
       SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=45 \
-      cargo +1.45.0 build --offline >"$TMP/bad" 2>&1 )
+      cargo +1.45.0 build --offline >"$TMP/bad" 2>&1; echo $? >"$TMP/bad.rc" ) &
+bp=$!
+( cd "$WORK" && timeout 60 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 check --offline >"$TMP/good" 2>&1; echo $? >"$TMP/good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$TMP/bad.rc" ] && [ -f "$TMP/good.rc" ] || exit 1
 if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
 [ "$ok" -eq 1 ] || exit 1
-
-# Restore the root crate mtime before the good build so its prebaked cache is
-# reused when the candidate seed is unchanged.
-if [ -n "$PRISTINE" ] && [ -f "$PRISTINE/src/lib.rs" ] && cmp -s "$WORK/src/lib.rs" "$PRISTINE/src/lib.rs"; then
-  touch -r "$PRISTINE/src/lib.rs" "$WORK/src/lib.rs"
-else
-  touch "$WORK/src/lib.rs"
-fi
 # good compiler: must compile the candidate without recursion/hang
-( cd "$WORK" && timeout 60 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 check --offline >"$TMP/good" 2>&1 ) || exit 1
+[ "$(cat "$TMP/good.rc")" -eq 0 ] || exit 1
 grep -Fq 'Finished' "$TMP/good" || exit 1
 exit 0
 PREDICT_ORACLE_EOF

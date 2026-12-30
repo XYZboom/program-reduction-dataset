@@ -109,6 +109,13 @@ LC_ALL=C LANG=C JAVA_HOME="$JAVA11" PATH="$JAVA11/bin:$PATH" timeout 45 \
   -AshowPrefixInWarningMessages -AdisableReturnsReceiver -J-Xmx2G \
   -d "$tmp/o_bad" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
 p=$!
+LC_ALL=C LANG=C JAVA_HOME="$JAVA17" PATH="$JAVA17/bin:$PATH" timeout 90 \
+  "$CF_GOOD/checker/bin/javac" \
+  -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
+  -Adetailedmsgtext -Ainfer=ajava -Aajava="$tmp/wpi_good" -Awarns \
+  -AshowPrefixInWarningMessages -AdisableReturnsReceiver -J-Xmx2G \
+  -d "$tmp/o_good" @"$tmp/files" >"$tmp/good.log" 2>&1 &
+gp=$!
 found=0
 matches=0
 for i in $(seq 1 60); do
@@ -126,15 +133,11 @@ for i in $(seq 1 60); do
 done
 if [ "$found" -ne 1 ] || ! kill -0 "$p" 2>/dev/null; then
   kill_tree "$p"; wait "$p" 2>/dev/null || true
+  kill_tree "$gp"; wait "$gp" 2>/dev/null || true
   exit 1
 fi
 kill_tree "$p"; wait "$p" 2>/dev/null || true
-LC_ALL=C LANG=C JAVA_HOME="$JAVA17" PATH="$JAVA17/bin:$PATH" timeout 90 \
-  "$CF_GOOD/checker/bin/javac" \
-  -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
-  -Adetailedmsgtext -Ainfer=ajava -Aajava="$tmp/wpi_good" -Awarns \
-  -AshowPrefixInWarningMessages -AdisableReturnsReceiver -J-Xmx2G \
-  -d "$tmp/o_good" @"$tmp/files" >"$tmp/good.log" 2>&1
+wait "$gp"
 grc=$?
 [ "$grc" -eq 0 ] || exit 1
 find "$tmp/o_good" -type f -name '*.class' | grep -q . || exit 1

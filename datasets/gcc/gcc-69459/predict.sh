@@ -75,14 +75,18 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cp "$CFILE" "$tmp/seed.c" || exit 1
 cd "$tmp"
-s=$(date +%s%N)
-timeout 40 gcc-5.2.0 -O2 -w -fno-pie -Wl,-no-pie seed.c -o bad >/dev/null 2>&1 || exit 1
-e=$(date +%s%N); [ $(( (e-s)/1000000 )) -lt 30000 ] || exit 1
+( s=$(date +%s%N); timeout 40 gcc-5.2.0 -O2 -w -fno-pie -Wl,-no-pie seed.c -o bad >/dev/null 2>&1; rc=$?; e=$(date +%s%N); echo "$rc" >bad.rc; echo $(( (e-s)/1000000 )) >bad.ms ) &
+bp=$!
+( s=$(date +%s%N); timeout 40 gcc-7.1.0 -O2 -w -fno-pie -Wl,-no-pie seed.c -o good >/dev/null 2>&1; rc=$?; e=$(date +%s%N); echo "$rc" >good.rc; echo $(( (e-s)/1000000 )) >good.ms ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f bad.rc ] && [ -f good.rc ] || exit 1
+[ "$(cat bad.rc)" -eq 0 ] || exit 1
+[ "$(cat bad.ms)" -lt 30000 ] || exit 1
+[ "$(cat good.rc)" -eq 0 ] || exit 1
+[ "$(cat good.ms)" -lt 30000 ] || exit 1
 bad=$(env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 5 ./bad 2>/dev/null) || exit 1
 [ "$bad" = "8350a6010eb5c18f" ] || exit 1
-g=$(date +%s%N)
-timeout 40 gcc-7.1.0 -O2 -w -fno-pie -Wl,-no-pie seed.c -o good >/dev/null 2>&1 || exit 1
-e=$(date +%s%N); [ $(( (e-g)/1000000 )) -lt 30000 ] || exit 1
 good=$(env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 5 ./good 2>/dev/null) || exit 1
 [ "$good" = "6350a601180c1a2e" ] || exit 1
 exit 0

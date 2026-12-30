@@ -83,16 +83,22 @@ CFILE="${1:-$HERE/seed.cpp}"
 [ -s "$CFILE" ] || exit 1
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp "$CFILE" "$T/seed.cpp" || exit 1
-# reference: gcc 4.8.0 -O2 prints the expected checksum
-outg=$(timeout 60 /compilers/gcc/4.8.0/bin/g++ -std=c++11 -O2 -w -Wno-narrowing -fno-pie -Wl,-no-pie "$T/seed.cpp" -o "$T/g" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/g" 2>/dev/null)
-[ "$outg" = "checksum = A988DFF7" ] || exit 1
-# clang++ 3.5.0 -O0 reference
+# The three reference/bug compilations and runs are independent; run them concurrently.
+( outg=$(timeout 60 /compilers/gcc/4.8.0/bin/g++ -std=c++11 -O2 -w -Wno-narrowing -fno-pie -Wl,-no-pie "$T/seed.cpp" -o "$T/g" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/g" 2>/dev/null); rc=$?; printf '%s' "$outg" >"$T/outg"; echo "$rc" >"$T/rcg" ) &
+pg=$!
 B=/usr/lib/gcc/x86_64-linux-gnu/13
 flags=(--gcc-toolchain=/usr -B$B -L$B -L/compilers/gcc/4.8.0/lib64 -Wl,-rpath,/compilers/gcc/4.8.0/lib64 -w -Wno-c++11-narrowing -fno-pie -Wl,-no-pie)
-out0=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O0 "$T/seed.cpp" -o "$T/p0" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/p0" 2>/dev/null)
+( out0=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O0 "$T/seed.cpp" -o "$T/p0" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/p0" 2>/dev/null); rc=$?; printf '%s' "$out0" >"$T/out0"; echo "$rc" >"$T/rc0" ) &
+p0=$!
+( out1=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O1 "$T/seed.cpp" -o "$T/p1" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/p1" 2>/dev/null); rc=$?; printf '%s' "$out1" >"$T/out1"; echo "$rc" >"$T/rc1" ) &
+p1=$!
+wait "$pg" "$p0" "$p1" 2>/dev/null || true
+[ "$(cat "$T/rcg" 2>/dev/null)" -eq 0 ] || exit 1
+[ "$(cat "$T/rc0" 2>/dev/null)" -eq 0 ] || exit 1
+[ "$(cat "$T/rc1" 2>/dev/null)" -eq 0 ] || exit 1
+outg=$(cat "$T/outg"); out0=$(cat "$T/out0"); out1=$(cat "$T/out1")
+[ "$outg" = "checksum = A988DFF7" ] || exit 1
 [ "$out0" = "checksum = A988DFF7" ] || exit 1
-# bug: clang++ 3.5.0 -O1 miscompiles
-out1=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O1 "$T/seed.cpp" -o "$T/p1" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/p1" 2>/dev/null)
 [ "$out1" = "checksum = EBADD88A" ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF

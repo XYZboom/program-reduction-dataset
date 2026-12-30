@@ -82,13 +82,20 @@ tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cp "$CFILE" "$tmp/seed.cxx" || exit 1
 cd "$tmp"
-# bad compiler must emit the bug-specific warning within the time limit
-timeout 25 g++-13 -O2 -Wall -std=c++17 -include algorithm -include cstddef -c seed.cxx -o bad.o >bad.log 2>&1 || exit 1
+# bad and good reference compilers are independent; run them concurrently.
+( timeout 25 g++-13 -O2 -Wall -std=c++17 -include algorithm -include cstddef -c seed.cxx -o bad.o >bad.log 2>&1; echo $? >bad.rc ) &
+bp=$!
+( timeout 25 g++-10 -O2 -Wall -std=c++17 -include algorithm -include cstddef -c seed.cxx -o good.o >good.log 2>&1; echo $? >good.rc ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f bad.rc ] && [ -f good.rc ] || exit 1
+rc=$(cat bad.rc)
+grc=$(cat good.rc)
+[ "$rc" -eq 0 ] || exit 1
 grep -Fq "called on unallocated object" bad.log || exit 1
 grep -Fq "[-Wfree-nonheap-object]" bad.log || exit 1
 grep -Fq "warning: 'void operator delete(void*)'" bad.log || exit 1
-# good reference compiler must compile cleanly with no such warning
-timeout 25 g++-10 -O2 -Wall -std=c++17 -include algorithm -include cstddef -c seed.cxx -o good.o >good.log 2>&1 || exit 1
+[ "$grc" -eq 0 ] || exit 1
 ! grep -Fq "Wfree-nonheap-object" good.log || exit 1
 exit 0
 PREDICT_ORACLE_EOF

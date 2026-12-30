@@ -129,19 +129,30 @@ if [ "$work" = "$cache/project" ]; then
 fi
 
 test_name=xlsb_updater::tests::stream_replace_then_save_streaming
-( cd "$work" && timeout 120 env CARGO_TARGET_DIR="$tbad" \
-    env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" cargo +nightly-2026-11-25 test --release --offline --lib "$test_name" >"$tmp/bad" 2>&1 )
-rc=$?
-if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
-grep -Fq "thread '$test_name'" "$tmp/bad" || exit 1
-grep -Fq 'has overflowed its stack' "$tmp/bad" || exit 1
-grep -Fq 'fatal runtime error: stack overflow, aborting' "$tmp/bad" || exit 1
-
-( cd "$work" && timeout 120 env CARGO_TARGET_DIR="$tgood" \
-    env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" cargo +1.99.1 test --release --offline --lib "$test_name" >"$tmp/good" 2>&1 )
-rc2=$?
-[ "$rc2" -eq 0 ] || exit 1
-grep -Eq 'test result: ok\. 1 passed; 0 failed' "$tmp/good" || exit 1
+# bad and good builds/tests are independent; run them concurrently.
+(
+  cd "$work" && timeout 120 env CARGO_TARGET_DIR="$tbad" \
+    env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" cargo +nightly-2026-11-25 test --release --offline --lib "$test_name" >"$tmp/bad" 2>&1
+  rc=$?
+  if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then echo 1 >"$tmp/bad.rc"; exit 0; fi
+  grep -Fq "thread '$test_name'" "$tmp/bad" || { echo 1 >"$tmp/bad.rc"; exit 0; }
+  grep -Fq 'has overflowed its stack' "$tmp/bad" || { echo 1 >"$tmp/bad.rc"; exit 0; }
+  grep -Fq 'fatal runtime error: stack overflow, aborting' "$tmp/bad" || { echo 1 >"$tmp/bad.rc"; exit 0; }
+  echo 0 >"$tmp/bad.rc"
+) &
+bp=$!
+(
+  cd "$work" && timeout 120 env CARGO_TARGET_DIR="$tgood" \
+    env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" cargo +1.99.1 test --release --offline --lib "$test_name" >"$tmp/good" 2>&1
+  rc2=$?
+  if [ "$rc2" -ne 0 ]; then echo 1 >"$tmp/good.rc"; exit 0; fi
+  grep -Eq 'test result: ok\. 1 passed; 0 failed' "$tmp/good" || { echo 1 >"$tmp/good.rc"; exit 0; }
+  echo 0 >"$tmp/good.rc"
+) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ "$(cat "$tmp/bad.rc" 2>/dev/null)" = 0 ] || exit 1
+[ "$(cat "$tmp/good.rc" 2>/dev/null)" = 0 ] || exit 1
 
 exit 0
 PREDICT_ORACLE_EOF

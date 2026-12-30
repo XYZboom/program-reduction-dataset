@@ -84,15 +84,19 @@ trap 'rm -rf "$tmp"' EXIT
 cp "$(readlink -f "$f")" "$tmp/cand.go"
 cd "$tmp"
 printf 'module cand\n\ngo 1.25\n' > "$tmp/go.mod"
-timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$cache/bad" GOFLAGS= /opt/go/go1.25.5/bin/go build -o /dev/null cand.go >"$tmp/bad" 2>&1
-rc=$?
+( timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$cache/bad" GOFLAGS= /opt/go/go1.25.5/bin/go build -o /dev/null cand.go >"$tmp/bad" 2>&1; echo $? >"$tmp/bad.rc" ) &
+bp=$!
+( timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$cache/good" GOFLAGS= /opt/go/go1.27.5/bin/go build -o /dev/null cand.go >"$tmp/good" 2>&1; echo $? >"$tmp/good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$tmp/bad.rc" ] && [ -f "$tmp/good.rc" ] || exit 1
+rc=$(cat "$tmp/bad.rc")
+grc=$(cat "$tmp/good.rc")
 if [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]; then exit 1; fi
 grep -Fq "internal compiler error: 'MatchLog': panic during sccp while compiling MatchLog" "$tmp/bad" || exit 1
 grep -Fq "cmd/compile/internal/ssa.(*worklist).propagate" "$tmp/bad" || exit 1
 grep -Fq "cmd/compile/internal/ssa.sccp(" "$tmp/bad" || exit 1
 grep -Fq "runtime error: index out of range" "$tmp/bad" || exit 1
-timeout 30 env GOTOOLCHAIN=local GO111MODULE=on GOCACHE="$cache/good" GOFLAGS= /opt/go/go1.27.5/bin/go build -o /dev/null cand.go >"$tmp/good" 2>&1
-grc=$?
 [ "$grc" -ne 124 ] || exit 1
 [ "$grc" -ne 127 ] || exit 1
 if grep -Fq "internal compiler error" "$tmp/good"; then exit 1; fi

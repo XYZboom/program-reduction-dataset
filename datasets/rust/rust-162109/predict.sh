@@ -119,16 +119,18 @@ pristine=/opt/precache/rust-162109/seed
 [ -d "$pristine" ] || { echo "rust-162109 oracle: missing pristine seed" >&2; exit 125; }
 restore_mtimes "$seed" "$pristine"
 
-# bad compiler: must fail with E0282 while compiling valid doctests/tests
-(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tbad" rustup run 1.99.1 cargo test --offline) >"$tmp/bad" 2>&1
-rc=$?
+# bad and good compilers are independent; run them concurrently.
+( cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tbad" rustup run 1.99.1 cargo test --offline >"$tmp/bad" 2>&1; echo $? >"$tmp/bad.rc" ) &
+bp=$!
+( cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tgood" rustup run nightly-2026-12-01 cargo test --offline >"$tmp/good" 2>&1; echo $? >"$tmp/good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$tmp/bad.rc" ] && [ -f "$tmp/good.rc" ] || exit 1
+rc=$(cat "$tmp/bad.rc")
+rc2=$(cat "$tmp/good.rc")
 [ "$rc" -eq 101 ] || exit 1
 grep -Fq 'error[E0282]: type annotations needed' "$tmp/bad" || exit 1
 grep -Fq 'test result: FAILED' "$tmp/bad" || exit 1
-
-# good compiler: accepts and passes all tests
-(cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tgood" rustup run nightly-2026-12-01 cargo test --offline) >"$tmp/good" 2>&1
-rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 grep -Fq 'test result: ok' "$tmp/good" || exit 1
 if grep -Fq 'FAILED' "$tmp/good"; then exit 1; fi

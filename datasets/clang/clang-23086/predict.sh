@@ -94,16 +94,20 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/tree" || exit 1
 cp -a "$root/." "$tmp/tree/" || exit 1
 INCS="-Ibuild/gdb -Ibuild -Igdb -Igdb/common -Iinclude -Ibfd -Ibuild/bfd -Ilibiberty -Ilibdecnumber -Igdb/gnulib/import"
-# Baseline without -Wunused-function must be clean of unused-function warnings.
-out0=$(cd "$tmp/tree" && LC_ALL=C timeout 120 clang-18 -fsyntax-only -fblocks $INCS gdb/remote.c 2>&1)
-rc0=$?
+# Baseline and -Wunused-function syntax checks are independent; run concurrently.
+( cd "$tmp/tree" && LC_ALL=C timeout 120 clang-18 -fsyntax-only -fblocks $INCS gdb/remote.c >"$tmp/out0" 2>&1; echo $? >"$tmp/rc0" ) &
+p0=$!
+( cd "$tmp/tree" && LC_ALL=C timeout 120 clang-18 -fsyntax-only -fblocks -Wunused-function $INCS gdb/remote.c >"$tmp/out" 2>&1; echo $? >"$tmp/rc" ) &
+p1=$!
+wait "$p0" "$p1" 2>/dev/null || true
+[ -f "$tmp/rc0" ] && [ -f "$tmp/rc" ] || exit 1
+out0=$(cat "$tmp/out0"); rc0=$(cat "$tmp/rc0")
+out=$(cat "$tmp/out"); rc=$(cat "$tmp/rc")
 [ "$rc0" -eq 0 ] || exit 1
 printf '%s\n' "$out0" | grep -q "warning: unused function" && exit 1
 # With -Wunused-function, bug-specific signature: at least one spurious warning
 # for a VEC_* macro-generated static function, and no non-VEC unused-function
 # warning; reduction may change warning count and remaining VEC function set.
-out=$(cd "$tmp/tree" && LC_ALL=C timeout 120 clang-18 -fsyntax-only -fblocks -Wunused-function $INCS gdb/remote.c 2>&1)
-rc=$?
 [ "$rc" -eq 0 ] || exit 1
 warn=$(printf '%s\n' "$out" | grep "warning: unused function")
 [ -n "$warn" ] || exit 1

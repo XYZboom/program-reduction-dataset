@@ -100,9 +100,192 @@ if [ -d "$SEED/res" ]; then
 fi
 cp="$(find "$DEPS" -name '*.jar' | sort | tr '\n' ':')"
 mkdir -p "$tmp/bad" "$tmp/good"
-( LC_ALL=C timeout 180 "$BADJAVAC" -J-XX:TieredStopAtLevel=1 -nowarn -cp "$cp" -d "$tmp/bad" @/tmp/.srcs.$$ >"$tmp/bad.log" 2>&1; echo $? >"$tmp/bad.rc" ) &
+cat > "$tmp/jcd.py" <<'JCDPY'
+#!/usr/bin/env python3
+import sys, os, base64, time, subprocess, tempfile, shutil
+
+JAVA_SRC = r"""import javax.tools.*;
+import java.io.*;
+import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+public class JavacDaemon {
+  static String b64(byte[] b) { return Base64.getEncoder().encodeToString(b); }
+  public static void main(String[] args) throws Exception {
+    File base = new File(args[0]);
+    File reqDir = new File(base, "req");
+    File respDir = new File(base, "resp");
+    reqDir.mkdirs(); respDir.mkdirs();
+    while (true) {
+      File[] reqs = reqDir.listFiles();
+      if (reqs != null) {
+        Arrays.sort(reqs, new Comparator<File>() {
+          public int compare(File a, File b) { return a.getName().compareTo(b.getName()); }
+        });
+        for (File req : reqs) {
+          String name = req.getName();
+          if (!name.endsWith(".req")) continue;
+          String id = name.substring(0, name.length() - 4);
+          try {
+            List<String> lines = Files.readAllLines(req.toPath(), StandardCharsets.UTF_8);
+            int n = Integer.parseInt(lines.get(0).trim());
+            String[] jargs = new String[n];
+            for (int i = 0; i < n; i++) {
+              jargs[i] = new String(Base64.getDecoder().decode(lines.get(i + 1).trim()), StandardCharsets.UTF_8);
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ByteArrayOutputStream err = new ByteArrayOutputStream();
+            int rc = 0;
+            try {
+              JavaCompiler c = ToolProvider.getSystemJavaCompiler();
+              if (c == null) {
+                err.write("jcd: no system java compiler".getBytes(StandardCharsets.UTF_8));
+                rc = 2;
+              } else {
+                rc = c.run(null, out, err, jargs);
+              }
+            } catch (Throwable t) {
+              PrintStream ps = new PrintStream(err, true, "UTF-8");
+              t.printStackTrace(ps);
+              rc = 3;
+            }
+            String resp = rc + "\n" + b64(out.toByteArray()) + "\n" + b64(err.toByteArray()) + "\n";
+            File tmp = new File(respDir, id + ".tmp");
+            Files.write(tmp.toPath(), resp.getBytes(StandardCharsets.UTF_8));
+            Files.move(tmp.toPath(), new File(respDir, id + ".resp").toPath(),
+                       StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            req.delete();
+          } catch (Throwable t) {
+            try {
+              String resp = "3\n\n" + b64(String.valueOf(t).getBytes(StandardCharsets.UTF_8)) + "\n";
+              File tmp = new File(respDir, id + ".tmp");
+              Files.write(tmp.toPath(), resp.getBytes(StandardCharsets.UTF_8));
+              Files.move(tmp.toPath(), new File(respDir, id + ".resp").toPath(),
+                         StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (Throwable ignored) {}
+            req.delete();
+          }
+        }
+      }
+      Thread.sleep(2);
+    }
+  }
+}
+"""
+
+def main():
+    if len(sys.argv) < 4:
+        print("jcd: usage: jcd.py <javac> <tag> <jvm-opts...> -- <javac-args...>", file=sys.stderr)
+        return 2
+    javac = sys.argv[1]
+    tag = sys.argv[2]
+    try:
+        sep = sys.argv.index("--")
+    except ValueError:
+        sep = 3
+    jvm_opts = sys.argv[3:sep]
+    orig_jargs = sys.argv[sep + 1:]
+    try:
+        pid1 = open("/proc/1/cmdline", "rb").read()
+    except Exception:
+        pid1 = b""
+    if b"sleep" not in pid1:
+        return subprocess.call([javac] + orig_jargs)
+    jargs = [a for a in orig_jargs if not a.startswith("-J")]
+    base = os.path.join(tempfile.gettempdir(), ".jcd-" + tag)
+    classes = os.path.join(base, "classes")
+    req = os.path.join(base, "req")
+    resp = os.path.join(base, "resp")
+    os.makedirs(req, exist_ok=True)
+    os.makedirs(resp, exist_ok=True)
+    pidfile = os.path.join(base, "pid")
+
+    def alive(pid):
+        try:
+            os.kill(pid, 0)
+            with open("/proc/%d/cmdline" % pid, "rb") as f:
+                cmd = f.read()
+            return b"JavacDaemon" in cmd
+        except Exception:
+            return False
+
+    def read_pid():
+        try:
+            return int(open(pidfile).read().strip())
+        except Exception:
+            return None
+
+    pid = read_pid()
+    if pid is None or not alive(pid):
+        for d in (req, resp):
+            for fn in os.listdir(d):
+                try:
+                    os.unlink(os.path.join(d, fn))
+                except Exception:
+                    pass
+        src = os.path.join(base, "JavacDaemon.java")
+        with open(src, "w") as f:
+            f.write(JAVA_SRC)
+        os.makedirs(classes, exist_ok=True)
+        subprocess.run([javac, "-d", classes, src],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        java = os.path.join(os.path.dirname(os.path.abspath(javac)), "java")
+        if not os.path.exists(java):
+            java = shutil.which("java") or java
+        log = open(os.path.join(base, "daemon.log"), "ab")
+        proc = subprocess.Popen([java] + jvm_opts + ["-cp", classes, "JavacDaemon", base],
+                                stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                start_new_session=True, close_fds=True)
+        with open(pidfile, "w") as f:
+            f.write(str(proc.pid))
+        deadline = time.time() + 20
+        while time.time() < deadline:
+            if proc.poll() is not None:
+                print("jcd: daemon exited during startup", file=sys.stderr)
+                return 125
+            time.sleep(0.01)
+            break
+    jid = "%d-%d" % (os.getpid(), time.time_ns())
+    tmp_req = os.path.join(req, jid + ".tmp")
+    lines = [str(len(jargs))]
+    for a in jargs:
+        lines.append(base64.b64encode(a.encode("utf-8")).decode("ascii"))
+    with open(tmp_req, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(tmp_req, os.path.join(req, jid + ".req"))
+    rpath = os.path.join(resp, jid + ".resp")
+    deadline = time.time() + 170
+    while time.time() < deadline:
+        if os.path.exists(rpath):
+            with open(rpath) as f:
+                data = f.read().splitlines()
+            try:
+                os.unlink(rpath)
+            except Exception:
+                pass
+            if len(data) < 3:
+                print("jcd: malformed response", file=sys.stderr)
+                return 125
+            rc = int(data[0])
+            out = base64.b64decode(data[1]) if data[1] else b""
+            err = base64.b64decode(data[2]) if data[2] else b""
+            if out:
+                sys.stdout.buffer.write(out); sys.stdout.buffer.flush()
+            if err:
+                sys.stderr.buffer.write(err); sys.stderr.buffer.flush()
+            return rc
+        time.sleep(0.002)
+    print("jcd: timeout waiting for daemon", file=sys.stderr)
+    return 124
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+JCDPY
+( LC_ALL=C timeout 180 python3 "$tmp/jcd.py" "$BADJAVAC" "j8242022-bad" "-XX:TieredStopAtLevel=1" -- -nowarn -cp "$cp" -d "$tmp/bad" @/tmp/.srcs.$$ >"$tmp/bad.log" 2>&1; echo $? >"$tmp/bad.rc" ) &
 bad_pid=$!
-( LC_ALL=C timeout 180 "$GOODJAVAC" -J-XX:TieredStopAtLevel=1 -nowarn -cp "$cp" -d "$tmp/good" @/tmp/.srcs.$$ >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+( LC_ALL=C timeout 180 python3 "$tmp/jcd.py" "$GOODJAVAC" "j8242022-good" "-XX:TieredStopAtLevel=1" -- -nowarn -cp "$cp" -d "$tmp/good" @/tmp/.srcs.$$ >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
 good_pid=$!
 wait "$bad_pid"
 wait "$good_pid"

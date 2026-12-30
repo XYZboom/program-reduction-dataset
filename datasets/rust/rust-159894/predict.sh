@@ -94,14 +94,19 @@ rm -rf "$cache/heapless" || exit 1
 cp -a "$seed" "$cache/heapless" || exit 1
 find "$cache/heapless" -type f \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' \) -exec touch {} + 2>/dev/null || true
 cd "$cache/project" || exit 1
-timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$cache/bad-target" cargo +nightly-2026-07-25 check --offline >"$tmp/bad" 2>&1
-rc=$?
+# bad and good cargo checks are independent; run them concurrently.
+( timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$cache/bad-target" cargo +nightly-2026-07-25 check --offline >"$tmp/bad" 2>&1; echo $? >"$tmp/bad.rc" ) &
+bp=$!
+( timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$cache/good-target" cargo +nightly-2026-07-31 check --offline >"$tmp/good" 2>&1; echo $? >"$tmp/good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$tmp/bad.rc" ] && [ -f "$tmp/good.rc" ] || exit 1
+rc=$(cat "$tmp/bad.rc")
+rc2=$(cat "$tmp/good.rc")
 [ "$rc" -eq 101 ] || exit 1
 grep -Fq "rustc_infer/src/infer/context.rs" "$tmp/bad" || exit 1
 grep -Fq 'called `Result::unwrap_err()` on an `Ok` value' "$tmp/bad" || exit 1
 grep -Fq "error: internal compiler error: OpaqueTypeStorage" "$tmp/bad" || exit 1
-timeout 120 env RUSTFLAGS=-Znext-solver CARGO_TARGET_DIR="$cache/good-target" cargo +nightly-2026-07-31 check --offline >"$tmp/good" 2>&1
-rc2=$?
 [ "$rc2" -eq 0 ] || exit 1
 if grep -Fq "internal compiler error" "$tmp/good"; then exit 1; fi
 exit 0

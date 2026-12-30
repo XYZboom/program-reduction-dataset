@@ -105,8 +105,14 @@ FLAGS=(-target bpf -mcpu=v3 -O2 -g -D__TARGET_ARCH_x86
     -I scheds/include -I scheds/include/arch/x86 -I .
     -I "$seed/libbpf_inc"
     -c lib/topology.bpf.c)
-LC_ALL=C timeout 90 clang-19 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/bad.log" 2>&1
-rc=$?
+( LC_ALL=C timeout 90 clang-19 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/bad.log" 2>&1; echo $? >"$tmp/bad.rc" ) &
+bp=$!
+( LC_ALL=C timeout 60 clang-18 "${FLAGS[@]}" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+gp=$!
+wait "$bp" "$gp" 2>/dev/null || true
+[ -f "$tmp/bad.rc" ] && [ -f "$tmp/good.rc" ] || exit 1
+rc=$(cat "$tmp/bad.rc")
+rc2=$(cat "$tmp/good.rc")
 [ "$rc" -ne 0 ] || exit 1
 [ "$rc" -ne 124 ] || exit 1
 [ "$rc" -ne 127 ] || exit 1
@@ -114,8 +120,6 @@ grep -Fq "PLEASE submit a bug report" "$tmp/bad.log" || exit 1
 grep -Fq "clang frontend command failed with exit code 139" "$tmp/bad.log" || exit 1
 grep -Fq "clang::Sema::CorrectDelayedTyposInExpr" "$tmp/bad.log" || exit 1
 # Reference: clang-18 must give ordinary error, not a crash.
-LC_ALL=C timeout 60 clang-18 "${FLAGS[@]}" -o "$tmp/good.o" >"$tmp/good.log" 2>&1
-rc2=$?
 [ "$rc2" -eq 1 ] || exit 1
 if grep -Fq "PLEASE submit a bug report" "$tmp/good.log"; then exit 1; fi
 if grep -Fq "exit code 139" "$tmp/good.log"; then exit 1; fi
