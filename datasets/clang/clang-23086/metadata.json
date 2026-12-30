@@ -336,7 +336,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "54ea7ab77589adaa2d19b6b8778b4dad3cb9c7de879a8785d3f815217d817c18",
+    "canonical_sha256": "68a9833d75cf4ea032bd5e8bc7b358be3e9080908d7d31180a7742dedf578822",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#23086 (producer-side)",
     "upstream_path": "clang#23086",
@@ -352,7 +352,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "54ea7ab77589adaa2d19b6b8778b4dad3cb9c7de879a8785d3f815217d817c18",
+    "predict.sh": "68a9833d75cf4ea032bd5e8bc7b358be3e9080908d7d31180a7742dedf578822",
     "input/seed/build/bfd/bfd.h": "8d4f0ac7cdfe220b9d35dd9fb68632712fdddb6927e7d236e56bfb49ca080aab",
     "input/seed/build/gdb/build-gnulib/config.h": "fd2199444da178eca44f28748c5ac6205cae51854c75803400ea31403b998fae",
     "input/seed/build/gdb/config.h": "65479e75a27ff4acd267cefe2836582e43a19597ea6c380b3cb42199b0431ede",

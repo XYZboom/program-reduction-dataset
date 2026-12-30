@@ -34,7 +34,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/llvm/llvm-project/issues/25650 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 88288e43b35525923a78fb0891318d96bc4e8b3595eca4e78854124b429b012d),
+# compile stages scheduled concurrently (embedded oracle sha256 4d0930e52081aed57a97add18876222b655147ed4239a59d0ad1717be639158d),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -70,6 +70,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/bin/bash
+if [ "${PREDICT_NO_ASLR:-0}" != "1" ]; then
+  exec env PREDICT_NO_ASLR=1 /usr/bin/setarch "$(uname -m)" -R /bin/bash "$0" "$@"
+fi
 # Strict oracle for clang#25650 (wrong-code):
 # csmith testcase; gcc 4.8.0 -O2 and clang++ 3.5.0 -O0 print checksum = A988DFF7,
 # clang++ 3.5.0 -O1 miscompiles and prints checksum = EBADD88A.
@@ -81,15 +84,15 @@ CFILE="${1:-$HERE/seed.cpp}"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp "$CFILE" "$T/seed.cpp" || exit 1
 # reference: gcc 4.8.0 -O2 prints the expected checksum
-outg=$(timeout 60 /compilers/gcc/4.8.0/bin/g++ -std=c++11 -O2 -w -Wno-narrowing "$T/seed.cpp" -o "$T/g" >/dev/null 2>&1 && timeout 10 "$T/g" 2>/dev/null)
+outg=$(timeout 60 /compilers/gcc/4.8.0/bin/g++ -std=c++11 -O2 -w -Wno-narrowing -fno-pie -Wl,-no-pie "$T/seed.cpp" -o "$T/g" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/g" 2>/dev/null)
 [ "$outg" = "checksum = A988DFF7" ] || exit 1
 # clang++ 3.5.0 -O0 reference
 B=/usr/lib/gcc/x86_64-linux-gnu/13
-flags=(--gcc-toolchain=/usr -B$B -L$B -L/compilers/gcc/4.8.0/lib64 -Wl,-rpath,/compilers/gcc/4.8.0/lib64 -w -Wno-c++11-narrowing)
-out0=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O0 "$T/seed.cpp" -o "$T/p0" >/dev/null 2>&1 && timeout 10 "$T/p0" 2>/dev/null)
+flags=(--gcc-toolchain=/usr -B$B -L$B -L/compilers/gcc/4.8.0/lib64 -Wl,-rpath,/compilers/gcc/4.8.0/lib64 -w -Wno-c++11-narrowing -fno-pie -Wl,-no-pie)
+out0=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O0 "$T/seed.cpp" -o "$T/p0" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/p0" 2>/dev/null)
 [ "$out0" = "checksum = A988DFF7" ] || exit 1
 # bug: clang++ 3.5.0 -O1 miscompiles
-out1=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O1 "$T/seed.cpp" -o "$T/p1" >/dev/null 2>&1 && timeout 10 "$T/p1" 2>/dev/null)
+out1=$(timeout 60 clang++-3.5.0 "${flags[@]}" -O1 "$T/seed.cpp" -o "$T/p1" >/dev/null 2>&1 && env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 10 "$T/p1" 2>/dev/null)
 [ "$out1" = "checksum = EBADD88A" ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
@@ -323,7 +326,7 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \

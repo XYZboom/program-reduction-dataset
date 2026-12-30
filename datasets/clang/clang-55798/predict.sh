@@ -34,7 +34,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/llvm/llvm-project/issues/55798 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 fc228a03d5d1bf3f644bb70475382abe881e6fe51a5e3a25160dbf1caf1570aa),
+# compile stages scheduled concurrently (embedded oracle sha256 1804d1e1c34d27a527a1361c3e362a227abdc6bb0097548635e5dcb5c0c57942),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -70,6 +70,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
+if [ "${PREDICT_NO_ASLR:-0}" != "1" ]; then
+  exec env PREDICT_NO_ASLR=1 /usr/bin/setarch "$(uname -m)" -R /bin/bash "$0" "$@"
+fi
 # Strict oracle for clang#55798 (compile-hang): OpenTTD settings table on 32-bit ARM.
 # bad:  clang++-18 --target=armv7a-linux-gnueabihf -O1 hangs (>60s timeout, rc 124)
 # good: clang++-19 same flags completes in a few seconds; clang++-18 -O0 completes <1s
@@ -414,7 +417,7 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \

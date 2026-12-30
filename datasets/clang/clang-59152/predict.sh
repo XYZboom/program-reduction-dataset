@@ -34,7 +34,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://github.com/llvm/llvm-project/issues/59152 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 54caff0523b6d8c5f6d409aaa717c8d866c17f9c5723e51a8198abb6123961e8),
+# compile stages scheduled concurrently (embedded oracle sha256 d45db967b3ef9babf07fea97da9779e32508740de769a28cb3f0606504943301),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -70,6 +70,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
+if [ "${PREDICT_NO_ASLR:-0}" != "1" ]; then
+  exec env PREDICT_NO_ASLR=1 /usr/bin/setarch "$(uname -m)" -R /bin/bash "$0" "$@"
+fi
 # Oracle for clang#59152 (cppfront -O1 -DNDEBUG compile-hang):
 # wait then inspect live stack with gdb; require LLVM LoopRotate/MemorySSA stack.
 set -u
@@ -390,7 +393,7 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \

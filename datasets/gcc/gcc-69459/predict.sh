@@ -27,7 +27,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://gcc.gnu.org/bugzilla/show_bug.cgi?id=69459 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 20f14f905244798a96c27cd6363a85dbd07af79856d4fd86a879e04820831d97),
+# compile stages scheduled concurrently (embedded oracle sha256 8f8c25939cf76415010e6fa6a6bb5b1c1a706664fcf4edc7493263d38e310a18),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -63,6 +63,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/bin/bash
+if [ "${PREDICT_NO_ASLR:-0}" != "1" ]; then
+  exec env PREDICT_NO_ASLR=1 /usr/bin/setarch "$(uname -m)" -R /bin/bash "$0" "$@"
+fi
 # strict oracle for gcc-pr69459 (wrong-code): gcc-5.2.0 miscompiles, gcc-7.1.0 is correct.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -73,14 +76,14 @@ trap 'rm -rf "$tmp"' EXIT
 cp "$CFILE" "$tmp/seed.c" || exit 1
 cd "$tmp"
 s=$(date +%s%N)
-timeout 40 gcc-5.2.0 -O2 -w seed.c -o bad >/dev/null 2>&1 || exit 1
+timeout 40 gcc-5.2.0 -O2 -w -fno-pie -Wl,-no-pie seed.c -o bad >/dev/null 2>&1 || exit 1
 e=$(date +%s%N); [ $(( (e-s)/1000000 )) -lt 30000 ] || exit 1
-bad=$(timeout 5 ./bad 2>/dev/null) || exit 1
+bad=$(env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 5 ./bad 2>/dev/null) || exit 1
 [ "$bad" = "8350a6010eb5c18f" ] || exit 1
 g=$(date +%s%N)
-timeout 40 gcc-7.1.0 -O2 -w seed.c -o good >/dev/null 2>&1 || exit 1
+timeout 40 gcc-7.1.0 -O2 -w -fno-pie -Wl,-no-pie seed.c -o good >/dev/null 2>&1 || exit 1
 e=$(date +%s%N); [ $(( (e-g)/1000000 )) -lt 30000 ] || exit 1
-good=$(timeout 5 ./good 2>/dev/null) || exit 1
+good=$(env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC MALLOC_PERTURB_=165 timeout 5 ./good 2>/dev/null) || exit 1
 [ "$good" = "6350a601180c1a2e" ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
@@ -230,7 +233,7 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \

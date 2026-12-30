@@ -37,7 +37,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "f93f806742b4cb4bc0c590a3944715f0cce1ff94ec8d63301c3f474da3ddd290",
+    "canonical_sha256": "43ff2b632f244f71b2c696e5a23edc7bc7bf389fcd968ede9491480b60c11b8a",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for gcc-pr69459 (producer-side)",
     "upstream_path": "gcc-pr69459",
@@ -52,7 +52,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "f93f806742b4cb4bc0c590a3944715f0cce1ff94ec8d63301c3f474da3ddd290",
+    "predict.sh": "43ff2b632f244f71b2c696e5a23edc7bc7bf389fcd968ede9491480b60c11b8a",
     "input/seed.c": "682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85"
   }
 }

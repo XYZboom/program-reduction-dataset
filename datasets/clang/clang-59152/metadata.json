@@ -53,7 +53,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "93b2181bf622d079149255de7b6d79d475c005019c3adb6d9e80322bf7be82c1",
+    "canonical_sha256": "5b7c5e7d2f4aaa57d47f48130f06a32e0949f829bc38d490f9bed8f89f5dfb60",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#59152 (producer-side)",
     "upstream_path": "clang#59152",
@@ -69,7 +69,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "93b2181bf622d079149255de7b6d79d475c005019c3adb6d9e80322bf7be82c1",
+    "predict.sh": "5b7c5e7d2f4aaa57d47f48130f06a32e0949f829bc38d490f9bed8f89f5dfb60",
     "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
     "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
     "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",

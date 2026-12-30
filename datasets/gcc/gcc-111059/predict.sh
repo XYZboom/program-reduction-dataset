@@ -34,7 +34,7 @@
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
 # The oracle is derived from https://gcc.gnu.org/bugzilla/show_bug.cgi?id=111059 with its independent
-# compile stages scheduled concurrently (embedded oracle sha256 6cab2e9a7ed32a17f9ebcc0d6e5c22167da6c55a04b7db41ccfd96509f6af3ff),
+# compile stages scheduled concurrently (embedded oracle sha256 fa4486fd2dab89f3d4e600bc415851a33c4fc1bdfe695de4faf1c3045ab40b95),
 # and written to r.sh inside the container.  Its exit-code meaning is
 # 0 = interesting, 1 = rejected.
 #
@@ -70,6 +70,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/bin/bash
+if [ "${PREDICT_NO_ASLR:-0}" != "1" ]; then
+  exec env PREDICT_NO_ASLR=1 /usr/bin/setarch "$(uname -m)" -R /bin/bash "$0" "$@"
+fi
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 if [ $# -ge 1 ]; then CFILE=$1; else CFILE=${CFILE:-$HERE/seed.c}; fi
@@ -315,7 +318,7 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \

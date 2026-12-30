@@ -66,6 +66,11 @@ case "$ACTION" in
       exit 125
     fi
 
+    SECCOMP_ARGS=()
+    case "$(read_meta language)" in
+      c|c++) SECCOMP_ARGS+=(--security-opt seccomp=unconfined) ;;
+    esac
+
     if [ -s "$STATE_FILE" ]; then
       echo "pool.sh: a pool is already recorded in $STATE_FILE; run 'docker/pool.sh down $ENTRY_ARG' first" >&2
       exit 1
@@ -83,6 +88,7 @@ case "$ACTION" in
     while [ "$index" -lt "$POOL_SIZE" ]; do
       name="$PREFIX-$index"
       if docker run -d --name "$name" --network none \
+          "${SECCOMP_ARGS[@]}" \
           --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
           --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges \
           --user "$(id -u):$(id -g)" \
