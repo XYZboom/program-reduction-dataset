@@ -107,10 +107,10 @@ while True:
         break
     cancel = threading.Event()
     def wake(cancel=cancel):
-        time.sleep(INTERVAL)
-        if not cancel.is_set():
+        if not cancel.wait(INTERVAL):
             gdb.post_event(lambda: gdb.execute("interrupt"))
-    threading.Thread(target=wake, daemon=True).start()
+    wake_thread = threading.Thread(target=wake, daemon=True)
+    wake_thread.start()
     try:
         gdb.execute("run" if first else "continue")
     except gdb.error as e:
@@ -118,6 +118,7 @@ while True:
         log.write("=== GDB_ERROR %s ===\n" % e)
         break
     cancel.set()
+    wake_thread.join(timeout=2.0)
     first = False
     inf = gdb.selected_inferior()
     if inf.pid == 0:

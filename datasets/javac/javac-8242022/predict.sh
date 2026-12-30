@@ -174,6 +174,154 @@ public class JavacDaemon {
 }
 """
 
+import fcntl, signal
+
+JCD_POOL = max(1, int(os.environ.get("JCD_DAEMONS", "2")))
+JCD_TIMEOUT = float(os.environ.get("JCD_TIMEOUT", "45"))
+
+
+def _base(tag, slot):
+    return os.path.join(tempfile.gettempdir(), ".jcd-%s-%d" % (tag, slot))
+
+
+def _alive(pid, base):
+    try:
+        os.kill(pid, 0)
+        with open("/proc/%d/cmdline" % pid, "rb") as f:
+            cmd = f.read()
+        return b"JavacDaemon" in cmd and base.encode() in cmd
+    except Exception:
+        return False
+
+
+def _read_pid(base):
+    try:
+        return int(open(os.path.join(base, "pid")).read().strip())
+    except Exception:
+        return None
+
+
+def _kill_daemon(pid, base):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except Exception:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except Exception:
+            pass
+    for sub in ("req", "resp"):
+        d = os.path.join(base, sub)
+        try:
+            for fn in os.listdir(d):
+                os.unlink(os.path.join(d, fn))
+        except Exception:
+            pass
+    try:
+        os.unlink(os.path.join(base, "pid"))
+    except Exception:
+        pass
+    for _ in range(100):
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except Exception:
+            pass
+        try:
+            os.kill(pid, 0)
+        except Exception:
+            break
+        # if zombie, kill(pid,0) still succeeds; inspect state
+        try:
+            st = open("/proc/%d/stat" % pid).read().split()
+            if len(st) > 2 and st[2] == "Z":
+                break
+        except Exception:
+            break
+        time.sleep(0.02)
+
+
+def _start_daemon(javac, jvm_opts, base):
+    classes = os.path.join(base, "classes")
+    req = os.path.join(base, "req")
+    resp = os.path.join(base, "resp")
+    for d in (classes, req, resp):
+        os.makedirs(d, exist_ok=True)
+    for d in (req, resp):
+        try:
+            for fn in os.listdir(d):
+                os.unlink(os.path.join(d, fn))
+        except Exception:
+            pass
+    src = os.path.join(base, "JavacDaemon.java")
+    with open(src, "w") as f:
+        f.write(JAVA_SRC)
+    subprocess.run([javac, "-d", classes, src],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+    java = os.path.join(os.path.dirname(os.path.abspath(javac)), "java")
+    if not os.path.exists(java):
+        java = shutil.which("java") or java
+    log = open(os.path.join(base, "daemon.log"), "ab")
+    proc = subprocess.Popen([java] + jvm_opts + ["-cp", classes, "JavacDaemon", base],
+                            stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                            start_new_session=True, close_fds=True)
+    with open(os.path.join(base, "pid"), "w") as f:
+        f.write(str(proc.pid))
+    deadline = time.time() + 20
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError("jcd: daemon exited during startup")
+        if _alive(proc.pid, base):
+            return proc.pid
+        time.sleep(0.01)
+    raise RuntimeError("jcd: daemon startup timed out")
+
+
+def _ensure_daemon(javac, jvm_opts, base):
+    pid = _read_pid(base)
+    if pid is not None and _alive(pid, base):
+        return pid
+    if pid is not None:
+        _kill_daemon(pid, base)
+    return _start_daemon(javac, jvm_opts, base)
+
+
+def _choose_slot(tag):
+    tmp = tempfile.gettempdir()
+    lock_path = os.path.join(tmp, ".jcd-%s.lock" % tag)
+    rr_path = os.path.join(tmp, ".jcd-%s.rr" % tag)
+    with open(lock_path, "a+") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        try:
+            start = int(open(rr_path).read().strip())
+        except Exception:
+            start = 0
+        start %= JCD_POOL
+        with open(rr_path, "w") as f:
+            f.write(str((start + 1) % JCD_POOL))
+        fcntl.flock(lf, fcntl.LOCK_UN)
+    order = [(start + i) % JCD_POOL for i in range(JCD_POOL)]
+    preferred = _base(tag, order[0])
+    pid = _read_pid(preferred)
+    if pid is None or not _alive(pid, preferred):
+        return preferred
+    try:
+        pending = any(x.endswith(".req") for x in os.listdir(os.path.join(preferred, "req")))
+    except Exception:
+        pending = False
+    if not pending:
+        return preferred
+    for slot in order[1:]:
+        base = _base(tag, slot)
+        pid = _read_pid(base)
+        if pid is not None and _alive(pid, base):
+            try:
+                pending = any(x.endswith(".req") for x in os.listdir(os.path.join(base, "req")))
+            except Exception:
+                pending = False
+            if not pending:
+                return base
+    return preferred
+
+
 def main():
     if len(sys.argv) < 4:
         print("jcd: usage: jcd.py <javac> <tag> <jvm-opts...> -- <javac-args...>", file=sys.stderr)
@@ -193,69 +341,27 @@ def main():
     if b"sleep" not in pid1:
         return subprocess.call([javac] + orig_jargs)
     jargs = [a for a in orig_jargs if not a.startswith("-J")]
-    base = os.path.join(tempfile.gettempdir(), ".jcd-" + tag)
-    classes = os.path.join(base, "classes")
-    req = os.path.join(base, "req")
-    resp = os.path.join(base, "resp")
-    os.makedirs(req, exist_ok=True)
-    os.makedirs(resp, exist_ok=True)
-    pidfile = os.path.join(base, "pid")
-
-    def alive(pid):
-        try:
-            os.kill(pid, 0)
-            with open("/proc/%d/cmdline" % pid, "rb") as f:
-                cmd = f.read()
-            return b"JavacDaemon" in cmd
-        except Exception:
-            return False
-
-    def read_pid():
-        try:
-            return int(open(pidfile).read().strip())
-        except Exception:
-            return None
-
-    pid = read_pid()
-    if pid is None or not alive(pid):
-        for d in (req, resp):
-            for fn in os.listdir(d):
-                try:
-                    os.unlink(os.path.join(d, fn))
-                except Exception:
-                    pass
-        src = os.path.join(base, "JavacDaemon.java")
-        with open(src, "w") as f:
-            f.write(JAVA_SRC)
-        os.makedirs(classes, exist_ok=True)
-        subprocess.run([javac, "-d", classes, src],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-        java = os.path.join(os.path.dirname(os.path.abspath(javac)), "java")
-        if not os.path.exists(java):
-            java = shutil.which("java") or java
-        log = open(os.path.join(base, "daemon.log"), "ab")
-        proc = subprocess.Popen([java] + jvm_opts + ["-cp", classes, "JavacDaemon", base],
-                                stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                start_new_session=True, close_fds=True)
-        with open(pidfile, "w") as f:
-            f.write(str(proc.pid))
-        deadline = time.time() + 20
-        while time.time() < deadline:
-            if proc.poll() is not None:
-                print("jcd: daemon exited during startup", file=sys.stderr)
-                return 125
-            time.sleep(0.01)
-            break
+    base = _choose_slot(tag)
+    try:
+        pid = _ensure_daemon(javac, jvm_opts, base)
+    except Exception as e:
+        print("jcd: compile failure: daemon startup failed: %s" % e, file=sys.stderr)
+        return 125
     jid = "%d-%d" % (os.getpid(), time.time_ns())
-    tmp_req = os.path.join(req, jid + ".tmp")
+    req_dir = os.path.join(base, "req")
+    resp_dir = os.path.join(base, "resp")
+    os.makedirs(req_dir, exist_ok=True)
+    os.makedirs(resp_dir, exist_ok=True)
+    req_path = os.path.join(req_dir, jid + ".req")
+    tmp_req = req_path + ".tmp"
     lines = [str(len(jargs))]
     for a in jargs:
         lines.append(base64.b64encode(a.encode("utf-8")).decode("ascii"))
     with open(tmp_req, "w") as f:
         f.write("\n".join(lines) + "\n")
-    os.replace(tmp_req, os.path.join(req, jid + ".req"))
-    rpath = os.path.join(resp, jid + ".resp")
-    deadline = time.time() + 170
+    os.replace(tmp_req, req_path)
+    rpath = os.path.join(resp_dir, jid + ".resp")
+    deadline = time.time() + JCD_TIMEOUT
     while time.time() < deadline:
         if os.path.exists(rpath):
             with open(rpath) as f:
@@ -275,9 +381,28 @@ def main():
             if err:
                 sys.stderr.buffer.write(err); sys.stderr.buffer.flush()
             return rc
-        time.sleep(0.002)
-    print("jcd: timeout waiting for daemon", file=sys.stderr)
+        if not _alive(pid, base):
+            try:
+                os.unlink(req_path)
+            except Exception:
+                pass
+            print("jcd: compile failure: daemon exited unexpectedly", file=sys.stderr)
+            return 125
+        time.sleep(0.005)
+    try:
+        os.unlink(req_path)
+    except Exception:
+        pass
+    _kill_daemon(pid, base)
+    restart_msg = "restarted"
+    try:
+        _start_daemon(javac, jvm_opts, base)
+    except Exception as e:
+        restart_msg = "restart_failed: %s" % e
+    print("jcd: compile failure: timeout after %.1fs; killed daemon pid %d (%s); %s" %
+          (JCD_TIMEOUT, pid, tag, restart_msg), file=sys.stderr)
     return 124
+
 
 if __name__ == "__main__":
     sys.exit(main())
