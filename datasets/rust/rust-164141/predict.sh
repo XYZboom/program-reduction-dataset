@@ -113,9 +113,12 @@ cp -a "$cand" "$work" || exit 1
 restore_mtimes "$work" "$pristine"
 cd "$work" || exit 1
 # bad and good test runs are independent; run them concurrently.
-( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-10-14 test --offline >"$bad" 2>&1; echo $? >"$bad.rc" ) &
+# Only the defect test is run. The crate also has a Monte Carlo test
+# (test_aces_vs_kings) whose 0.80 threshold fails randomly and would make
+# the verdict non-deterministic; it is unrelated to this bug.
+( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tbad" cargo +nightly-2026-10-14 test --offline test_get_best_hand >"$bad" 2>&1; echo $? >"$bad.rc" ) &
 bp=$!
-( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test --offline >"$good" 2>&1; echo $? >"$good.rc" ) &
+( timeout 300 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 2" CARGO_TARGET_DIR="$tgood" cargo +1.99.1 test --offline test_get_best_hand >"$good" 2>&1; echo $? >"$good.rc" ) &
 gp=$!
 wait "$bp" "$gp" 2>/dev/null || true
 [ -f "$bad.rc" ] && [ -f "$good.rc" ] || exit 1
@@ -126,7 +129,7 @@ grep -Fq 'test_get_best_hand ... FAILED' "$bad" || exit 1
 grep -Fq 'left: HighCard(' "$bad" || exit 1
 grep -Fq 'right: HighCard(' "$bad" || exit 1
 if [ "$rc2" -ne 0 ]; then exit 1; fi
-grep -Fq 'test result: ok' "$good" || exit 1
+grep -Fq 'test result: ok. 1 passed; 0 failed' "$good" || exit 1
 if grep -Fq 'FAILED' "$good"; then exit 1; fi
 exit 0
 PREDICT_ORACLE_EOF

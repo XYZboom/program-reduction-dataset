@@ -54,7 +54,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "beca9fd17949408aab6db7ff43aebe37a41b1afddb3faa7290645d8f73592e89",
+    "canonical_sha256": "cccfe3a25db29da8eed397e76eb6c5b96fd4638fc5ef3c0c18a1227c608086d4",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for replace9/rust#164141-equity-cli-wrong-code (producer-side)",
     "upstream_path": "replace9/rust#164141-equity-cli-wrong-code",
@@ -70,7 +70,7 @@
     "variants": []
   },
   "files": {
-    "predict.sh": "beca9fd17949408aab6db7ff43aebe37a41b1afddb3faa7290645d8f73592e89",
+    "predict.sh": "cccfe3a25db29da8eed397e76eb6c5b96fd4638fc5ef3c0c18a1227c608086d4",
     "input/seed/Cargo.lock": "e7f40284e1f6c430cdc2f94e23fff98a0e7ffb4a3911bbc634fd2e97eeeb1cc1",
     "input/seed/Cargo.toml": "5177a2ec4231a9b7895150eb12a4e21c72d351932b82238d688da91ba5074762",
     "input/seed/src/card.rs": "546ffc6ca277886c8c13687c78ed55144eec8646045aa2d1f8189350dc2be040",
