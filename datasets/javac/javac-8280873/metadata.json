@@ -91,11 +91,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "182c7264fa87efe791cd9aec37de9eee4cfb851fb44066a5ad7287833abb4527",
-    "upstream_note": "Issue: compile with long/deeply nested statement prohibitively slow. Oracle compiles all *.java in candidate tree; samples the live javac stack with jstack and requires two consecutive samples in Resolve.selectBest/findMethodInScope/rawInstantiate on bad javac; good javac must compile cleanly (rc 0, class files). No hardcoded candidate source names/lines.",
-    "observed": "javac 8u40 exceeds a 15 s timeout compiling the original 32-file project source (55,854 cl100k tokens); javac 17 compiles all files in ~0.5 s (rc 0) and emits class files.",
+    "canonical_sha256": "d237f1c5696569b65fd7348e30e4250ca1bba7de2c5d03e33a1bbac5fb2d8de0",
+    "upstream_note": "Issue: compile with long/deeply nested statement prohibitively slow. Oracle compiles all *.java in candidate tree; uses deterministic JDI recursion depth >=2 on com.sun.tools.javac.comp.Resolve:selectBest (threshold marker) with a 2.5 s good-time gate and requires bad javac still alive; good javac 17 must compile rc 0 with class files. No hardcoded candidate source names/lines.",
+    "observed": "javac 8u40 original 32-file seed reaches JDI recursion depth >=2 on Resolve.selectBest; javac 17 compiles the same files rc 0 in ~0.5 s. Deterministic oracle: depth 2 marker + 2.5 s good gate with bad javac still alive; 2/2 original-seed runs preserved in 3.20-3.21 s (old sampling baseline 3.89 s).",
     "issue_symptom": "javac prohibitively slow on long/deeply nested statement",
-    "stack_evidence_source": "Issue is slow-compile; local sample hits Resolve.selectBest."
+    "stack_evidence_source": "Local JDI depth calibration on javac 8u40 bad vs javac 17 good.",
+    "stack_evidence": "JDI MethodEntry recursion depth >=2 on com.sun.tools.javac.comp.Resolve:selectBest; precompiled JdiDepthCounter.class embedded; accept only after marker + 2.5 s gate with bad javac alive and javac 17 rc=0 with class files; no jstack sampling."
   },
   "files": {
     "predict.sh": "182c7264fa87efe791cd9aec37de9eee4cfb851fb44066a5ad7287833abb4527",

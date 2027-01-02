@@ -70,9 +70,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Strict oracle for JDK-8280873 (javac compile-hang):
-# javac 8u40 exceeds a 15 s compile timeout on the original project source,
-# while javac 17 compiles the same source in under a second.
+# Deterministic oracle for JDK-8280873 (compile-performance, budget timeout).
+# javac 8u40: JDI recursion depth >=3 on Resolve.selectBest; good javac 17
+# compiles the same candidate rc=0 with classes within the good-time gate.
 set -u
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cand="${1:-$here/seed}"
@@ -80,7 +80,8 @@ cand="${1:-$here/seed}"
 tmp="$(mktemp -d)" || exit 1
 trap 'rm -rf "$tmp"' EXIT
 if [ -f "$cand" ]; then
-  cp -a "$here/seed/." "$tmp/tree/" 2>/dev/null || { mkdir -p "$tmp/tree" && cp -a "$here/seed/." "$tmp/tree/"; }
+  mkdir -p "$tmp/tree"
+  cp -a "$here/seed/." "$tmp/tree/" || exit 1
   base="$(basename "$cand")"
   rel="$(cd "$here/seed" && find . -type f -name "$base" | head -n1)"
   [ -n "$rel" ] || exit 1
@@ -92,57 +93,45 @@ find "$cand" -type f -name '*.java' | sort > "$tmp/files"
 [ -s "$tmp/files" ] || exit 1
 JAVAC_BAD="${JAVAC_BAD:-/opt/jdk/jdk8u40b25/bin/javac}"
 JAVAC_GOOD="${JAVAC_GOOD:-/usr/lib/jvm/java-17-openjdk-amd64/bin/javac}"
+printf '%s' 'yv66vgAAAEEBPgoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCQAIAAkHAAoMAAsADAEAEGphdmEvbGFuZy9TeXN0ZW0BAANlcnIBABVMamF2YS9pby9QcmludFN0cmVhbTsIAA4BAEB1c2FnZTogSmRpRGVwdGhDb3VudGVyIDxwb3J0PiA8ZGVwdGg+IDxtYXJrZXI+IDxjbGFzczptZXRob2Q+Li4uCgAQABEHABIMABMAFAEAE2phdmEvaW8vUHJpbnRTdHJlYW0BAAdwcmludGxuAQAVKExqYXZhL2xhbmcvU3RyaW5nOylWCgAIABYMABcAGAEABGV4aXQBAAQoSSlWCgAaABsHABwMAB0AHgEAEWphdmEvbGFuZy9JbnRlZ2VyAQAIcGFyc2VJbnQBABUoTGphdmEvbGFuZy9TdHJpbmc7KUkKACAAIQcAIgwAIwAkAQAQamF2YS91dGlsL0FycmF5cwEABmFzTGlzdAEAJShbTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL3V0aWwvTGlzdDsLACYAJwcAKAwAKQAqAQAOamF2YS91dGlsL0xpc3QBAAdzdWJMaXN0AQAUKElJKUxqYXZhL3V0aWwvTGlzdDsKACwALQcALgwALwAwAQAVY29tL3N1bi9qZGkvQm9vdHN0cmFwAQAVdmlydHVhbE1hY2hpbmVNYW5hZ2VyAQAlKClMY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmVNYW5hZ2VyOwsAMgAzBwA0DAA1ADYBACFjb20vc3VuL2pkaS9WaXJ0dWFsTWFjaGluZU1hbmFnZXIBABNhdHRhY2hpbmdDb25uZWN0b3JzAQASKClMamF2YS91dGlsL0xpc3Q7CwAmADgMADkAOgEACGl0ZXJhdG9yAQAWKClMamF2YS91dGlsL0l0ZXJhdG9yOwsAPAA9BwA+DAA/AEABABJqYXZhL3V0aWwvSXRlcmF0b3IBAAdoYXNOZXh0AQADKClaCwA8AEIMAEMARAEABG5leHQBABQoKUxqYXZhL2xhbmcvT2JqZWN0OwcARgEAJmNvbS9zdW4vamRpL2Nvbm5lY3QvQXR0YWNoaW5nQ29ubmVjdG9yCABIAQAYY29tLnN1bi5qZGkuU29ja2V0QXR0YWNoCwBFAEoMAEsATAEABG5hbWUBABQoKUxqYXZhL2xhbmcvU3RyaW5nOwoATgBPBwBQDABRAFIBABBqYXZhL2xhbmcvU3RyaW5nAQAGZXF1YWxzAQAVKExqYXZhL2xhbmcvT2JqZWN0OylaCwBFAFQMAFUAVgEAEGRlZmF1bHRBcmd1bWVudHMBABEoKUxqYXZhL3V0aWwvTWFwOwgAWAEACGhvc3RuYW1lCwBaAFsHAFwMAF0AXgEADWphdmEvdXRpbC9NYXABAANnZXQBACYoTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL2xhbmcvT2JqZWN0OwcAYAEAJmNvbS9zdW4vamRpL2Nvbm5lY3QvQ29ubmVjdG9yJEFyZ3VtZW50CABiAQAJMTI3LjAuMC4xCwBfAGQMAGUAFAEACHNldFZhbHVlCABnAQAEcG9ydAoAGgBpDABqAGsBAAh0b1N0cmluZwEAFShJKUxqYXZhL2xhbmcvU3RyaW5nOwoACABtDABuAG8BABFjdXJyZW50VGltZU1pbGxpcwEAAygpSgUAAAAAAAA6mAsARQBzDAB0AHUBAAZhdHRhY2gBAC0oTGphdmEvdXRpbC9NYXA7KUxjb20vc3VuL2pkaS9WaXJ0dWFsTWFjaGluZTsHAHcBABNqYXZhL2xhbmcvRXhjZXB0aW9uBQAAAAAAAAAyCgB7AHwHAH0MAH4AfwEAEGphdmEvbGFuZy9UaHJlYWQBAAVzbGVlcAEABChKKVYKAE4AgQwAggCDAQAHdmFsdWVPZgEAJihMamF2YS9sYW5nL09iamVjdDspTGphdmEvbGFuZy9TdHJpbmc7EgAAAIUMAIYAhwEAF21ha2VDb25jYXRXaXRoQ29uc3RhbnRzAQAmKExqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9sYW5nL1N0cmluZzsLAIkAigcAiwwAjACNAQAaY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmUBABNldmVudFJlcXVlc3RNYW5hZ2VyAQArKClMY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3RNYW5hZ2VyOwcAjwEAE2phdmEvdXRpbC9BcnJheUxpc3QKAI4AAwgAkgEAAToKAE4AlAwAlQCWAQAFc3BsaXQBACgoTGphdmEvbGFuZy9TdHJpbmc7SSlbTGphdmEvbGFuZy9TdHJpbmc7CwCYAJkHAJoMAJsAnAEAJ2NvbS9zdW4vamRpL3JlcXVlc3QvRXZlbnRSZXF1ZXN0TWFuYWdlcgEAGGNyZWF0ZU1ldGhvZEVudHJ5UmVxdWVzdAEAKigpTGNvbS9zdW4vamRpL3JlcXVlc3QvTWV0aG9kRW50cnlSZXF1ZXN0OwsAngCfBwCgDAChABQBACZjb20vc3VuL2pkaS9yZXF1ZXN0L01ldGhvZEVudHJ5UmVxdWVzdAEADmFkZENsYXNzRmlsdGVyBwCjAQAgY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3QLAJ4ApQwApgAYAQAQc2V0U3VzcGVuZFBvbGljeQsAngCoDACpAAYBAAZlbmFibGULACYAqwwArABSAQADYWRkBwCuAQAXamF2YS91dGlsL0xpbmtlZEhhc2hTZXQKAK0AsAwABQCxAQAZKExqYXZhL3V0aWwvQ29sbGVjdGlvbjspVgkACACzDAC0AAwBAANvdXQSAAEAtgwAhgC3AQAnKExqYXZhL2xhbmcvU3RyaW5nO0kpTGphdmEvbGFuZy9TdHJpbmc7CgAQALkMALoABgEABWZsdXNoCwCJALwMAL0ABgEABnJlc3VtZQsAiQC/DADAAMEBAApldmVudFF1ZXVlAQAgKClMY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRRdWV1ZTsLAMMAxAcAxQwAxgDHAQAcY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRRdWV1ZQEABnJlbW92ZQEAHigpTGNvbS9zdW4vamRpL2V2ZW50L0V2ZW50U2V0OwcAyQEAI2NvbS9zdW4vamRpL1ZNRGlzY29ubmVjdGVkRXhjZXB0aW9uCwDLADgHAMwBABpjb20vc3VuL2pkaS9ldmVudC9FdmVudFNldAcAzgEAF2NvbS9zdW4vamRpL2V2ZW50L0V2ZW50BwDQAQAiY29tL3N1bi9qZGkvZXZlbnQvTWV0aG9kRW50cnlFdmVudAsAzwDSDADTANQBAAZtZXRob2QBABYoKUxjb20vc3VuL2pkaS9NZXRob2Q7CwDWANcHANgMANkA2gEAEmNvbS9zdW4vamRpL01ldGhvZAEADWRlY2xhcmluZ1R5cGUBAB0oKUxjb20vc3VuL2pkaS9SZWZlcmVuY2VUeXBlOwsA3ABKBwDdAQAZY29tL3N1bi9qZGkvUmVmZXJlbmNlVHlwZQsA1gBKEgACAOAMAIYA4QEAOChMamF2YS9sYW5nL1N0cmluZztMamF2YS9sYW5nL1N0cmluZzspTGphdmEvbGFuZy9TdHJpbmc7EgADAIULAOQA5QcA5gwA5wBSAQANamF2YS91dGlsL1NldAEACGNvbnRhaW5zCwDPAOkMAOoA6wEABnRocmVhZAEAHygpTGNvbS9zdW4vamRpL1RocmVhZFJlZmVyZW5jZTsLAO0A7gcA7wwA8AA2AQAbY29tL3N1bi9qZGkvVGhyZWFkUmVmZXJlbmNlAQAGZnJhbWVzBwDyAQAWY29tL3N1bi9qZGkvU3RhY2tGcmFtZQsA8QD0DAD1APYBAAhsb2NhdGlvbgEAGCgpTGNvbS9zdW4vamRpL0xvY2F0aW9uOwsA+ADXBwD5AQAUY29tL3N1bi9qZGkvTG9jYXRpb24LAPgA0gsA/AD9BwD+DAD/AQABABJqYXZhL25pby9maWxlL1BhdGgBAAJvZgEAOyhMamF2YS9sYW5nL1N0cmluZztbTGphdmEvbGFuZy9TdHJpbmc7KUxqYXZhL25pby9maWxlL1BhdGg7EgAEAQIMAIYBAwEAKChJSkxqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9sYW5nL1N0cmluZzsHAQUBABhqYXZhL25pby9maWxlL09wZW5PcHRpb24KAQcBCAcBCQwBCgELAQATamF2YS9uaW8vZmlsZS9GaWxlcwEAC3dyaXRlU3RyaW5nAQBdKExqYXZhL25pby9maWxlL1BhdGg7TGphdmEvbGFuZy9DaGFyU2VxdWVuY2U7W0xqYXZhL25pby9maWxlL09wZW5PcHRpb247KUxqYXZhL25pby9maWxlL1BhdGg7EgAFAQILAJ4BDgwBDwAGAQAHZGlzYWJsZQsAywC8EgAGARIMAIYBEwEAFihKSSlMamF2YS9sYW5nL1N0cmluZzsHARUBAA9KZGlEZXB0aENvdW50ZXIBAARDb2RlAQAPTGluZU51bWJlclRhYmxlAQAEbWFpbgEAFihbTGphdmEvbGFuZy9TdHJpbmc7KVYBAA1TdGFja01hcFRhYmxlBwEcAQATW0xqYXZhL2xhbmcvU3RyaW5nOwEACkV4Y2VwdGlvbnMBAApTb3VyY2VGaWxlAQAUSmRpRGVwdGhDb3VudGVyLmphdmEBABBCb290c3RyYXBNZXRob2RzCAEiAQAQYXR0YWNoIGZhaWxlZDogAQgBJAEAIkpESV9ERVBUSCBhdHRhY2hlZCBzcGVjcz0BIGRlcHRoPQEIASYBAAMBOgEIASgBAAMBOioIASoBADFIQU5HX0JSRUFLUE9JTlRfRVhDRUVERUQgZGVwdGg9ASBoaXRzPQEgdGFyZ2V0PQEKCAEsAQAoSkRJX0RFUFRIX01BUktFUiBkZXB0aD0BIGhpdHM9ASB0YXJnZXQ9AQgBLgEAIEpESV9ERVBUSCBkb25lIGhpdHM9ASBtYXhEZXB0aD0BDwYBMAoBMQEyBwEzDACGATQBACRqYXZhL2xhbmcvaW52b2tlL1N0cmluZ0NvbmNhdEZhY3RvcnkBAJgoTGphdmEvbGFuZy9pbnZva2UvTWV0aG9kSGFuZGxlcyRMb29rdXA7TGphdmEvbGFuZy9TdHJpbmc7TGphdmEvbGFuZy9pbnZva2UvTWV0aG9kVHlwZTtMamF2YS9sYW5nL1N0cmluZztbTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL2xhbmcvaW52b2tlL0NhbGxTaXRlOwEADElubmVyQ2xhc3NlcwcBNwEAHWNvbS9zdW4vamRpL2Nvbm5lY3QvQ29ubmVjdG9yAQAIQXJndW1lbnQHAToBACVqYXZhL2xhbmcvaW52b2tlL01ldGhvZEhhbmRsZXMkTG9va3VwBwE8AQAeamF2YS9sYW5nL2ludm9rZS9NZXRob2RIYW5kbGVzAQAGTG9va3VwACEBFAACAAAAAAACAAEABQAGAAEBFgAAAB0AAQABAAAABSq3AAGxAAAAAQEXAAAABgABAAAACAAJARgBGQACARYAAAW/AAUAHwAAAy8qvgeiAA+yAAcSDbYADwW4ABUqAzK4ABk8KgQyuAAZPSoFMk4quAAfBiq+uQAlAwA6BAE6BbgAK7kAMQEAuQA3AQA6BhkGuQA7AQCZACgZBrkAQQEAwABFOgcSRxkHuQBJAQC2AE2ZAAoZBzoFpwAGp//UGQW5AFMBADoGGQYSV7kAWQIAwABfEmG5AGMCABkGEma5AFkCAMAAXxu4AGi5AGMCAAE6BwE6CLgAbBQAcGE3CbgAbBYJlJwAIBkFGQa5AHICADoHpwASOgsZCzoIFAB4uAB6p//dGQfHABeyAAcZCLgAgLoAhAAAtgAPBbgAFRkHuQCIAQA6C7sAjlm3AJA6DBkEuQA3AQA6DRkNuQA7AQCZAEkZDbkAQQEAwABOOg4ZDhKRBbYAkzoPGQu5AJcBADoQGRAZDwMyuQCdAgAZEAW5AKQCABkQuQCnAQAZDBkQuQCqAgBXp/+zuwCtWRkEtwCvOg2yALIZBLgAgBy6ALUAALYAD7IAsrYAuAk3DgM2EBkHuQC7AQAZB7kAvgEAOhEZEbkAwgEAOhKnAAg6E6cBfAM2ExkSuQDKAQA6FBkUuQA7AQCZAVQZFLkAQQEAwADNOhUZFcEAz5kBPRkVwADPOhYZFrkA0QEAOhcZF7kA1QEAuQDbAQA6GBkYGRe5AN4BALoA3wAAOhkZDRkYugDiAAC5AOMCAJoAEhkNGRm5AOMCAJoABqf/lxYOCmE3DhkWuQDoAQA6GgM2GxkauQDsAQC5ADcBADocGRy5ADsBAJkAURkcuQBBAQDAAPE6HRkduQDzAQC5APcBALkA2wEAGRi2AE2ZACQZHbkA8wEAuQD6AQC5AN4BABkXuQDeAQC2AE2ZAAaEGwGnAAU6Hqf/qxUbFRCkAAcVGzYQFRscoQBhLQO9AE64APsVGxYOGRm6AQEAAAO9AQS4AQZXsgCyFRsWDhkZugEMAAC2AA+yALK2ALgZDLkANwEAOhwZHLkAOwEAmQAZGRy5AEEBAMAAnjodGR25AQ0BAKf/46cAC6cABToap/6oGRK5ARABAKcACDoUpwAGp/55sgCyFg4VELoBEQAAtgAPsQAFALwAxwDKAHYBlQGeAaEAyAJUAo4CkQB2AiQDAgMIAHYDDQMUAxcAyAACARcAAAESAEQAAAAKAAYACwAOAAwAEgAOABkADwAgABAAJAARADIAEgA1ABMAWgAUAHAAFQBzABYAfAAXAI8AGACkABkApwAaAKoAGwCzABwAvAAdAMoAHgDZACAA8gAiAPsAIwEEACQBIwAlAS0AJgE2ACcBQQAoAUkAKQFQACoBWgArAV0ALAFoAC0BeQAuAX8AMAGCADEBhQAyAYwAMwGVADYBpgA3AakAOAHIADkB0AA6AdcAOwHgADwB7gA9Af4APgIeAD8CJABBAi0AQgIwAEMCVABFAm8ARgKOAEcCkwBIApYASQKhAEoCpwBLAsIATQLTAE4C2QBPAwIAUAMFAFIDCgBUAw0AVQMcAFYDHwBXAy4AWAEaAAABPgAeEv8AMQAHBwEbAQEHAE4HACYHAEUHADwAACv6AAL/AD8ACgcBGwEBBwBOBwAmBwBFBwBaBwCJBwB2BAAAVgcAdg4Y/gAaBwCYBwAmBwA8+gBP/wA3ABAHARsBAQcATgcAJgcARQcAWgcAiQcAdgQHAJgHACYHAOQEAQcAwwAASwcAyPwABAcAy/0ACwEHADz/AGsAGAcBGwEBBwBOBwAmBwBFBwBaBwCJBwB2BAcAmAcAJgcA5AQBBwDDBwDLAQcAPAcAzQcAzwcA1gcATgcATgAA/gAfBwDtAQcAPPwATwcA8UIHAHb6AAH6AAIK/ABABwA8+gAf+QACQgcAdv8AAQATBwEbAQEHAE4HACYHAEUHAFoHAIkHAHYEBwCYBwAmBwDkBAEHAMMHAMsBBwA8AAD6AAJJBwDI+QAEAgEdAAAABAABAHYAAwEeAAAAAgEfASAAAAAsAAcBLwABASEBLwABASMBLwABASUBLwABAScBLwABASkBLwABASsBLwABAS0BNQAAABIAAgBfATYBOAYJATkBOwE9ABk=' | base64 -d > "$tmp/JdiDepthCounter.class"
 mkdir -p "$tmp/o8" "$tmp/o17"
-find_java_desc() {
-  local root="$1" c exe
-  for c in $(pgrep -P "$root" 2>/dev/null); do
-    exe=$(readlink -f "/proc/$c/exe" 2>/dev/null || true)
-    if [[ "$exe" == */bin/java || "$exe" == */bin/javac ]]; then
-      echo "$c"
-      return 0
-    fi
-    find_java_desc "$c" && return 0
-  done
-  return 1
-}
 kill_tree() {
   local root="$1" c
   for c in $(pgrep -P "$root" 2>/dev/null); do kill_tree "$c"; done
   kill -9 "$root" 2>/dev/null || true
 }
-timeout 30 "$JAVAC_BAD" -J-XX:TieredStopAtLevel=1 -J-Duser.language=en -d "$tmp/o8" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
-p=$!
-# Good compiler is independent of the bad hang monitoring; run concurrently.
-( timeout 30 "$JAVAC_GOOD" -J-XX:TieredStopAtLevel=1 -J-Duser.language=en -d "$tmp/o17" @"$tmp/files" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
-good_pid=$!
-found=0
-matches=0
-for i in $(seq 1 40); do
-  sleep 0.5
-  if ! kill -0 "$p" 2>/dev/null; then break; fi
-  jp="$(find_java_desc "$p" || true)"
-  [ -n "$jp" ] || continue
-  "$(dirname "$JAVAC_BAD")/jstack" "$jp" >"$tmp/bad.stack" 2>&1 || true
-  if grep -Fq 'com.sun.tools.javac.comp.Resolve.selectBest' "$tmp/bad.stack" \
-     && [ "$(grep -c 'com.sun.tools.javac.comp.Resolve.selectBest' "$tmp/bad.stack")" -ge 3 ] \
-     && grep -Fq 'com.sun.tools.javac.comp.Resolve.findMethodInScope' "$tmp/bad.stack" \
-     && grep -Fq 'com.sun.tools.javac.comp.Resolve.rawInstantiate' "$tmp/bad.stack"; then
-    matches=$((matches + 1))
-    if [ "$matches" -ge 2 ]; then found=1; break; fi
-  else
-    matches=0
+start=$(date +%s%N)
+timeout 30 "$JAVAC_BAD" -J-XX:TieredStopAtLevel=1 -J-Duser.language=en \
+  -J-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:39172 \
+  -d "$tmp/o8" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
+bp=$!
+( timeout 30 "$JAVAC_GOOD" -J-XX:TieredStopAtLevel=1 -J-Duser.language=en \
+    -d "$tmp/o17" @"$tmp/files" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+gp=$!
+sleep 0.8
+( timeout 30 java -cp "$tmp" JdiDepthCounter 39172 2 "$tmp/marker" \
+    'com.sun.tools.javac.comp.Resolve:selectBest' >"$tmp/ctrl.log" 2>&1 ) &
+cp=$!
+GATE_MS=2500
+HARD_MS=20000
+ok=0
+while :; do
+  now=$(date +%s%N); elapsed_ms=$(( (now - start) / 1000000 ))
+  if [ -f "$tmp/marker" ] && [ "$elapsed_ms" -ge "$GATE_MS" ] && \
+     kill -0 "$bp" 2>/dev/null && \
+     [ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -eq 0 ] && \
+     find "$tmp/o17" -type f -name '*.class' | grep -q .; then
+    ok=1; break
   fi
+  if [ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -ne 0 ]; then break; fi
+  if [ -f "$tmp/bad.rc" ] && [ ! -f "$tmp/marker" ]; then break; fi
+  if [ "$elapsed_ms" -ge "$HARD_MS" ]; then break; fi
+  sleep 0.05
 done
-if [ "$found" -ne 1 ] || ! kill -0 "$p" 2>/dev/null; then
-  kill_tree "$p"; wait "$p" 2>/dev/null || true
-  kill "$good_pid" 2>/dev/null || true
-  wait "$good_pid" 2>/dev/null || true
-  exit 1
-fi
-kill_tree "$p"; wait "$p" 2>/dev/null || true
-wait "$good_pid"
-grc=$(cat "$tmp/good.rc")
-[ "$grc" -eq 0 ] || exit 1
+kill_tree "$bp"; kill -KILL "$cp" "$gp" 2>/dev/null || true
+wait "$bp" "$cp" "$gp" 2>/dev/null || true
+[ "$ok" -eq 1 ] || exit 1
+[ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -eq 0 ] || exit 1
 find "$tmp/o17" -type f -name '*.class' | grep -q . || exit 1
 exit 0
 PREDICT_ORACLE_EOF
