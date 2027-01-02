@@ -75,7 +75,9 @@ run_oracle() {
 #   - bad compiler: count entries into BoundVarReplacer::fold_ty with a pure
 #     GDB breakpoint; accept only after threshold=20000 AND after the good-time
 #     gate max(2*T_good, T_good+2s) = 2.536 s from bad start;
-#   - good compiler 1.99.1: must compile the candidate (rc 0, "Finished").
+#   - good compiler 1.99.1: must compile the candidate (rc 0, "Finished");
+#   - good stage runs first on the one-CPU container, then bad GDB counting;
+#   - no early candidate time cutoff in the verdict (only command safety timeout).
 # No stack sampling and no accept-on-timeout.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -180,50 +182,59 @@ fi
 touch "$WORK/src/lib.rs"
 
 GATE_MS=2536
-HARD_MS=60000
-rm -f "$TMP/marker" "$TMP/pid"
+rm -f "$TMP/marker" "$TMP/pid" "$TMP/good.rc" "$TMP/bad.rc" "$TMP/bad.done"
+
+# Stage 1: good compiler validity on the candidate.  Run it alone first so the
+# one-CPU oracle container does not spend 2x wall time competing with the
+# heavy GDB-counted bad compiler.  This stage is not capped by a short
+# candidate-specific timeout: changed candidates legitimately recompile the
+# 80 KB crate in ~20 s even on an idle CPU.
+( cd "$WORK" && timeout 180 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 check --offline >"$TMP/good" 2>&1; echo $? >"$TMP/good.rc" )
+grc=$(cat "$TMP/good.rc" 2>/dev/null || echo 1)
+if [ "$grc" -ne 0 ] || ! grep -Fq 'Finished' "$TMP/good"; then
+  exit 1
+fi
+
+# Stage 2: bad compiler bug-specific breakpoint count.  Accept only when the
+# threshold marker appears and the bad process has survived the good-time
+# gate.  There is no early HARD_MS rejection cutoff; only the command-level
+# timeout bounds a pathological non-terminating oracle process.
 bad_start=$(date +%s%N)
-( cd "$WORK" && timeout 90 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
+gate_deadline=$(( bad_start + GATE_MS * 1000000 ))
+( cd "$WORK" && timeout 180 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
       HANG_GDB="$TMP/count.gdb" STACKLOG="$TMP/gdb.log" HANG_MARKER="$TMP/marker" HANG_PIDFILE="$TMP/pid" \
       HANG_THRESHOLD=20000 HANG_SYMBOL='<rustc_middle::ty::fold::BoundVarReplacer as rustc_middle::ty::fold::TypeFolder>::fold_ty' \
-      GDB_TIMEOUT=90 cargo +1.45.0 build --offline >"$TMP/bad" 2>&1; echo $? >"$TMP/bad.rc"; date +%s%N >"$TMP/bad.done" ) &
+      GDB_TIMEOUT=180 cargo +1.45.0 build --offline >"$TMP/bad" 2>&1; echo $? >"$TMP/bad.rc"; date +%s%N >"$TMP/bad.done" ) &
 bp=$!
-( cd "$WORK" && timeout 60 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 check --offline >"$TMP/good" 2>&1; echo $? >"$TMP/good.rc" ) &
-gp=$!
 
 verdict=1
-gate_deadline=$(( bad_start + GATE_MS * 1000000 ))
-hard_deadline=$(( bad_start + HARD_MS * 1000000 ))
 while :; do
   now=$(date +%s%N)
-  if [ -f "$TMP/bad.done" ]; then
-    done_ns=$(cat "$TMP/bad.done" 2>/dev/null || echo 0)
-    if [ "$done_ns" -lt "$gate_deadline" ]; then break; fi
-  fi
   if [ -f "$TMP/marker" ] && [ "$now" -ge "$gate_deadline" ]; then
-    if [ -f "$TMP/good.rc" ] && [ "$(cat "$TMP/good.rc")" -eq 0 ] && grep -Fq 'Finished' "$TMP/good"; then
-      pid=$(cat "$TMP/pid" 2>/dev/null || true)
-      if [ -n "$pid" ]; then
-        kill -TERM "$pid" 2>/dev/null || true
-        kill -KILL "$pid" 2>/dev/null || true
-      fi
-      verdict=0; break
+    pid=$(cat "$TMP/pid" 2>/dev/null || true)
+    if [ -n "$pid" ]; then
+      kill -TERM "$pid" 2>/dev/null || true
+      kill -KILL "$pid" 2>/dev/null || true
     fi
-  fi
-  if [ "$now" -gt "$hard_deadline" ]; then
-    pid=$(cat "$TMP/pid" 2>/dev/null || true); [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
+    verdict=0
     break
   fi
-  if [ -f "$TMP/bad.done" ] && [ ! -f "$TMP/marker" ]; then break; fi
+  if [ -f "$TMP/bad.done" ]; then
+    if [ -f "$TMP/marker" ]; then
+      now=$(date +%s%N)
+      [ "$now" -ge "$gate_deadline" ] && verdict=0
+    fi
+    break
+  fi
   sleep 0.05
 done
 if [ "$verdict" -ne 0 ]; then
-  kill -TERM "$bp" "$gp" 2>/dev/null || true
+  kill -TERM "$bp" 2>/dev/null || true
   pid=$(cat "$TMP/pid" 2>/dev/null || true); [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
-  wait "$bp" "$gp" 2>/dev/null || true
+  wait "$bp" 2>/dev/null || true
   exit 1
 fi
-wait "$bp" "$gp" 2>/dev/null || true
+wait "$bp" 2>/dev/null || true
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh .

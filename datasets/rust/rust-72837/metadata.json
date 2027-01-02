@@ -694,15 +694,15 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "26d404cde98b66ab4b13289bc57ae9f848b9ab4639094c1f1f10f335c28f5aa7",
+    "canonical_sha256": "7b9c4fe63cba9d9cc175822d0f9f570ac348a30f134a8aa9c8b2976e6e86a19b",
     "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image, a deterministic GDB breakpoint count (BoundVarReplacer.fold_ty >20,000) and a good-time acceptance gate (max(2*T_good,T_good+2s)) instead of stack sampling. Oracle restores pristine image mtimes for unchanged files so prebaked cargo target caches stay Fresh; only changed crates (and the forced bad root crate) rebuild, then rustc 1.99.1 cargo check must succeed.",
-    "observed": "rustc 1.45.0 original seed enters BoundVarReplacer.fold_ty >20,000 times (threshold 20,001) in ~2.0-2.1 s; good rustc 1.99.1 cargo check exits 0 (~0.54 s, Finished). Deterministic oracle: threshold 20,000 + good-time gate max(2*0.536,0.536+2)=2.536 s; 3/3 original-seed runs preserved (3.5-5.6 s incl. container); healthy good4.rs rejected in 2.4 s.",
+    "observed": "rustc 1.45.0 original seed enters BoundVarReplacer.fold_ty >20,000 times (threshold 20,001); good rustc 1.99.1 cargo check exits 0. Oracle stages are serial on one CPU: good cargo check first, then bad GDB breakpoint counting. Changed 80 KB candidates recompile the crate in ~20 s even on an idle CPU; running good alone avoids the previous 1-CPU GDB contention that stretched accepted calls to 42-47 s and pushed some candidates past the old 60 s HARD_MS cutoff. No early HARD_MS rejection; only command safety timeout (180 s). Verification: original seed 3/3 preserved (3.43-4.05 s); slow candidate output/tests/seed.rs preserved in 23.83 s; syntax-invalid candidate rejected in 0.47 s.",
     "issue_symptom": "compiling long async/await code takes hours",
     "stack_evidence_source": "Issue is slow compile; local GDB breakpoint calibration on rustc 1.45.0 compared with healthy controls and rustc 1.99.1 good control.",
     "stack_evidence": "GDB breakpoint on <rustc_middle::ty::fold::BoundVarReplacer as rustc_middle::ty::fold::TypeFolder>::fold_ty: healthy controls 6/774/4,841 hits (max 4,841); original seed >20,000 hits in 2.0-2.1 s; threshold 20,000 (4.13x max healthy); marker + good-time gate 2.536 s before accepting; no stack sampling."
   },
   "files": {
-    "predict.sh": "26d404cde98b66ab4b13289bc57ae9f848b9ab4639094c1f1f10f335c28f5aa7",
+    "predict.sh": "7b9c4fe63cba9d9cc175822d0f9f570ac348a30f134a8aa9c8b2976e6e86a19b",
     "input/Cargo.lock": "732afffd37c4deba60899dcf90964b2b514debe2e421df0cae70418083672e01",
     "input/Cargo.toml": "b6ebbe94f9d5c5f0c69c6ca61b533f53c1f869a3adb3695631a543fa3bfdcd41",
     "input/seed.rs": "7cde9d3b3696bb0a2d9f033da6a3f22301b8fb27068bd176c13cedc4f2788dd8",
