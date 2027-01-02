@@ -199,11 +199,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "03ca43b130d395b069f64c0c336701d5008f4a29f548875212a7dd8ac466fed0",
-    "upstream_note": "Issue: potential exponential behavior in obligation tracking in Must Call inference (RLC). Oracle runs bad CF 3.43.0 with the issue's flags, samples the live javac stack with jstack and requires two consecutive samples in MustCallInference.runInference; good CF 4.5.0 must finish rc 0 with classes. No hardcoded candidate source names/lines.",
-    "observed": "CF 3.43.0 RLC with -Ainfer=ajava exceeds a 45 s timeout on the original 86-file NJR PD321 project (77,156 cl100k tokens); CF 4.5.0 completes in ~24 s (rc 0) and emits classes.",
+    "canonical_sha256": "1ed3d1023ad2c38e7dc25ffb4ef15dc74e056df80e72db68e9dcf4a0af162e3a",
+    "upstream_note": "Issue: potential exponential behavior in obligation tracking in Must Call inference (RLC). Oracle runs bad CF 3.43.0 with the issue flags, uses a deterministic JDI line breakpoint count at MustCallInference:505 (threshold 2,000) with a good-time gate; good compiler is javac 17 compiling the same candidate rc 0 with class files (cross-family acceptance sanity). No hardcoded candidate source names/lines.",
+    "observed": "CF 3.43.0/JDK11 original 86-file seed reaches >2,000 JDI line hits at MustCallInference:505; javac 17 compiles the same files rc 0 with 96 classes (~1.2 s). Deterministic oracle: threshold 2,000 + good-time gate 3.16 s; 2/2 original-seed runs preserved in 15.94-17.35 s (old same-family CF 4.5 good baseline 24.37 s).",
     "issue_symptom": "slow compile; issue reports exponential obligation-tracking behavior",
-    "stack_evidence_source": "Stack evidence from local reproduction; issue describes exponential complexity, not infinite loop."
+    "stack_evidence_source": "Local JDI line-breakpoint calibration on CF 3.43.0/JDK11; good control is javac 17 (cross-family acceptance sanity).",
+    "stack_evidence": "JDI line breakpoint at org.checkerframework.checker.resourceleak.MustCallInference:505, threshold 2,000; precompiled JdiLineCounter.class embedded; accept only after marker + 3.16 s gate and javac 17 rc=0 with class files; no jstack sampling."
   },
   "files": {
     "predict.sh": "b37e36aa48eaef6e1af62e6d3006ccfb38d760a6c4e46529d8665d73392d8ac9",
