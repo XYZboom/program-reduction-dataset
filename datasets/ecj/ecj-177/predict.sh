@@ -84,58 +84,158 @@ if [ -n "$PKG" ]; then DIR="$TMP/$(echo "$PKG" | tr . /)"; fi
 mkdir -p "$DIR"
 SRC="$DIR/$TYPE.java"
 cp "$CAND" "$SRC"
-mkdir -p "$TMP/out"
+mkdir -p "$TMP/outb" "$TMP/outg"
+cat > "$TMP/JdiCounter.java" <<'JAVA_EOF'
+import com.sun.jdi.*;
+import com.sun.jdi.connect.*;
+import com.sun.jdi.event.*;
+import com.sun.jdi.request.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class JdiCounter {
+    public static void main(String[] args) throws Exception {
+        if (args.length < 4) {
+            System.err.println("usage: JdiCounter <port> <threshold> <marker> <class:method>...");
+            System.exit(2);
+        }
+        int port = Integer.parseInt(args[0]);
+        long threshold = Long.parseLong(args[1]);
+        String marker = args[2];
+        List<String> specs = Arrays.asList(args).subList(3, args.length);
+        AttachingConnector conn = null;
+        for (AttachingConnector c : Bootstrap.virtualMachineManager().attachingConnectors()) {
+            if ("com.sun.jdi.SocketAttach".equals(c.name())) { conn = c; break; }
+        }
+        if (conn == null) { System.err.println("no socket attach connector"); System.exit(2); }
+        Map<String, Connector.Argument> ca = conn.defaultArguments();
+        ca.get("hostname").setValue("127.0.0.1");
+        ca.get("port").setValue(Integer.toString(port));
+        VirtualMachine vm = null;
+        long attachDeadline = System.currentTimeMillis() + 15000;
+        Exception last = null;
+        while (System.currentTimeMillis() < attachDeadline) {
+            try { vm = conn.attach(ca); break; }
+            catch (Exception e) { last = e; try { Thread.sleep(50); } catch (InterruptedException ie) { break; } }
+        }
+        if (vm == null) { System.err.println("attach failed: " + last); System.exit(2); }
+        EventRequestManager erm = vm.eventRequestManager();
+        List<MethodEntryRequest> requests = new ArrayList<>();
+        for (String spec : specs) {
+            String[] p = spec.split(":", 2);
+            MethodEntryRequest r = erm.createMethodEntryRequest();
+            if (p.length == 2 && !p[0].equals("*")) r.addClassFilter(p[0]);
+            r.setSuspendPolicy(EventRequest.SUSPEND_ALL);
+            r.enable();
+            requests.add(r);
+        }
+        Set<String> targets = new HashSet<>(specs);
+        System.out.println("JDI attached port=" + port + " specs=" + specs + " threshold=" + threshold);
+        System.out.flush();
+        long hits = 0;
+        vm.resume();
+        EventQueue q = vm.eventQueue();
+        while (true) {
+            EventSet es;
+            try { es = q.remove(); } catch (VMDisconnectedException e) { break; }
+            boolean hitThreshold = false;
+            for (Event ev : es) {
+                if (ev instanceof MethodEntryEvent) {
+                    MethodEntryEvent me = (MethodEntryEvent) ev;
+                    Method m = me.method();
+                    String cls = m.declaringType().name();
+                    String key = cls + ":" + m.name();
+                    if (targets.contains(cls + ":*") || targets.contains("*:" + m.name()) || targets.contains(key)) {
+                        hits++;
+                        if (hits > threshold) {
+                            Files.writeString(Path.of(marker),
+                                "HANG_BREAKPOINT_EXCEEDED hits=" + hits + " target=" + key + "\n");
+                            System.out.println("JDI MARKER " + key + " hits=" + hits);
+                            System.out.flush();
+                            hitThreshold = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (hitThreshold) {
+                for (MethodEntryRequest r : requests) r.disable();
+                try { es.resume(); } catch (VMDisconnectedException e) { break; }
+                continue;
+            }
+            try { es.resume(); } catch (VMDisconnectedException e) { break; }
+        }
+        System.out.println("JDI done hits=" + hits);
+    }
+}
+JAVA_EOF
 python3 - "$SRC" "$TMP" <<'PY'
-import sys, subprocess, time
+import sys, subprocess, time, os, signal
 src, tmp = sys.argv[1], sys.argv[2]
 bad = '/opt/ecj/ecj-3.26.0.jar'
 good = '/opt/ecj/ecj-3.36.0.jar'
-p = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',bad,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outb',src],
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-goodp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',good,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outg',src],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-need = [
-    'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding.isProperType',
-    'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding.isProperType',
-]
-found = False
-matches = 0
+marker = tmp + '/marker'
+gdb_java = tmp + '/JdiCounter.java'
+subprocess.run(['javac', '-d', tmp, gdb_java], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+s = socket = __import__('socket').socket()
+s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+bad_log = open(tmp + '/bad.log', 'wb')
+good_log = open(tmp + '/good.log', 'wb')
+badp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1',
+    '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:%d' % port,
+    '-jar',bad,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outb',src],
+    stdout=bad_log, stderr=subprocess.STDOUT)
+goodp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',good,
+    '-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outg',src],
+    stdout=subprocess.DEVNULL, stderr=good_log)
+start = time.monotonic()
+GATE = max(2 * 0.887, 0.887 + 2.0)
+deadline = start + 35.0
+time.sleep(0.8)
+ctrl_log = open(tmp + '/ctrl.log', 'wb')
+ctrl = subprocess.Popen(['java','-cp',tmp,'JdiCounter',str(port),'20000',marker,
+    'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding:isProperType',
+    'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding:isProperType'],
+    stdout=ctrl_log, stderr=subprocess.STDOUT)
+good_done_at = None
+accepted = False
 try:
-    for _ in range(40):
-        time.sleep(0.5)
-        if p.poll() is not None:
+    while time.monotonic() < deadline:
+        now = time.monotonic()
+        if os.path.exists(marker):
+            if goodp.poll() is not None and good_done_at is None:
+                good_done_at = now
+            if now - start >= GATE and goodp.poll() is not None:
+                good_log.flush()
+                err = open(tmp + '/good.log','rb').read()
+                if b'Internal compiler error' not in err:
+                    accepted = True
+                    break
+        if badp.poll() is not None and not os.path.exists(marker):
             break
-        try:
-            st = subprocess.run(['jstack', str(p.pid)], capture_output=True, text=True, timeout=20).stdout or ''
-        except subprocess.TimeoutExpired:
-            st = ''
-        ok = all(s in st for s in need) and st.count('isProperType') >= 20
-        if ok:
-            matches += 1
-            if matches >= 2:
-                found = True
+        if goodp.poll() is not None and good_done_at is None:
+            good_done_at = now
+            good_log.flush()
+            if b'Internal compiler error' in open(tmp + '/good.log','rb').read():
                 break
-        else:
-            matches = 0
-    bad_ok = found and p.poll() is None
+        if goodp.poll() is not None and now > start + 60:
+            break
+        time.sleep(0.05)
 finally:
-    if p.poll() is None:
-        p.kill()
-    p.wait()
-if not bad_ok:
+    if badp.poll() is None:
+        badp.kill()
+    try: badp.wait(timeout=5)
+    except Exception: pass
+    if ctrl.poll() is None:
+        ctrl.kill()
+    try: ctrl.wait(timeout=5)
+    except Exception: pass
     if goodp.poll() is None:
         goodp.kill()
-    goodp.wait()
-    sys.exit(1)
-try:
-    out, err = goodp.communicate(timeout=15)
-except subprocess.TimeoutExpired:
-    goodp.kill()
-    goodp.wait()
-    sys.exit(1)
-if b'Internal compiler error' in (err or b''):
-    sys.exit(1)
-sys.exit(0)
+    try: goodp.wait(timeout=5)
+    except Exception: pass
+    bad_log.close(); good_log.close(); ctrl_log.close()
+sys.exit(0 if accepted else 1)
 PY
 PREDICT_ORACLE_EOF
   bash r.sh seed.java

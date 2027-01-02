@@ -71,8 +71,12 @@ run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
 # Oracle for rust#72837: rustc 1.45.0 recurses in rustc_middle::ty::fold while
-# compiling original crate; wait, inspect live stack with gdb, require frames;
-# rustc 1.99.1 must accept the candidate as a good-compiler control.
+# compiling the original crate. Deterministic oracle:
+#   - bad compiler: count entries into BoundVarReplacer::fold_ty with a pure
+#     GDB breakpoint; accept only after threshold=20000 AND after the good-time
+#     gate max(2*T_good, T_good+2s) = 2.536 s from bad start;
+#   - good compiler 1.99.1: must compile the candidate (rc 0, "Finished").
+# No stack sampling and no accept-on-timeout.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 arg="${1:-$HERE/seed.rs}"
@@ -88,8 +92,6 @@ trap 'rm -rf "$TMP"' EXIT
 restore_mtimes() {
   local work="$1" pristine="$2" line left rel d n
   [ -d "$work" ] && [ -d "$pristine" ] || return 0
-  # Bulk-copy pristine timestamps/attributes onto matching candidate paths,
-  # then give files whose content differs (or that are new) a fresh mtime.
   ( cd "$pristine" && find "$work" -type f -printf '%P\0' | \
       xargs -0 -r cp -a --attributes-only --parents -t "$work" ) 2>/dev/null || true
   while IFS= read -r line; do
@@ -126,85 +128,45 @@ fi
 mkdir -p "$WORK/.cargo" "$WORK/src"
 printf '[source.crates-io]\nreplace-with = "vendored-sources"\n[source.vendored-sources]\ndirectory = "vendor"\n' > "$WORK/.cargo/config"
 
-# Fallback (no image cache): warm dependencies with a dummy crate first.
 if [ "$WORK" = "$TMP" ]; then
   echo 'pub fn dummy() {}' > "$WORK/src/lib.rs"
   ( cd "$WORK" && timeout 120 env CARGO_TARGET_DIR="$tbad" cargo +1.45.0 build --offline >/dev/null 2>&1 )
 fi
 
-cat > "$TMP/gdbsample.py" <<'GDBPY'
-import gdb, threading, time, os, re
-OUT = os.environ["STACKLOG"]
-INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
-DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "45"))
-def match(text):
-    return "rustc_middle::ty::fold" in text and "TypeFoldable" in text
-log = open(OUT, "a")
-log.write("=== SAMPLE_BEGIN ===\n")
-gdb.execute("set pagination off")
-gdb.execute("set confirm off")
-gdb.execute("handle SIGUSR1 nostop noprint pass")
-gdb.execute("handle SIGUSR2 nostop noprint pass")
-log.flush()
-start = time.monotonic()
-first = True
-samples = 0
-consecutive = 0
-confirmed = False
-inf = None
-while True:
-    if time.monotonic() - start >= DEADLINE:
-        break
-    cancel = threading.Event()
-    def wake(cancel=cancel):
-        if not cancel.wait(INTERVAL):
-            gdb.post_event(lambda: gdb.execute("interrupt"))
-    wake_thread = threading.Thread(target=wake, daemon=True)
-    wake_thread.start()
-    try:
-        gdb.execute("run" if first else "continue")
-    except gdb.error as e:
-        cancel.set()
-        log.write("=== GDB_ERROR %s ===\n" % e)
-        break
-    cancel.set()
-    wake_thread.join(timeout=2.0)
-    first = False
-    inf = gdb.selected_inferior()
-    if inf.pid == 0:
-        log.write("=== EXITED ===\n")
-        break
-    try:
-        text = gdb.execute("thread apply all bt 40", to_string=True)
-    except gdb.error as e:
-        text = "ERROR %s" % e
-    samples += 1
-    log.write("=== SAMPLE %d elapsed=%.2f ===\n" % (samples, time.monotonic() - start))
-    log.write(text)
-    log.flush()
-    if match(text):
-        consecutive += 1
-        if consecutive >= 2:
-            confirmed = True
-            break
-    else:
-        consecutive = 0
-if inf is not None and inf.pid != 0:
-    try:
-        gdb.execute("kill")
-    except gdb.error:
-        pass
-log.write("=== GDB_SAMPLES %d CONSECUTIVE %d CONFIRMED %d ===\n" % (samples, consecutive, int(confirmed)))
-log.close()
-GDBPY
+cat > "$TMP/count.gdb" <<GDBSCRIPT
+set pagination off
+set confirm off
+set breakpoint pending on
+python
+import gdb, os
+threshold = int(os.environ.get("HANG_THRESHOLD", "20000"))
+marker = os.environ.get("HANG_MARKER", "/tmp/hang.marker")
+pidfile = os.environ.get("HANG_PIDFILE", "/tmp/hang.pid")
+hits = 0
+class Counter(gdb.Breakpoint):
+    def stop(self):
+        global hits
+        hits += 1
+        if hits > threshold:
+            try:
+                with open(marker, "w") as f:
+                    f.write("HANG_BREAKPOINT_EXCEEDED hits=%d\\n" % hits)
+                with open(pidfile, "w") as f:
+                    f.write(str(gdb.selected_inferior().pid))
+            except Exception:
+                pass
+            self.enabled = False
+        return False
+Counter(os.environ.get("HANG_SYMBOL", "<rustc_middle::ty::fold::BoundVarReplacer as rustc_middle::ty::fold::TypeFolder>::fold_ty"))
+end
+run
+GDBSCRIPT
 
 cat > "$TMP/wrap.sh" <<'WRAP'
 #!/bin/bash
 for a in "$@"; do
   if [ "$a" = "z" ]; then
-    timeout 75 gdb -q -batch \
-      -ex "python exec(open('${GDB_SAMPLE_PY}').read())" \
-      --args "$@" > "$STACKLOG" 2>&1
+    timeout "${GDB_TIMEOUT:-90}" gdb -q -batch -x "$HANG_GDB" --args "$@" > "$STACKLOG" 2>&1
     exit 1
   fi
 done
@@ -215,30 +177,53 @@ cp "$F" "$WORK/src/lib.rs"
 if [ -n "$PRISTINE" ]; then
   restore_mtimes "$WORK" "$PRISTINE"
 fi
-
-stack_matches() {
-  grep -Fq 'rustc_middle::ty::fold' "$1" && grep -Fq 'TypeFoldable' "$1"
-}
-
-ok=0
-rm -f "$TMP/stack.log"
-# Force the root crate to rebuild for the bad compiler, and start the good
-# reference check concurrently (different CARGO_TARGET_DIR, same source).
 touch "$WORK/src/lib.rs"
+
+GATE_MS=2536
+HARD_MS=60000
+rm -f "$TMP/marker" "$TMP/pid"
+bad_start=$(date +%s%N)
 ( cd "$WORK" && timeout 90 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
-      STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
-      SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=45 \
-      cargo +1.45.0 build --offline >"$TMP/bad" 2>&1; echo $? >"$TMP/bad.rc" ) &
+      HANG_GDB="$TMP/count.gdb" STACKLOG="$TMP/gdb.log" HANG_MARKER="$TMP/marker" HANG_PIDFILE="$TMP/pid" \
+      HANG_THRESHOLD=20000 HANG_SYMBOL='<rustc_middle::ty::fold::BoundVarReplacer as rustc_middle::ty::fold::TypeFolder>::fold_ty' \
+      GDB_TIMEOUT=90 cargo +1.45.0 build --offline >"$TMP/bad" 2>&1; echo $? >"$TMP/bad.rc"; date +%s%N >"$TMP/bad.done" ) &
 bp=$!
 ( cd "$WORK" && timeout 60 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 check --offline >"$TMP/good" 2>&1; echo $? >"$TMP/good.rc" ) &
 gp=$!
+
+verdict=1
+gate_deadline=$(( bad_start + GATE_MS * 1000000 ))
+hard_deadline=$(( bad_start + HARD_MS * 1000000 ))
+while :; do
+  now=$(date +%s%N)
+  if [ -f "$TMP/bad.done" ]; then
+    done_ns=$(cat "$TMP/bad.done" 2>/dev/null || echo 0)
+    if [ "$done_ns" -lt "$gate_deadline" ]; then break; fi
+  fi
+  if [ -f "$TMP/marker" ] && [ "$now" -ge "$gate_deadline" ]; then
+    if [ -f "$TMP/good.rc" ] && [ "$(cat "$TMP/good.rc")" -eq 0 ] && grep -Fq 'Finished' "$TMP/good"; then
+      pid=$(cat "$TMP/pid" 2>/dev/null || true)
+      if [ -n "$pid" ]; then
+        kill -TERM "$pid" 2>/dev/null || true
+        kill -KILL "$pid" 2>/dev/null || true
+      fi
+      verdict=0; break
+    fi
+  fi
+  if [ "$now" -gt "$hard_deadline" ]; then
+    pid=$(cat "$TMP/pid" 2>/dev/null || true); [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
+    break
+  fi
+  if [ -f "$TMP/bad.done" ] && [ ! -f "$TMP/marker" ]; then break; fi
+  sleep 0.05
+done
+if [ "$verdict" -ne 0 ]; then
+  kill -TERM "$bp" "$gp" 2>/dev/null || true
+  pid=$(cat "$TMP/pid" 2>/dev/null || true); [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
+  wait "$bp" "$gp" 2>/dev/null || true
+  exit 1
+fi
 wait "$bp" "$gp" 2>/dev/null || true
-[ -f "$TMP/bad.rc" ] && [ -f "$TMP/good.rc" ] || exit 1
-if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
-[ "$ok" -eq 1 ] || exit 1
-# good compiler: must compile the candidate without recursion/hang
-[ "$(cat "$TMP/good.rc")" -eq 0 ] || exit 1
-grep -Fq 'Finished' "$TMP/good" || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh .

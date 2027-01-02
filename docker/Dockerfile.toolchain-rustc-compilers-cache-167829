@@ -1,0 +1,34 @@
+# Rust toolchain image for rust-167829 (poem 3.1.12 reject-valid regression).
+#
+# Build (context = dataset root):
+#   docker build -t program-reduction/toolchain-rustc-compilers:cache-167829 \
+#     -f docker/Dockerfile.toolchain-rustc-compilers-cache-167829 .
+#
+# Bad: nightly-2026-12-18 (rustc 1.102.0-nightly 781473635 2026-12-17) rejects
+#      valid poem 3.1.12 with higher-ranked lifetime error / E0477.
+# Good: 1.101.0 (rustc 1.101.0 4fe83d837 2026-12-22) accepts the same source.
+# The image also pre-fetches the locked Cargo dependency graph and pre-warms
+# cargo target caches for both toolchains so the oracle runs --locked --offline.
+FROM program-reduction/toolchain-rustc-compilers:cache-stack
+USER root
+
+RUN set -eux; \
+    unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy; \
+    rustup toolchain install nightly-2026-12-18 1.101.0 --profile minimal; \
+    rustc +nightly-2026-12-18 --version; \
+    rustc +1.101.0 --version
+
+COPY datasets/rust/rust-167829/input/seed /opt/precache/rust-167829/project
+COPY datasets/rust/rust-167829/input/seed /opt/precache/rust-167829/seed
+RUN set -eux; \
+    unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy; \
+    cd /opt/precache/rust-167829/project; \
+    cargo +nightly-2026-12-18 fetch --locked; \
+    CARGO_TARGET_DIR=/opt/precache/rust-167829/bad-target \
+      cargo +nightly-2026-12-18 check --lib --locked --offline || true; \
+    CARGO_TARGET_DIR=/opt/precache/rust-167829/good-target \
+      cargo +1.101.0 check --lib --locked --offline; \
+    chmod -R a+rwX /opt/precache /opt/rust/cargo/registry; \
+    [ -d /opt/rust/cargo/git ] && chmod -R a+rwX /opt/rust/cargo/git || true
+
+WORKDIR /results

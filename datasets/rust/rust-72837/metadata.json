@@ -694,12 +694,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "b8104ff583103f39a262123361b8547957c8fd86e7627860394a8b4a5d0cb3f7",
-    "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits. Oracle restores pristine image mtimes for unchanged files so prebaked cargo target caches stay Fresh; only changed crates (and the forced bad root crate) rebuild, then rustc 1.99.1 cargo check must succeed.",
-    "observed": "rustc 1.45.0 recurses in rustc_middle::ty::fold / TypeFoldable (gdb live stack) on original issue crate; rustc 1.99.1 cargo check exits 0",
+    "canonical_sha256": "227b690129e671dcfcd8ec6016eb30f12431c3b77b9d38bfa7599e96deb97982",
+    "upstream_note": "Original code from issue attachment z.zip (https://github.com/rust-lang/rust/files/4708426/z.zip), file z/src/lib.rs; 28151 cl100k_base tokens. Candidate dir also holds original Cargo.toml/Cargo.lock and vendored futures 0.3.5 deps for the 1.45.0 oracle. Issue reports 45GB RAM and 173 minutes. cl100k_base tokens=28151. Oracle also requires rustc 1.99.1 cargo check to succeed as a good-compiler control. Oracle uses precompiled cargo target caches in the image, a deterministic GDB breakpoint count (BoundVarReplacer.fold_ty >20,000) and a good-time acceptance gate (max(2*T_good,T_good+2s)) instead of stack sampling. Oracle restores pristine image mtimes for unchanged files so prebaked cargo target caches stay Fresh; only changed crates (and the forced bad root crate) rebuild, then rustc 1.99.1 cargo check must succeed.",
+    "observed": "rustc 1.45.0 original seed enters BoundVarReplacer.fold_ty >20,000 times (threshold 20,001) in ~2.0-2.1 s; good rustc 1.99.1 cargo check exits 0 (~0.54 s, Finished). Deterministic oracle: threshold 20,000 + good-time gate max(2*0.536,0.536+2)=2.536 s; 3/3 original-seed runs preserved (3.5-5.6 s incl. container); healthy good4.rs rejected in 2.4 s.",
     "issue_symptom": "compiling long async/await code takes hours",
-    "stack_evidence_source": "Issue is slow compile; local sample hits BoundVarReplacer.fold_ty.",
-    "stack_evidence": "gdb stack sampling removes the fixed waits: the oracle keeps one gdb/rustc session and samples the live stack every 1 s until two consecutive samples match rustc_middle::ty::fold + TypeFoldable frames (or a 45 s cap); rustc 1.99.1 cargo check exits 0; image has precompiled target caches for both toolchains"
+    "stack_evidence_source": "Issue is slow compile; local GDB breakpoint calibration on rustc 1.45.0 compared with healthy controls and rustc 1.99.1 good control.",
+    "stack_evidence": "GDB breakpoint on <rustc_middle::ty::fold::BoundVarReplacer as rustc_middle::ty::fold::TypeFolder>::fold_ty: healthy controls 6/774/4,841 hits (max 4,841); original seed >20,000 hits in 2.0-2.1 s; threshold 20,000 (4.13x max healthy); marker + good-time gate 2.536 s before accepting; no stack sampling."
   },
   "files": {
     "predict.sh": "36c1bd2ae385c43202dc552aec52c18b7ca66174daa7455ad49eb3636f96648e",
