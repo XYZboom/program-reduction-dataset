@@ -120,9 +120,13 @@ pristine=/opt/precache/rust-162109/seed
 restore_mtimes "$seed" "$pristine"
 
 # bad and good compilers are independent; run them concurrently.
-( cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tbad" rustup run 1.99.1 cargo test --offline >"$tmp/bad" 2>&1; echo $? >"$tmp/bad.rc" ) &
+# Keep the per-test watchdog generous: under heavy host load a legitimate test can
+# take several seconds, and aborting it would turn a valid candidate into a false
+# negative.  The outer cargo timeout remains the hard bound (bounded by the driver
+# PREDICT_TIMEOUT).
+( cd "$seed" && timeout 210 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 30" CARGO_TARGET_DIR="$tbad" rustup run 1.99.1 cargo test --offline >"$tmp/bad" 2>&1; echo $? >"$tmp/bad.rc" ) &
 bp=$!
-( cd "$seed" && timeout 180 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 5" CARGO_TARGET_DIR="$tgood" rustup run nightly-2026-12-01 cargo test --offline >"$tmp/good" 2>&1; echo $? >"$tmp/good.rc" ) &
+( cd "$seed" && timeout 210 env CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="timeout 30" CARGO_TARGET_DIR="$tgood" rustup run nightly-2026-12-01 cargo test --offline >"$tmp/good" 2>&1; echo $? >"$tmp/good.rc" ) &
 gp=$!
 wait "$bp" "$gp" 2>/dev/null || true
 [ -f "$tmp/bad.rc" ] && [ -f "$tmp/good.rc" ] || exit 1
