@@ -104,13 +104,12 @@ bad_cmd = [bad + '/checker/bin/javac', '-J-XX:TieredStopAtLevel=1',
            '-J-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:%d' % port,
            '-cp', cp, '-processor', 'org.checkerframework.checker.resourceleak.ResourceLeakChecker',
            '-Adetailedmsgtext', '-Awarns', '-J-Xmx2G', '-d', tmp + '/o_bad', files]
-good_cmd = [good + '/checker/bin/javac', '-J-XX:TieredStopAtLevel=1',
-            '-cp', cp, '-processor', 'org.checkerframework.checker.resourceleak.ResourceLeakChecker',
-            '-Adetailedmsgtext', '-Awarns', '-J-Xmx2G', '-d', tmp + '/o_good', files]
+good_cmd = [java17 + '/bin/javac', '-J-XX:TieredStopAtLevel=1', '-J-Duser.language=en',
+            '-cp', cp, '-d', tmp + '/o_good', files]
 bad_log = open(tmp + '/bad.log', 'wb'); good_log = open(tmp + '/good.log', 'wb')
 bp = subprocess.Popen(bad_cmd, env=env_for(java8), stdout=bad_log, stderr=subprocess.STDOUT, start_new_session=True)
 gp = subprocess.Popen(good_cmd, env=env_for(java17), stdout=good_log, stderr=subprocess.STDOUT, start_new_session=True)
-start = time.monotonic(); GATE = max(2 * 9.066, 9.066 + 2.0); deadline = start + 60.0
+start = time.monotonic(); GATE = max(2 * 0.8, 0.8 + 2.0); deadline = start + 60.0
 time.sleep(0.8)
 ctrl_log = open(tmp + '/ctrl.log', 'wb')
 cp_proc = subprocess.Popen(['java', '-cp', tmp, 'JdiLineCounter', str(port), '20000', marker,
