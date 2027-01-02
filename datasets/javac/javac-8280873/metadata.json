@@ -93,7 +93,7 @@
   "oracle": {
     "canonical_sha256": "d237f1c5696569b65fd7348e30e4250ca1bba7de2c5d03e33a1bbac5fb2d8de0",
     "upstream_note": "Issue: compile with long/deeply nested statement prohibitively slow. Oracle compiles all *.java in candidate tree; uses deterministic JDI recursion depth >=2 on com.sun.tools.javac.comp.Resolve:selectBest (threshold marker) with a 2.5 s good-time gate and requires bad javac still alive; good javac 17 must compile rc 0 with class files. No hardcoded candidate source names/lines.",
-    "observed": "javac 8u40 original 32-file seed reaches JDI recursion depth >=2 on Resolve.selectBest; javac 17 compiles the same files rc 0 in ~0.5 s. Deterministic oracle: depth 2 marker + 2.5 s good gate with bad javac still alive; 2/2 original-seed runs preserved in 3.20-3.21 s (old sampling baseline 3.89 s).",
+    "observed": "javac 8u40 original 32-file seed reaches JDI recursion depth >=2 on Resolve.selectBest; javac 17 compiles the same files rc 0 in ~0.5 s. Deterministic oracle: depth 2 marker + 2.5 s good gate with bad javac still alive; 2/2 original-seed runs preserved in 3.20-3.21 s (old sampling baseline 3.89 s). Healthy control: JDK8 compiling a 300-overload Java program reaches Resolve.selectBest max depth 1 (threshold 2).",
     "issue_symptom": "javac prohibitively slow on long/deeply nested statement",
     "stack_evidence_source": "Local JDI depth calibration on javac 8u40 bad vs javac 17 good.",
     "stack_evidence": "JDI MethodEntry recursion depth >=2 on com.sun.tools.javac.comp.Resolve:selectBest; precompiled JdiDepthCounter.class embedded; accept only after marker + 2.5 s gate with bad javac alive and javac 17 rc=0 with class files; no jstack sampling."

@@ -61,7 +61,7 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "8f6c3c4f043715f6611337a0939c8c12964eff46b85cd94eb220e1c82595a922",
+    "canonical_sha256": "a292c1e229a7258a8f36866799634775a5651794ab12aa6685e0a5f79e7c7ff4",
     "upstream_note": "Original multi-file OpenTTD source from issue #55798 slow-compile.tar.gz (17 files, 492,899 bytes, 136,531 cl100k_base tokens); include layout reconstructed (table/, saveload/, linkgraph/). No '# 1 ' / rewrite-includes markers. Issue open since 2022-05-31 ('Slow optimization of global array of structs on 32-bit architectures'). Deterministic GDB breakpoint hit on SelectionDAG::Combine plus good-time gate.",
     "observed": "clang++-18 armv7 -O1 original seed enters llvm::SelectionDAG::Combine at ~0.5 s and continues without finishing; clang++-18 armv7 -O0 compiles rc 0 in ~0.9 s. Deterministic oracle: GDB breakpoint hit on SelectionDAG::Combine + 2.887 s good gate; 2/2 original-seed runs preserved in 3.28-3.48 s (old sampling baseline 13.35 s).",
     "issue_symptom": "slow optimization of global array of structs on 32-bit architectures",
@@ -69,7 +69,7 @@
     "stack_evidence": "GDB breakpoint on llvm::SelectionDAG::Combine writes marker once; accept only after marker + 2.887 s gate with bad target still alive, no bad object, and clang++-18 armv7 -O0 rc=0 with object; no stack sampling."
   },
   "files": {
-    "predict.sh": "ab2ed919bf38d430fc58d7ca595d584ec6638e79ada99c66a01022069ab5860a",
+    "predict.sh": "a292c1e229a7258a8f36866799634775a5651794ab12aa6685e0a5f79e7c7ff4",
     "input/seed/src/settings.cpp": "a5b4d11745008f91880ce1e699946c095511c82f2c44e5f1cd7d98bfc4a4a22c",
     "input/seed/src/cargotype.h": "5a01431a82a2f64ba5a5e1217d4f1f3152b4b1a7708e11d7a4fe0e6190656740",
     "input/seed/src/company_type.h": "37044a7a5678047661ed2afe87cb44f5b3ac7c7e6068dc80517b5eba942203c4",

@@ -39,7 +39,7 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "471329009db8b447c96b96e7832b4151d29451d49f41c5cae6531b385d8557e9",
+    "canonical_sha256": "1b2ab79d8eab3dfaa02b94c2d36dcb1bf0245d3e55eb1c45ab734ee586159790",
     "upstream_note": "Original cppfront source commit 2bc624b (6 files, no preprocessed line markers); hang requires -DNDEBUG; -O0 compiles in ~3s. Deterministic GDB breakpoint count (IDFCalculatorBase::calculate >5,000) plus good-time gate instead of sampling.",
     "observed": "clang++-15 -O1 -DNDEBUG original seed crosses 5,000 entries into llvm::IDFCalculatorBase<llvm::BasicBlock, false>::calculate in ~3.6 s; -O0 control exits 0 in ~2.6 s. Deterministic oracle: GDB breakpoint count threshold 5,000 + good-time gate 5.2 s; seed runs preserved in 7.42-8.66 s (old sampling baseline 10.66 s).",
     "issue_symptom": "hang building cppfront; issue stack has LoopRotatePass::run, MemorySSAUpdater, IDFCalculatorBase::calculate",
@@ -47,7 +47,7 @@
     "stack_evidence": "GDB breakpoint count on llvm::IDFCalculatorBase<llvm::BasicBlock, false>::calculate; threshold 5,000; accept only after marker + good-time gate 5.2 s and -O0 control rc=0 with object file; no stack sampling."
   },
   "files": {
-    "predict.sh": "5b7c5e7d2f4aaa57d47f48130f06a32e0949f829bc38d490f9bed8f89f5dfb60",
+    "predict.sh": "1b2ab79d8eab3dfaa02b94c2d36dcb1bf0245d3e55eb1c45ab734ee586159790",
     "input/seed/source/cppfront.cpp": "0c14f1da95cfd053b60985829224f0f2d379f4c0a55bba298fe134271feaa66e",
     "input/seed/source/common.h": "c8c39e45a135618888cfdfc40f755bde101be5e8e809453fb7c8c06957d74934",
     "input/seed/source/lex.h": "26c8e444700db09a9815a31c0bf28b98350f706987e9130058d780bfddfd9f69",

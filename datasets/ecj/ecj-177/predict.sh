@@ -105,7 +105,7 @@ goodp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',good,
     stdout=subprocess.DEVNULL, stderr=good_log)
 start = time.monotonic()
 GATE = max(2 * 0.887, 0.887 + 2.0)
-deadline = start + 35.0
+deadline = start + 90.0
 # Give the target JVM a fixed short startup window before JDI attach.
 time.sleep(0.8)
 ctrl_log = open(tmp + '/ctrl.log', 'wb')

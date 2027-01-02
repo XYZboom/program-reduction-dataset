@@ -239,7 +239,7 @@ judge_in_fresh_container() {
   code=125
   if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
-      --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+      --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \
       --volume "$dir:/results:rw" \
       --workdir /results --entrypoint /bin/bash \

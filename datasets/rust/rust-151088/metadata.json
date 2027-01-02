@@ -6063,7 +6063,7 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "5da22613305c8216b2f246cbb31177fabe16ba3b8abb3fc4459e5067b587b5b4",
+    "canonical_sha256": "b849145c3ba577a7e39dca86a182d17c63e4070d8a0e8a98c58b717db939ae74",
     "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and restores pristine image mtimes for unchanged files so prebaked caches stay Fresh; deterministic GDB breakpoint count on the LLVM LoopGuards rewriter clone (threshold 5,000) plus good-time gate replaces stack sampling, then rustc 1.99.1 must finish rc 0.",
     "observed": "rustc 1.94.1 --release original seed enters the LLVM LoopGuards SCEV rewriter clone >=5,000 times; rustc 1.99.1 finishes rc 0 (0 hits, ~0.17 s cached root rebuild). Deterministic oracle: GDB breakpoint count threshold 5,000 + good-time gate 2.2 s; 2/2 original-seed runs preserved in 6.71-7.11 s (old sampling baseline 8.6-18.8 s).",
     "issue_symptom": "alarming memory use and non-termination; issue root is LLVM CompareSCEVComplexity (loop-idiom SCEV), fixed in LLVM 22",
@@ -6071,7 +6071,7 @@
     "stack_evidence": "GDB breakpoint count on llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite(llvm::SCEV const*) const::SCEVLoopGuardRewriter>::visit(llvm::SCEV const*) [clone .llvm.17861758190360722351], threshold 5,000; accept only after marker + 2.2 s gate with target still alive and rustc 1.99.1 rc=0; no stack sampling."
   },
   "files": {
-    "predict.sh": "a5fd58948d34843f13b396b1292c8637c2600beed080231ff9479813e97d542b",
+    "predict.sh": "b849145c3ba577a7e39dca86a182d17c63e4070d8a0e8a98c58b717db939ae74",
     "input/seed/columnar/Cargo.toml": "38492d0ee54ce1b28e88523826b33821a7a65f084dc3a429da68c84a2ec7f446",
     "input/seed/columnar/columnar_derive/Cargo.toml": "0c90cd22351c9cd2fa429bd3d20b4594aeb0ca3c59d13238c4a0dacb8237402d",
     "input/seed/columnar/columnar_derive/src/lib.rs": "e9cdb66cfe44bf8c627403c6271cea645187cdebd469a306ed4b5c2a66805b90",

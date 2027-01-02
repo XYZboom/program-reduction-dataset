@@ -90,7 +90,7 @@ case "$ACTION" in
       if docker run -d --name "$name" --network none \
           "${SECCOMP_ARGS[@]}" \
           --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
-          --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges \
+          --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
           --user "$(id -u):$(id -g)" \
           --volume "$POOL_DIR:/results:rw" \
           --workdir /results --entrypoint /bin/bash \

@@ -186,12 +186,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "bf62e0b13bd69422be00836b22dd1d0b0e299d666573f2cfb14da9a39f140352",
+    "canonical_sha256": "0f5e3c1dfb5d8b81e15ea86e79d9bb841d64a8e343ffbd1e033e40fa4b2d19dd",
     "upstream_note": "Original published GitHub project Banyc/primitive at pre-fix commit 9822cb4 (parent of the issue's fix commit b8d0b92 'sync/mcast: fix DynRef receiver inference'). 77 .rs files, 294787 code bytes, 80167 cl100k_base tokens. Upstream crater regression beta-1.99-4 gh/Banyc.primitive.",
     "observed": "1.99.1: error[E0282]: type annotations needed for `&_` at src/sync/mcast.rs:172; 1.94.1: cargo check exit 0"
   },
   "files": {
-    "predict.sh": "bf62e0b13bd69422be00836b22dd1d0b0e299d666573f2cfb14da9a39f140352",
+    "predict.sh": "0f5e3c1dfb5d8b81e15ea86e79d9bb841d64a8e343ffbd1e033e40fa4b2d19dd",
     "input/seed/Cargo.lock": "fde6d769c51968c22baa5168624709eab93b3022f03c1ca3038e75e115dee17c",
     "input/seed/Cargo.toml": "9bfba0ffb7d511e421d4a7b64ae4a33f0b950edfb4c25335a50f26a2e1cde96f",
     "input/seed/src/analysis/assume.rs": "1ad80165bb78223b992f66ed0e2b49b6abe99764cb4580bc5db1ce7a1d56f65a",

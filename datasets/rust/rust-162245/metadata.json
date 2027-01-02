@@ -1176,12 +1176,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "ceff331b36d8f6818d47a9c0f95203a4b5c9f09105479a01aa553b376aa0cb8d",
+    "canonical_sha256": "7d3958b2aeefaf4e96fcd37c560a2756d744c0ec2799a905b3b3ab36e9f15204",
     "upstream_note": "Original GitHub project JohnSwan1503/typestate-pipeline at commit 30ca088572c212c3d2cbc8e8e151244aca66c221 (workspace 0.2.0). 312 .rs files, 495093 code bytes, 117179 cl100k_base tokens. Upstream crater beta-1.99-5 gh/JohnSwan1503.typestate-pipeline.",
     "observed": "1.99.1: cargo test --doc -p typestate-pipeline -> 97 doctests FAILED (error[E0433] too many leading `super` keywords; error[E0752] main not allowed async); 1.94.1: test result ok. 3 passed"
   },
   "files": {
-    "predict.sh": "ceff331b36d8f6818d47a9c0f95203a4b5c9f09105479a01aa553b376aa0cb8d",
+    "predict.sh": "7d3958b2aeefaf4e96fcd37c560a2756d744c0ec2799a905b3b3ab36e9f15204",
     "input/seed/Cargo.lock": "e3bcebb976f64c219b5218ae3b74229ed2d4059681619242682aae72793fc098",
     "input/seed/Cargo.toml": "3bf77b809db2c5d3511bce4053426771ad4038d832596e294f0713a45d69aeab",
     "input/seed/crates/typestate-pipeline-core/Cargo.toml": "0d1dc2c8790a669f91db3dadcee8b4363fef8c0b835b17fff73d3828ef2b04a4",

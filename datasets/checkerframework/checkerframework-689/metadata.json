@@ -29,12 +29,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "c66279b9149fcb3519c32de007b4c606a5f13e6e69e802289cce7d05253d8b75",
+    "canonical_sha256": "8277dedabec2d701870ccb94cdda037fb36d5e081f4a39ccae055164ede5ecab",
     "upstream_note": "Issue: Assertion failure in GuiEffectVisitor.visitMethodInvocation(). Oracle derives package/public class name generically from candidate, runs bad CF 1.9.13 and asserts the exact AssertionError stack method; good CF 3.12.0 must compile rc 0. No hardcoded candidate source names/lines.",
     "observed": "CF 1.9.13 guieffect checker aborts with 'unexpected Throwable (AssertionError)' in org.checkerframework.checker.guieffect.GuiEffectVisitor.visitMethodInvocation(GuiEffectVisitor.java:153); CF 3.12.0 -processor guieffect compiles cleanly (rc 0) and emits classes."
   },
   "files": {
-    "predict.sh": "c66279b9149fcb3519c32de007b4c606a5f13e6e69e802289cce7d05253d8b75",
+    "predict.sh": "8277dedabec2d701870ccb94cdda037fb36d5e081f4a39ccae055164ede5ecab",
     "input/seed.java": "1fe549b79022d7364e1acb7cce85361858a630906c612d789179a388cde6dcd3"
   }
 }

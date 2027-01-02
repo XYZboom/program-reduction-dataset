@@ -29,12 +29,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "ff48ebc5649e3463c60c9098ae4c4b7ee16ddad26864b35446d1acf317624685",
+    "canonical_sha256": "9924a3abd8a26b0e4d394c0731aa38f97b5d16b9fd4c78a539bcd70333d9a4e8",
     "upstream_note": "Issue: Format Checker: must implement GLB. Oracle derives package/public class name generically from candidate, runs bad CF with formatter checker and asserts the exact NPE stack method; good CF 4.5.0 must compile with -source 8 -target 8. No hardcoded candidate source names/lines.",
     "observed": "CF 1.9.13 formatter checker aborts with 'unexpected Throwable (NullPointerException)' in org.checkerframework.checker.formatter.FormatterTreeUtil.formatAnnotationToCategories(FormatterTreeUtil.java:394); CF 4.5.0 -processor formatter -source 8 -target 8 compiles cleanly (rc 0)."
   },
   "files": {
-    "predict.sh": "ff48ebc5649e3463c60c9098ae4c4b7ee16ddad26864b35446d1acf317624685",
+    "predict.sh": "9924a3abd8a26b0e4d394c0731aa38f97b5d16b9fd4c78a539bcd70333d9a4e8",
     "input/seed.java": "67861356770ba4b91de48db9175048ad39b328d128fd9b1c163afc8052cdb87d"
   }
 }
