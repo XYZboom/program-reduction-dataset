@@ -29,15 +29,15 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "90e875824202fb78ba55926bb0cf229a3738917f021c8f50b43850fe4897cac6",
+    "canonical_sha256": "c880e48060ec5b11665bf4a6e56225a70088143867b1d6e946fde2f2afd40952",
     "upstream_note": "Original attachment GenericProject.zip member GenericProject/src/bug/eclipse/model/entity/CardPaymentMeansBase.java; 8515 tokens (cl100k_base). Meets >5000-token original-reproducer gate.",
-    "observed": "ECJ 3.26.0 original seed enters ParameterizedTypeBinding.isProperType / TypeVariableBinding.isProperType >2,000 times (threshold 2,001) in ~1.3 s from JVM start; good ECJ 3.36.0 finishes without marker (~0.887 s, no ICE, 0 hits). Deterministic oracle: threshold 2,000 + good-time gate 2.887 s; precompiled JdiCounter class embedded as base64 (no javac per run); 3/3 original-seed runs preserved (3.5-5.0 s incl. container); trivial candidate rejected in 2.6 s. Deadline raised from 35 s to 90 s after 6-way parallel load validation; 6/6 parallel runs preserved (13.46-35.27 s).",
+    "observed": "ECJ 3.26.0 original seed recurses isProperType recursion depth 29-32 (> threshold 8) in ~1.3 s; good ECJ 3.36.0 depth 0 and completes without ICE. Deterministic oracle: JDI recursion depth >=8 on ParameterizedTypeBinding/TypeVariableBinding isProperType; marker deadline 15 s; good ECJ 3.36.0 starts after marker with good-time gate 2.887 s. 3/3 repeats preserved (3.68-7.43 s); 6/6 parallel preserved (5.79-5.80 s); cross candidates ecj-5567 and javac-8242022 rejected (no depth marker).",
     "issue_symptom": "infinite loop with lots of generics; issue stack is isProperType recursion",
-    "stack_evidence_source": "Issue-attested stack (isProperType recursion); local JDI method-entry calibration against ECJ 3.36.0 good control.",
-    "stack_evidence": "JDI MethodEntryRequest on ParameterizedTypeBinding:isProperType and TypeVariableBinding:isProperType; threshold 2,000 (original seed crosses at ~1.3 s after JVM start; healthy good ECJ 3.36.0 total hits=0); accept only after marker + good-time gate 2.887 s; precompiled JdiCounter.class embedded in predict.sh; no jstack sampling."
+    "stack_evidence_source": "Issue-attested isProperType recursion; local JDI recursion-depth calibration: original seed max depth 29-32, healthy good ECJ 3.36.0 depth 0, cross candidates ecj-5567/javac-8242022 do not reach depth 8.",
+    "stack_evidence": "JDI MethodEntry recursion depth >=8 on ParameterizedTypeBinding:isProperType and TypeVariableBinding:isProperType; precompiled JdiDepthCounter.class embedded; marker required within 15 s; good ECJ 3.36.0 started after marker, must finish without Internal compiler error by good-time gate 2.887 s; no total-hit counting and no jstack sampling."
   },
   "files": {
-    "predict.sh": "90e875824202fb78ba55926bb0cf229a3738917f021c8f50b43850fe4897cac6",
+    "predict.sh": "c880e48060ec5b11665bf4a6e56225a70088143867b1d6e946fde2f2afd40952",
     "input/seed.java": "adf322896a9a43bb2828ad7dea370b463c78f49b6527103256c991578f3d9978"
   }
 }
