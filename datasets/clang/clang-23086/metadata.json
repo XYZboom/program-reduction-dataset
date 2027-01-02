@@ -228,12 +228,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "7fea676346e34dabc2745e7cc3cb53b31a06e95701fea8d9af9949ac105ea5b3",
+    "canonical_sha256": "68a9833d75cf4ea032bd5e8bc7b358be3e9080908d7d31180a7742dedf578822",
     "upstream_note": "Original gdb-7.9 source multi-file seed (100 files, 1,708,618 bytes, 445,159 cl100k_base tokens). Dependency closure of gdb/remote.c computed with clang-18 -M under the exact include paths, preserving relative paths under seed/; no preprocessor line markers. Oracle accepts a seed directory or any path inside the tree, locates the tree root by walking upward to gdb/remote.c, checks baseline rc=0 with no unused-function warnings, then checks rc=0 with -Wunused-function and requires at least one VEC_* macro function warning with no non-VEC unused-function warning.",
     "observed": "emits exactly 48 spurious 'warning: unused function' diagnostics (48 distinct functions, e.g. VEC_thread_item_t_embedded_size, VEC_thread_item_t_embedded_init, VEC_thread_item_t_pop, VEC_remote_g_packet_guess_s_safe_insert); without -Wunused-function exit 0 with 0 such warnings."
   },
   "files": {
-    "predict.sh": "7fea676346e34dabc2745e7cc3cb53b31a06e95701fea8d9af9949ac105ea5b3",
+    "predict.sh": "68a9833d75cf4ea032bd5e8bc7b358be3e9080908d7d31180a7742dedf578822",
     "input/seed/build/bfd/bfd.h": "8d4f0ac7cdfe220b9d35dd9fb68632712fdddb6927e7d236e56bfb49ca080aab",
     "input/seed/build/gdb/build-gnulib/config.h": "fd2199444da178eca44f28748c5ac6205cae51854c75803400ea31403b998fae",
     "input/seed/build/gdb/config.h": "65479e75a27ff4acd267cefe2836582e43a19597ea6c380b3cb42199b0431ede",

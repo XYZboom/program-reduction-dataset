@@ -128,12 +128,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "69af06627e76c587e42acbd530478f42539241a940d5fa333d31970024020949",
+    "canonical_sha256": "52782ac6bfbe070e47ce7b0ee33040b04061f184fd893b67b3aab430e46cf365",
     "upstream_note": "Original GitHub project NaturalIO/embed-collections-rs branch btree_debug at commit c53f626505d5da8992bf926a04a22c11824dc18e. Upstream memory-corruption regression with nightly-2026-07-10. Branch has unrelated assertion failures on both toolchains; strict oracle targets entry_move::test_alter_key_after_move_update_sep_height_2, requiring actual SIGSEGV on bad and a clean passing run on good. Oracle uses precompiled cargo release target caches for both toolchains in the image.",
     "observed": "nightly-2026-07-11 release embed-btree tests: process aborts with signal 11 SIGSEGV; 1.99.1 release: tests complete (138 passed, 45 failed) with no signal/crash. Stability check 2027-01-02: 3/3 repeated seed oracle runs returned preserved (exit 0), with bad nightly-2026-07-11 aborting by SIGSEGV and good 1.99.1 completing without signal."
   },
   "files": {
-    "predict.sh": "69af06627e76c587e42acbd530478f42539241a940d5fa333d31970024020949",
+    "predict.sh": "52782ac6bfbe070e47ce7b0ee33040b04061f184fd893b67b3aab430e46cf365",
     "input/seed/Cargo.lock": "7426388409056206ff5901ae8649988881e97d2c48e88b81d2114b78db8f0e64",
     "input/seed/Cargo.toml": "11822a713a74855f64186ec1fa583cf6c3696e86b98a7feb4d79e402fc03f7bb",
     "input/seed/avl/Cargo.toml": "e85e1d4e0b8430da5cf5f151aecfcd5dfc5e67ee86a67b821ad5303f98539a46",

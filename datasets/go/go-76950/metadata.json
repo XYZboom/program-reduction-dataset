@@ -28,12 +28,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "17e0b2c1d932e43fed58336ef47730a6c162b45b6209140d7c10a0dced1df0d5",
+    "canonical_sha256": "04f5273305c2b8fcd4eec28757d1f7ab174a436470b1d4e1e0bd03528002ab2a",
     "upstream_note": "Original 49014-byte package main program extracted verbatim from issue body code block (first block). Only golang/go issue among 16008 issues (2024-01..2026-12) whose body/comments contain an original Go code block >5000 tokens (19194 tokens). Reproduces deterministically on go1.25.5; fixed by go1.27.5. Seed: 49014 bytes, 19194 cl100k_base tokens. Screening: 16008 distinct golang/go issues created 2024-01..2026-12 scanned (all issue bodies/code blocks; 334 issues had >4000-token code-like blocks, only go#76950 was an original Go compiler reproducer >5000 tokens); 1608 compiler-titled issue comment threads scraped (1 hit = go#76950); 469 gccgo GCC Bugzilla bugs' attachments checked (none >6KB).",
     "observed": "go1.25.5: internal compiler error: 'MatchLog': panic during sccp while compiling MatchLog / runtime error: index out of range [-157] (exit 1); go1.27.5: no ICE"
   },
   "files": {
-    "predict.sh": "17e0b2c1d932e43fed58336ef47730a6c162b45b6209140d7c10a0dced1df0d5",
+    "predict.sh": "04f5273305c2b8fcd4eec28757d1f7ab174a436470b1d4e1e0bd03528002ab2a",
     "input/seed.go": "222cb04025b0d01bfc6c2e86ff0494ae45a56a64e769a71c667e7908a587b83d"
   },
   "source_language": "go"

@@ -292,13 +292,13 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "b2f7ce20cddfa37d1b7a4ff299d4799bdb598ea92cdb69e2ff645ee24bfb2d42",
+    "canonical_sha256": "24576221577a5eaadb7d2fa7d424fe691e079f41d847b0ae57db85ef8afc9de5",
     "upstream_note": "Issue #167829 reports a rustc nightly-2026-12-18 impl-trait/higher-ranked-lifetime regression that rejects valid poem 3.1.12 code; fixed by revert PR #167808 / commit 70768175a70d and regression test PR #167842. Seed is the unmodified published crates.io poem 3.1.12 crate: 132 files, 117 .rs files, 754,754 bytes, 178,094 cl100k_base .rs tokens. The four src/route/*.rs files named by the issue diagnostics are joint reduction targets (9,651 cl100k_base tokens total); all other crate files remain dependencies. Cargo.toml/Cargo.lock are unmodified and the image pre-fetches the locked dependency graph and prewarms target caches for both toolchains; oracle runs cargo check --lib --locked --offline.",
     "observed": "rustc nightly-2026-12-18 cargo check --lib --locked --offline exits 101 with higher-ranked lifetime error and E0477 diagnostics at src/route/router_method.rs:183, src/route/router.rs:331, src/route/router_domain.rs:93, src/route/router_scheme.rs:78; rustc 1.101.0 exits 0 and prints Finished. Oracle seed run preserved in 2.51 s; harmless-comment candidate preserved in 2.10 s; syntax-error candidate rejected in 2.34 s.",
     "issue_symptom": "valid poem 3.1.12 crate rejected by nightly-2026-12-18 with higher-ranked lifetime error / E0477 (impl-trait regression); good 1.101.0 accepts"
   },
   "files": {
-    "predict.sh": "b2f7ce20cddfa37d1b7a4ff299d4799bdb598ea92cdb69e2ff645ee24bfb2d42",
+    "predict.sh": "24576221577a5eaadb7d2fa7d424fe691e079f41d847b0ae57db85ef8afc9de5",
     "input/seed/.cargo_vcs_info.json": "7d7a23741e6661f0fc3bf2f72f424ad7be997e14adaf4d56de5f4a6135c94c32",
     "input/seed/.gitignore": "edcd74c71c1d572d200282bc7730c38c748c9391260c7526d0746116221dfe9a",
     "input/seed/CHANGELOG.md": "df9367eee539f8269786a11430e4fba1908ccc14e1a5203e216abe467c0affa0",

@@ -28,12 +28,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "e871668588bab623de8d2041d3bca66b772313e0dcb55bb57b895a4406bcc59e",
+    "canonical_sha256": "43ff2b632f244f71b2c696e5a23edc7bc7bf389fcd968ede9491480b60c11b8a",
     "upstream_note": "Bug 69459 attachment 37455 xxx.c (original testcase, 25211 bytes, 15029 cl100k_base tokens, sha256 682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85). Vector arithmetic wrong code on x86_64; also reproduces with gcc-5.1.0, fixed by gcc-7.1.0.",
     "observed": "gcc-5.2.0 -O2 prints wrong checksum 8350a6010eb5c18f (rc 0); gcc-7.1.0 -O2 prints correct 6350a601180c1a2e."
   },
   "files": {
-    "predict.sh": "e871668588bab623de8d2041d3bca66b772313e0dcb55bb57b895a4406bcc59e",
+    "predict.sh": "43ff2b632f244f71b2c696e5a23edc7bc7bf389fcd968ede9491480b60c11b8a",
     "input/seed.c": "682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85"
   },
   "source_language": "c"

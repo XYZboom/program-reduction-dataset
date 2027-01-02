@@ -272,12 +272,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "3e151de9682129b169907c35b4b9c2e0f139234920a44487e54519e6aca6b09c",
+    "canonical_sha256": "f5c16c00a265a1e5a8b47e03ad4b28015ccea45464292ec2bf71c78eda958465",
     "upstream_note": "Original Rust code block from issue body (6407 cl100k_base tokens); dependencies exactly as listed in the issue Cargo.toml block; Cargo.toml written by r.sh and cargo registry cached offline. No fixed compiler reference is available in the image: nightly-2026-01-23, nightly-2026-10-14, nightly-2026-11-25 and nightly-2026-12-01 all reproduce the same ICE, while stable rejects the generic_const_exprs feature gate; the oracle therefore checks the generic 'type parameter ... out of range when instantiating' ICE signature and the compiler panic message.",
     "observed": "ICE: 'thread rustc panicked ... rustc_type_ir/src/binder.rs:788:9: type parameter `/#2` (/#2/2) out of range when instantiating, args=[Writer/#0, DATA_SIZE/#1]'"
   },
   "files": {
-    "predict.sh": "3e151de9682129b169907c35b4b9c2e0f139234920a44487e54519e6aca6b09c",
+    "predict.sh": "f5c16c00a265a1e5a8b47e03ad4b28015ccea45464292ec2bf71c78eda958465",
     "input/Cargo.lock": "0f2db18019e4bbdcd5fa9f76c4beef8d7f40f614c90bec32547e9d9b47bbf69e",
     "input/seed.rs": "3559fbf8d60106933cf83d9ab2e390123a20b64f15ff2f959abc8c781d6f8afb",
     "input/vendor/async-channel/.cargo-checksum.json": "253ea936b0804c79b6412fcfa1f5e55107c6a29fef354a70f54cc11b63a33fde",
