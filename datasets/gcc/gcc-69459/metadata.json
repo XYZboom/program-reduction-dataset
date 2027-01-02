@@ -33,7 +33,7 @@
     "observed": "gcc-5.2.0 -O2 prints wrong checksum 8350a6010eb5c18f (rc 0); gcc-7.1.0 -O2 prints correct 6350a601180c1a2e."
   },
   "files": {
-    "predict.sh": "cd6bf51dd3fd3ffa94339670dd3716dff0285f1d1f45d439a4d6b7d09c160e9c",
+    "predict.sh": "f1c57851d2cb96f26fe9d3b09f35a93064108228a0593c307543d2e191ed67cd",
     "input/seed.c": "682d12f32545b830c95be943c426901748e243b3c667ba0a8c6d7ceec36a8f85"
   },
   "source_language": "c"

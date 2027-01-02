@@ -1083,7 +1083,7 @@
     "observed": "1.99.1 exits 101: doctests in src/lib.rs and src/lazy_transducer.rs fail with error[E0282]: type annotations needed; nightly-2026-12-01 passes 6 tests"
   },
   "files": {
-    "predict.sh": "1b6f622a40403b1b77a693cf3eae751e8f65c7dfd0cd5b022251ac5150fd7985",
+    "predict.sh": "63dcddc58635226de87a2302fe5871987172bc7b3bf7432353c4cb1056a0e65f",
     "input/seed/.cargo/config.toml": "b67476bece014d48f7abb395da0db7a4c87762ebef0479dd2eef7f656f24dc78",
     "input/seed/Cargo.lock": "54ea1164a1d59ff6c5acc092b4f09f113f52035cf616a061764daee50eefb4ed",
     "input/seed/Cargo.toml": "73e70754882596e2a1c8fbb4319bdae8cdb60f1c99f40431ebd6c7f3cf4ad46e",

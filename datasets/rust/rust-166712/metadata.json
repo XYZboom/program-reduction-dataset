@@ -75,7 +75,7 @@
     "observed": "nightly-2026-11-25 --release: targeted test thread 'xlsb_updater::tests::stream_replace_then_save_streaming' has overflowed its stack / fatal runtime error: stack overflow, aborting (SIGABRT); 1.99.1 --release: targeted test passes (1 passed; 0 failed)"
   },
   "files": {
-    "predict.sh": "0f0051c05fe0e43f587a47e619fc2d7f3821b2e792c7a0dc5f78e9b037afa360",
+    "predict.sh": "c905b0117ebe949a96790da21f74c486b400523e7f1961b384679cb7833d6e76",
     "input/seed/Cargo.lock": "b2fb9fa3a1d27850e1cb8a29a77f96eb77043569bdc342e9c6a34ac080f0ced7",
     "input/seed/Cargo.toml": "96e62eead3b7783db06e4de81e464adfbed8db8f601014bcc91b66bb4e249f59",
     "input/seed/src/atomic_file.rs": "89ab967b011f11ff986f63060dbe0f679391c760e3370a701f118e45a646c424",

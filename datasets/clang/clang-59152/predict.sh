@@ -116,30 +116,18 @@ run
 GDBEOF
 
 # Reference -O0 control runs concurrently with the bad -O1 compile.
-( timeout 60 clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+( clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
 gp=$!
-GATE_MS=5200
-HARD_MS=30000
 rm -f "$tmp/marker" "$tmp/pid"
-start=$(date +%s%N)
-( timeout 30 env HANG_MARKER="$tmp/marker" HANG_PIDFILE="$tmp/pid" HANG_THRESHOLD=5000 HANG_SYMBOL='llvm::IDFCalculatorBase<llvm::BasicBlock, false>::calculate' gdb -q -batch -x "$tmp/count.gdb" --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" >"$tmp/bad.gdb.log" 2>&1 ) &
+( env HANG_MARKER="$tmp/marker" HANG_PIDFILE="$tmp/pid" HANG_THRESHOLD=5000 HANG_SYMBOL='llvm::IDFCalculatorBase<llvm::BasicBlock, false>::calculate' gdb -q -batch -x "$tmp/count.gdb" --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" >"$tmp/bad.gdb.log" 2>&1 ) &
 bp=$!
 verdict=1
-gate_deadline=$(( start + GATE_MS * 1000000 ))
-hard_deadline=$(( start + HARD_MS * 1000000 ))
 while :; do
-  now=$(date +%s%N)
-  if [ -f "$tmp/marker" ] && [ "$now" -ge "$gate_deadline" ]; then
-    if ! kill -0 "$bp" 2>/dev/null; then break; fi
-    if [ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -eq 0 ] && [ -s "$tmp/good.o" ]; then
-      pid=$(cat "$tmp/pid" 2>/dev/null || true)
-      if [ -n "$pid" ]; then kill -TERM "$pid" 2>/dev/null || true; kill -KILL "$pid" 2>/dev/null || true; fi
-      verdict=0; break
-    fi
-  fi
-  if [ "$now" -gt "$hard_deadline" ]; then
-    pid=$(cat "$tmp/pid" 2>/dev/null || true); [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
-    break
+  if [ -f "$tmp/marker" ] && \
+     [ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -eq 0 ] && [ -s "$tmp/good.o" ]; then
+    pid=$(cat "$tmp/pid" 2>/dev/null || true)
+    if [ -n "$pid" ]; then kill -TERM "$pid" 2>/dev/null || true; kill -KILL "$pid" 2>/dev/null || true; fi
+    verdict=0; break
   fi
   if ! kill -0 "$bp" 2>/dev/null; then break; fi
   sleep 0.05
@@ -154,7 +142,141 @@ fi
 wait "$bp" "$gp" 2>/dev/null || true
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed/source
+  cat > insguard.pl <<'INSGUARD_EOF'
+#!/usr/bin/perl
+# insguard.pl -- fixed retired-user-instruction budget guard for one command tree.
+#
+# Usage:
+#   perl insguard.pl --check
+#   perl insguard.pl <budget_instructions> <command> [args...]
+#
+# Exit codes:
+#   0..255 : command exit code (signals: 128+signal)
+#   1      : instruction budget exceeded (oracle reject)
+#   125    : perf_event_open unavailable / guard infrastructure failure
+use strict;
+use warnings;
+use POSIX qw(:sys_wait_h);
+
+my $SYS_perf_event_open = 298;   # x86_64
+my $SYS_prctl = 157;
+my $PR_SET_PDEATHSIG = 1;
+
+sub open_instructions {
+    my ($pid) = @_;
+    my $attr = pack('I I Q< Q< Q< Q< Q<',
+        0,      # PERF_TYPE_HARDWARE
+        128,    # sizeof(struct perf_event_attr)
+        1,      # PERF_COUNT_HW_INSTRUCTIONS
+        0,      # sample_period
+        0,      # sample_type
+        0,      # read_format
+        (1 << 1) | (1 << 5) | (1 << 6)  # inherit | exclude_kernel | exclude_hv
+    );
+    $attr .= "\0" x (128 - length($attr));
+    my $fd = syscall($SYS_perf_event_open, $attr, $pid, -1, -1, 0);
+    return $fd;
+}
+
+sub unavailable {
+    my ($msg) = @_;
+    print STDERR "insguard: $msg\n";
+    exit 125;
+}
+
+sub run_guarded {
+    my ($budget, @cmd) = @_;
+    pipe(my $r, my $w) or unavailable("pipe failed: $!");
+    my $pid = fork();
+    unavailable("fork failed: $!") if !defined $pid;
+    if ($pid == 0) {
+        close($w);
+        POSIX::setpgid(0, 0);
+        syscall($SYS_prctl, $PR_SET_PDEATHSIG, 9);
+        # If parent died before prctl took effect, do not run unguarded.
+        POSIX::_exit(125) if getppid() == 1;
+        my $b = '';
+        sysread($r, $b, 1);
+        close($r);
+        exec { $cmd[0] } @cmd or POSIX::_exit(127);
+        POSIX::_exit(127);
+    }
+    close($r);
+    my $fd = open_instructions($pid);
+    if (!defined($fd) || $fd < 0) {
+        my $err = $!;
+        kill 'KILL', -$pid;
+        waitpid($pid, 0);
+        unavailable("perf_event_open failed: $err");
+    }
+    print $w "X";
+    close($w);
+    my $interrupted = 0;
+    $SIG{TERM} = $SIG{INT} = $SIG{HUP} = sub { $interrupted = 1; };
+    my $fh;
+    if (!open($fh, '<&=', $fd)) {
+        kill 'KILL', -$pid;
+        waitpid($pid, 0);
+        unavailable("open perf fd failed: $!");
+    }
+    kill 'CONT', $pid;
+    my $status = -1;
+    my $maxcount = 0;
+    while (1) {
+        my $r = waitpid($pid, WNOHANG);
+        if ($r == $pid) { $status = $?; last; }
+        if ($interrupted) {
+            kill 'KILL', -$pid;
+            waitpid($pid, 0);
+            exit 143;
+        }
+        my $buf = '';
+        my $n = sysread($fh, $buf, 8);
+        if (defined($n) && $n == 8) {
+            my $count = unpack('Q<', $buf);
+            $maxcount = $count if $count > $maxcount;
+            if ($count > $budget) {
+                kill 'KILL', -$pid;
+                waitpid($pid, 0);
+                print STDERR "insguard: instruction budget exceeded ($count > $budget)\n";
+                exit 1;
+            }
+        }
+        select(undef, undef, undef, 0.005);
+    }
+    my $buf = '';
+    my $n = sysread($fh, $buf, 8);
+    if (defined($n) && $n == 8) {
+        my $count = unpack('Q<', $buf);
+        $maxcount = $count if $count > $maxcount;
+    }
+    print STDERR "insguard: instructions=$maxcount\n" if $ENV{INSGUARD_REPORT};
+    close($fh);
+    return 128 + ($status & 127) if ($status & 127);
+    return ($status >> 8) & 255;
+}
+
+my $arg = shift @ARGV;
+if (!defined($arg)) {
+    print STDERR "usage: insguard.pl --check | <budget> <command> [args...]\n";
+    exit 125;
+}
+if ($arg eq '--check') {
+    my $rc = run_guarded(10**12, '/bin/true');
+    exit($rc == 0 ? 0 : 125);
+}
+if ($arg !~ /^[0-9]+$/) {
+    print STDERR "insguard: invalid budget\n";
+    exit 125;
+}
+if (!@ARGV) {
+    print STDERR "insguard: missing command\n";
+    exit 125;
+}
+exit run_guarded(0 + $arg, @ARGV);
+INSGUARD_EOF
+  perl insguard.pl --check || exit 125
+  perl insguard.pl 125392517940 bash r.sh seed/source
 }
 
 #################################################################################

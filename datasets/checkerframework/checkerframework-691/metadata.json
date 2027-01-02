@@ -34,7 +34,7 @@
     "observed": "CF 1.9.13 formatter checker aborts with 'unexpected Throwable (NullPointerException)' in org.checkerframework.checker.formatter.FormatterTreeUtil.formatAnnotationToCategories(FormatterTreeUtil.java:394); CF 4.5.0 -processor formatter -source 8 -target 8 compiles cleanly (rc 0)."
   },
   "files": {
-    "predict.sh": "9924a3abd8a26b0e4d394c0731aa38f97b5d16b9fd4c78a539bcd70333d9a4e8",
+    "predict.sh": "d93ebae9e7f8ebd05dfab85a2133ccca9750c9fd2cb2ca291609230169548797",
     "input/seed.java": "67861356770ba4b91de48db9175048ad39b328d128fd9b1c163afc8052cdb87d"
   }
 }

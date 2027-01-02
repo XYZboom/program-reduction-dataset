@@ -37,7 +37,7 @@
     "stack_evidence": "JDI MethodEntry recursion depth >=8 on ParameterizedTypeBinding:isProperType and TypeVariableBinding:isProperType; precompiled JdiDepthCounter.class embedded; marker required within 15 s; good ECJ 3.36.0 started after marker, must finish without Internal compiler error by good-time gate 2.887 s; no total-hit counting and no jstack sampling."
   },
   "files": {
-    "predict.sh": "c880e48060ec5b11665bf4a6e56225a70088143867b1d6e946fde2f2afd40952",
+    "predict.sh": "c5f20ab2edc30e536b687ed9697c8f6d7aded10ef7c77060a806a57b6fd070f4",
     "input/seed.java": "adf322896a9a43bb2828ad7dea370b463c78f49b6527103256c991578f3d9978"
   }
 }

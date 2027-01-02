@@ -32,7 +32,7 @@
     "observed": "2.0.21 crashes with exception: java.lang.StackOverflowError in FirKotlinScopeProvider/FirDeclaredMemberScopeProvider while building member scopes for the large nested-lambda file"
   },
   "files": {
-    "predict.sh": "617303437811ba5f919bdf53291dae47c1d69d6cc5dea55d9f8de632abf38f40",
+    "predict.sh": "f377afba2e1aaac6798e11eb6535e5b43c17d7ff0df2dd02cfec8ca4ed2e1b5d",
     "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
   },
   "source_language": "kotlin"

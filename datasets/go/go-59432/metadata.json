@@ -56,7 +56,7 @@
     "observed": "go1.20.3: `--- FAIL: TestProcess/hello.tex ... main_test.go:43: could not process TeX document: xtex.pasError(-2)` (exit 1); go1.18.10: PASS (exit 0)"
   },
   "files": {
-    "predict.sh": "8d86c46201feba3a2957296a26d874e9246113145356296e744e7d3a8a4889ec",
+    "predict.sh": "295c538655a3fd0133351310319a9e5c07ccc059ff88e7cf986eaf97a9c7cf31",
     "input/seed/cmd/star-tex/main.go": "f0fe0fc28603b556d1a7f44a8e007832964121bc537da98edc117e98be4ba2a5",
     "input/seed/cmd/star-tex/main_test.go": "0544937fdc070eecce06799330fa1b310c65cfe1c27fbee4913f68b4dc1f9c45",
     "input/seed/engine.go": "4871921a7d4994e6bcce15c79294b50c46fecbb8f511649166c0413a72ee1b08",

@@ -34,7 +34,7 @@
     "observed": "CF 1.9.13 guieffect checker aborts with 'unexpected Throwable (AssertionError)' in org.checkerframework.checker.guieffect.GuiEffectVisitor.visitMethodInvocation(GuiEffectVisitor.java:153); CF 3.12.0 -processor guieffect compiles cleanly (rc 0) and emits classes."
   },
   "files": {
-    "predict.sh": "8277dedabec2d701870ccb94cdda037fb36d5e081f4a39ccae055164ede5ecab",
+    "predict.sh": "44a3896cdb81adcca69dbbf22eea4b5dd714b5662bc6ea10f0289e783787a7f0",
     "input/seed.java": "1fe549b79022d7364e1acb7cce85361858a630906c612d789179a388cde6dcd3"
   }
 }

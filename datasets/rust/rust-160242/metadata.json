@@ -277,7 +277,7 @@
     "observed": "ICE: 'thread rustc panicked ... rustc_type_ir/src/binder.rs:788:9: type parameter `/#2` (/#2/2) out of range when instantiating, args=[Writer/#0, DATA_SIZE/#1]'"
   },
   "files": {
-    "predict.sh": "f5c16c00a265a1e5a8b47e03ad4b28015ccea45464292ec2bf71c78eda958465",
+    "predict.sh": "28a21cc77c40821c64e66715f3cdaba95046fca7603e24d152bbb124e0021279",
     "input/Cargo.lock": "0f2db18019e4bbdcd5fa9f76c4beef8d7f40f614c90bec32547e9d9b47bbf69e",
     "input/seed.rs": "3559fbf8d60106933cf83d9ab2e390123a20b64f15ff2f959abc8c781d6f8afb",
     "input/vendor/async-channel/.cargo-checksum.json": "253ea936b0804c79b6412fcfa1f5e55107c6a29fef354a70f54cc11b63a33fde",

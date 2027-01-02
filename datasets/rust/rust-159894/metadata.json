@@ -104,7 +104,7 @@
     "observed": "bad: rustc panics twice at rustc_infer/src/infer/context.rs:524:70 with `called Result::unwrap_err() on an Ok value: N2/#4` (index_set::symmetric_difference) and `: N/#2` (index_set::union), then `error: internal compiler error: OpaqueTypeStorage ... heapless ... index_set` (exit 101); good: nightly-2026-07-31 with -Znext-solver exits 0"
   },
   "files": {
-    "predict.sh": "c5686d5f2e1beb2cb9de971ff081c9f24d10239073389b01269d23b82b2d9615",
+    "predict.sh": "0cb260375a67f9e85889dc6ef73e657477e5341ea8359776f0df7ee099a4beb0",
     "input/seed/Cargo.lock": "a6c87390cc2a3554b6bd66b90b7ec77f71d4e989d86177a961fb61f876d7acd8",
     "input/seed/Cargo.toml": "21463bf53d8b8505eb7a48a11c92b7bb04771f4cf4ab71b9f79ca85d0f447197",
     "input/seed/build.rs": "8bb1b56df2c231f086314c0e61fa995594b221a4c8b67c1bab2d743bc8e2957c",

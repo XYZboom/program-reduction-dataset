@@ -199,7 +199,7 @@
     "observed": "CF 2.3.2 Nullness Checker exits 0 and emits classes; CF 2.5.8 rejects with error: [argument.type.incompatible] incompatible types in argument (Map<List<@Nullable TagValue>,...> passed to Map<? extends List<@NonNull TagValue>,...>)."
   },
   "files": {
-    "predict.sh": "72878c1ee60e0568005685fa1724da043d9c951ccd775a90f221ebf2ed924676",
+    "predict.sh": "19be06caead3a6a7d8c847ae29eefda656f6cbca43bd38aafd0deaca5007a233",
     "input/deps/auto-value-1.4.jar": "64eb1e909354ca11a03661bd6d2d00fc4669a329b26bbd7f2f4fe08fef8699f9",
     "input/deps/error_prone_annotations-2.2.0.jar": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
     "input/deps/grpc-context-1.9.0.jar": "3e9a41772b9cafd38f3aa550b8c92341d745a189cf3675ca1fe459ec48f7ec98",

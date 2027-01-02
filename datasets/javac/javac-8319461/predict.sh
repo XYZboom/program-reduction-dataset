@@ -178,7 +178,6 @@ public class JavacDaemon {
 import fcntl, signal
 
 JCD_POOL = max(1, int(os.environ.get("JCD_DAEMONS", "2")))
-JCD_TIMEOUT = float(os.environ.get("JCD_TIMEOUT", "45"))
 
 
 def _base(tag, slot):
@@ -221,7 +220,7 @@ def _kill_daemon(pid, base):
         os.unlink(os.path.join(base, "pid"))
     except Exception:
         pass
-    for _ in range(100):
+    while True:
         try:
             os.waitpid(pid, os.WNOHANG)
         except Exception:
@@ -266,14 +265,12 @@ def _start_daemon(javac, jvm_opts, base):
                             start_new_session=True, close_fds=True)
     with open(os.path.join(base, "pid"), "w") as f:
         f.write(str(proc.pid))
-    deadline = time.time() + 20
-    while time.time() < deadline:
+    while True:
         if proc.poll() is not None:
             raise RuntimeError("jcd: daemon exited during startup")
         if _alive(proc.pid, base):
             return proc.pid
         time.sleep(0.01)
-    raise RuntimeError("jcd: daemon startup timed out")
 
 
 def _ensure_daemon(javac, jvm_opts, base):
@@ -362,8 +359,7 @@ def main():
         f.write("\n".join(lines) + "\n")
     os.replace(tmp_req, req_path)
     rpath = os.path.join(resp_dir, jid + ".resp")
-    deadline = time.time() + JCD_TIMEOUT
-    while time.time() < deadline:
+    while True:
         if os.path.exists(rpath):
             with open(rpath) as f:
                 data = f.read().splitlines()
@@ -390,27 +386,14 @@ def main():
             print("jcd: compile failure: daemon exited unexpectedly", file=sys.stderr)
             return 125
         time.sleep(0.005)
-    try:
-        os.unlink(req_path)
-    except Exception:
-        pass
-    _kill_daemon(pid, base)
-    restart_msg = "restarted"
-    try:
-        _start_daemon(javac, jvm_opts, base)
-    except Exception as e:
-        restart_msg = "restart_failed: %s" % e
-    print("jcd: compile failure: timeout after %.1fs; killed daemon pid %d (%s); %s" %
-          (JCD_TIMEOUT, pid, tag, restart_msg), file=sys.stderr)
-    return 124
 
 
 if __name__ == "__main__":
     sys.exit(main())
 
 JCDPY
-( LC_ALL=C LANG=C timeout 60 python3 "$tmp/jcd.py" "$JAVA17/bin/javac" "j8319461-javac17" "-Duser.language=en" -- -encoding UTF-8 -cp "$CP" -d "$tmp/o_javac" @"$tmp/files" >"$tmp/javac.log" 2>&1; echo $? > "$tmp/jrc" ) & jp=$!
-( timeout 60 "$JAVA17/bin/java" -jar "$ECJ_JAR" -17 -encoding UTF-8 -cp "$CP" -d "$tmp/o_ecj" @"$tmp/files" >"$tmp/ecj.log" 2>&1; echo $? > "$tmp/erc" ) & ep=$!
+( LC_ALL=C LANG=C python3 "$tmp/jcd.py" "$JAVA17/bin/javac" "j8319461-javac17" "-Duser.language=en" -- -encoding UTF-8 -cp "$CP" -d "$tmp/o_javac" @"$tmp/files" >"$tmp/javac.log" 2>&1; echo $? > "$tmp/jrc" ) & jp=$!
+( "$JAVA17/bin/java" -jar "$ECJ_JAR" -17 -encoding UTF-8 -cp "$CP" -d "$tmp/o_ecj" @"$tmp/files" >"$tmp/ecj.log" 2>&1; echo $? > "$tmp/erc" ) & ep=$!
 wait "$jp"; wait "$ep"
 jrc=$(cat "$tmp/jrc"); erc=$(cat "$tmp/erc")
 [ "$jrc" -ne 0 ] || exit 1
@@ -421,7 +404,141 @@ grep -q 'incompatible bounds' "$tmp/javac.log" || exit 1
 find "$tmp/o_ecj" -type f -name '*.class' | grep -q . || exit 1
 exit 0
 PREDICT_ORACLE_EOF
-  bash r.sh seed
+  cat > insguard.pl <<'INSGUARD_EOF'
+#!/usr/bin/perl
+# insguard.pl -- fixed retired-user-instruction budget guard for one command tree.
+#
+# Usage:
+#   perl insguard.pl --check
+#   perl insguard.pl <budget_instructions> <command> [args...]
+#
+# Exit codes:
+#   0..255 : command exit code (signals: 128+signal)
+#   1      : instruction budget exceeded (oracle reject)
+#   125    : perf_event_open unavailable / guard infrastructure failure
+use strict;
+use warnings;
+use POSIX qw(:sys_wait_h);
+
+my $SYS_perf_event_open = 298;   # x86_64
+my $SYS_prctl = 157;
+my $PR_SET_PDEATHSIG = 1;
+
+sub open_instructions {
+    my ($pid) = @_;
+    my $attr = pack('I I Q< Q< Q< Q< Q<',
+        0,      # PERF_TYPE_HARDWARE
+        128,    # sizeof(struct perf_event_attr)
+        1,      # PERF_COUNT_HW_INSTRUCTIONS
+        0,      # sample_period
+        0,      # sample_type
+        0,      # read_format
+        (1 << 1) | (1 << 5) | (1 << 6)  # inherit | exclude_kernel | exclude_hv
+    );
+    $attr .= "\0" x (128 - length($attr));
+    my $fd = syscall($SYS_perf_event_open, $attr, $pid, -1, -1, 0);
+    return $fd;
+}
+
+sub unavailable {
+    my ($msg) = @_;
+    print STDERR "insguard: $msg\n";
+    exit 125;
+}
+
+sub run_guarded {
+    my ($budget, @cmd) = @_;
+    pipe(my $r, my $w) or unavailable("pipe failed: $!");
+    my $pid = fork();
+    unavailable("fork failed: $!") if !defined $pid;
+    if ($pid == 0) {
+        close($w);
+        POSIX::setpgid(0, 0);
+        syscall($SYS_prctl, $PR_SET_PDEATHSIG, 9);
+        # If parent died before prctl took effect, do not run unguarded.
+        POSIX::_exit(125) if getppid() == 1;
+        my $b = '';
+        sysread($r, $b, 1);
+        close($r);
+        exec { $cmd[0] } @cmd or POSIX::_exit(127);
+        POSIX::_exit(127);
+    }
+    close($r);
+    my $fd = open_instructions($pid);
+    if (!defined($fd) || $fd < 0) {
+        my $err = $!;
+        kill 'KILL', -$pid;
+        waitpid($pid, 0);
+        unavailable("perf_event_open failed: $err");
+    }
+    print $w "X";
+    close($w);
+    my $interrupted = 0;
+    $SIG{TERM} = $SIG{INT} = $SIG{HUP} = sub { $interrupted = 1; };
+    my $fh;
+    if (!open($fh, '<&=', $fd)) {
+        kill 'KILL', -$pid;
+        waitpid($pid, 0);
+        unavailable("open perf fd failed: $!");
+    }
+    kill 'CONT', $pid;
+    my $status = -1;
+    my $maxcount = 0;
+    while (1) {
+        my $r = waitpid($pid, WNOHANG);
+        if ($r == $pid) { $status = $?; last; }
+        if ($interrupted) {
+            kill 'KILL', -$pid;
+            waitpid($pid, 0);
+            exit 143;
+        }
+        my $buf = '';
+        my $n = sysread($fh, $buf, 8);
+        if (defined($n) && $n == 8) {
+            my $count = unpack('Q<', $buf);
+            $maxcount = $count if $count > $maxcount;
+            if ($count > $budget) {
+                kill 'KILL', -$pid;
+                waitpid($pid, 0);
+                print STDERR "insguard: instruction budget exceeded ($count > $budget)\n";
+                exit 1;
+            }
+        }
+        select(undef, undef, undef, 0.005);
+    }
+    my $buf = '';
+    my $n = sysread($fh, $buf, 8);
+    if (defined($n) && $n == 8) {
+        my $count = unpack('Q<', $buf);
+        $maxcount = $count if $count > $maxcount;
+    }
+    print STDERR "insguard: instructions=$maxcount\n" if $ENV{INSGUARD_REPORT};
+    close($fh);
+    return 128 + ($status & 127) if ($status & 127);
+    return ($status >> 8) & 255;
+}
+
+my $arg = shift @ARGV;
+if (!defined($arg)) {
+    print STDERR "usage: insguard.pl --check | <budget> <command> [args...]\n";
+    exit 125;
+}
+if ($arg eq '--check') {
+    my $rc = run_guarded(10**12, '/bin/true');
+    exit($rc == 0 ? 0 : 125);
+}
+if ($arg !~ /^[0-9]+$/) {
+    print STDERR "insguard: invalid budget\n";
+    exit 125;
+}
+if (!@ARGV) {
+    print STDERR "insguard: missing command\n";
+    exit 125;
+}
+exit run_guarded(0 + $arg, @ARGV);
+INSGUARD_EOF
+  perl insguard.pl --check || exit 125
+  perl insguard.pl 510915557430 bash r.sh seed
 }
 
 #################################################################################
@@ -651,7 +768,7 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \

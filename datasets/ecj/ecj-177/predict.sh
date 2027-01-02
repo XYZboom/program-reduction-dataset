@@ -85,7 +85,7 @@ mkdir -p "$DIR"
 SRC="$DIR/$TYPE.java"
 cp "$CAND" "$SRC"
 mkdir -p "$TMP/outb" "$TMP/outg"
-printf '%s' 'yv66vgAAAEEBPgoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCQAIAAkHAAoMAAsADAEAEGphdmEvbGFuZy9TeXN0ZW0BAANlcnIBABVMamF2YS9pby9QcmludFN0cmVhbTsIAA4BAEB1c2FnZTogSmRpRGVwdGhDb3VudGVyIDxwb3J0PiA8ZGVwdGg+IDxtYXJrZXI+IDxjbGFzczptZXRob2Q+Li4uCgAQABEHABIMABMAFAEAE2phdmEvaW8vUHJpbnRTdHJlYW0BAAdwcmludGxuAQAVKExqYXZhL2xhbmcvU3RyaW5nOylWCgAIABYMABcAGAEABGV4aXQBAAQoSSlWCgAaABsHABwMAB0AHgEAEWphdmEvbGFuZy9JbnRlZ2VyAQAIcGFyc2VJbnQBABUoTGphdmEvbGFuZy9TdHJpbmc7KUkKACAAIQcAIgwAIwAkAQAQamF2YS91dGlsL0FycmF5cwEABmFzTGlzdAEAJShbTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL3V0aWwvTGlzdDsLACYAJwcAKAwAKQAqAQAOamF2YS91dGlsL0xpc3QBAAdzdWJMaXN0AQAUKElJKUxqYXZhL3V0aWwvTGlzdDsKACwALQcALgwALwAwAQAVY29tL3N1bi9qZGkvQm9vdHN0cmFwAQAVdmlydHVhbE1hY2hpbmVNYW5hZ2VyAQAlKClMY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmVNYW5hZ2VyOwsAMgAzBwA0DAA1ADYBACFjb20vc3VuL2pkaS9WaXJ0dWFsTWFjaGluZU1hbmFnZXIBABNhdHRhY2hpbmdDb25uZWN0b3JzAQASKClMamF2YS91dGlsL0xpc3Q7CwAmADgMADkAOgEACGl0ZXJhdG9yAQAWKClMamF2YS91dGlsL0l0ZXJhdG9yOwsAPAA9BwA+DAA/AEABABJqYXZhL3V0aWwvSXRlcmF0b3IBAAdoYXNOZXh0AQADKClaCwA8AEIMAEMARAEABG5leHQBABQoKUxqYXZhL2xhbmcvT2JqZWN0OwcARgEAJmNvbS9zdW4vamRpL2Nvbm5lY3QvQXR0YWNoaW5nQ29ubmVjdG9yCABIAQAYY29tLnN1bi5qZGkuU29ja2V0QXR0YWNoCwBFAEoMAEsATAEABG5hbWUBABQoKUxqYXZhL2xhbmcvU3RyaW5nOwoATgBPBwBQDABRAFIBABBqYXZhL2xhbmcvU3RyaW5nAQAGZXF1YWxzAQAVKExqYXZhL2xhbmcvT2JqZWN0OylaCwBFAFQMAFUAVgEAEGRlZmF1bHRBcmd1bWVudHMBABEoKUxqYXZhL3V0aWwvTWFwOwgAWAEACGhvc3RuYW1lCwBaAFsHAFwMAF0AXgEADWphdmEvdXRpbC9NYXABAANnZXQBACYoTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL2xhbmcvT2JqZWN0OwcAYAEAJmNvbS9zdW4vamRpL2Nvbm5lY3QvQ29ubmVjdG9yJEFyZ3VtZW50CABiAQAJMTI3LjAuMC4xCwBfAGQMAGUAFAEACHNldFZhbHVlCABnAQAEcG9ydAoAGgBpDABqAGsBAAh0b1N0cmluZwEAFShJKUxqYXZhL2xhbmcvU3RyaW5nOwoACABtDABuAG8BABFjdXJyZW50VGltZU1pbGxpcwEAAygpSgUAAAAAAAA6mAsARQBzDAB0AHUBAAZhdHRhY2gBAC0oTGphdmEvdXRpbC9NYXA7KUxjb20vc3VuL2pkaS9WaXJ0dWFsTWFjaGluZTsHAHcBABNqYXZhL2xhbmcvRXhjZXB0aW9uBQAAAAAAAAAyCgB7AHwHAH0MAH4AfwEAEGphdmEvbGFuZy9UaHJlYWQBAAVzbGVlcAEABChKKVYKAE4AgQwAggCDAQAHdmFsdWVPZgEAJihMamF2YS9sYW5nL09iamVjdDspTGphdmEvbGFuZy9TdHJpbmc7EgAAAIUMAIYAhwEAF21ha2VDb25jYXRXaXRoQ29uc3RhbnRzAQAmKExqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9sYW5nL1N0cmluZzsLAIkAigcAiwwAjACNAQAaY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmUBABNldmVudFJlcXVlc3RNYW5hZ2VyAQArKClMY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3RNYW5hZ2VyOwcAjwEAE2phdmEvdXRpbC9BcnJheUxpc3QKAI4AAwgAkgEAAToKAE4AlAwAlQCWAQAFc3BsaXQBACgoTGphdmEvbGFuZy9TdHJpbmc7SSlbTGphdmEvbGFuZy9TdHJpbmc7CwCYAJkHAJoMAJsAnAEAJ2NvbS9zdW4vamRpL3JlcXVlc3QvRXZlbnRSZXF1ZXN0TWFuYWdlcgEAGGNyZWF0ZU1ldGhvZEVudHJ5UmVxdWVzdAEAKigpTGNvbS9zdW4vamRpL3JlcXVlc3QvTWV0aG9kRW50cnlSZXF1ZXN0OwsAngCfBwCgDAChABQBACZjb20vc3VuL2pkaS9yZXF1ZXN0L01ldGhvZEVudHJ5UmVxdWVzdAEADmFkZENsYXNzRmlsdGVyBwCjAQAgY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3QLAJ4ApQwApgAYAQAQc2V0U3VzcGVuZFBvbGljeQsAngCoDACpAAYBAAZlbmFibGULACYAqwwArABSAQADYWRkBwCuAQAXamF2YS91dGlsL0xpbmtlZEhhc2hTZXQKAK0AsAwABQCxAQAZKExqYXZhL3V0aWwvQ29sbGVjdGlvbjspVgkACACzDAC0AAwBAANvdXQSAAEAtgwAhgC3AQAnKExqYXZhL2xhbmcvU3RyaW5nO0kpTGphdmEvbGFuZy9TdHJpbmc7CgAQALkMALoABgEABWZsdXNoCwCJALwMAL0ABgEABnJlc3VtZQsAiQC/DADAAMEBAApldmVudFF1ZXVlAQAgKClMY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRRdWV1ZTsLAMMAxAcAxQwAxgDHAQAcY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRRdWV1ZQEABnJlbW92ZQEAHigpTGNvbS9zdW4vamRpL2V2ZW50L0V2ZW50U2V0OwcAyQEAI2NvbS9zdW4vamRpL1ZNRGlzY29ubmVjdGVkRXhjZXB0aW9uCwDLADgHAMwBABpjb20vc3VuL2pkaS9ldmVudC9FdmVudFNldAcAzgEAF2NvbS9zdW4vamRpL2V2ZW50L0V2ZW50BwDQAQAiY29tL3N1bi9qZGkvZXZlbnQvTWV0aG9kRW50cnlFdmVudAsAzwDSDADTANQBAAZtZXRob2QBABYoKUxjb20vc3VuL2pkaS9NZXRob2Q7CwDWANcHANgMANkA2gEAEmNvbS9zdW4vamRpL01ldGhvZAEADWRlY2xhcmluZ1R5cGUBAB0oKUxjb20vc3VuL2pkaS9SZWZlcmVuY2VUeXBlOwsA3ABKBwDdAQAZY29tL3N1bi9qZGkvUmVmZXJlbmNlVHlwZQsA1gBKEgACAOAMAIYA4QEAOChMamF2YS9sYW5nL1N0cmluZztMamF2YS9sYW5nL1N0cmluZzspTGphdmEvbGFuZy9TdHJpbmc7EgADAIULAOQA5QcA5gwA5wBSAQANamF2YS91dGlsL1NldAEACGNvbnRhaW5zCwDPAOkMAOoA6wEABnRocmVhZAEAHygpTGNvbS9zdW4vamRpL1RocmVhZFJlZmVyZW5jZTsLAO0A7gcA7wwA8AA2AQAbY29tL3N1bi9qZGkvVGhyZWFkUmVmZXJlbmNlAQAGZnJhbWVzBwDyAQAWY29tL3N1bi9qZGkvU3RhY2tGcmFtZQsA8QD0DAD1APYBAAhsb2NhdGlvbgEAGCgpTGNvbS9zdW4vamRpL0xvY2F0aW9uOwsA+ADXBwD5AQAUY29tL3N1bi9qZGkvTG9jYXRpb24LAPgA0gsA/AD9BwD+DAD/AQABABJqYXZhL25pby9maWxlL1BhdGgBAAJvZgEAOyhMamF2YS9sYW5nL1N0cmluZztbTGphdmEvbGFuZy9TdHJpbmc7KUxqYXZhL25pby9maWxlL1BhdGg7EgAEAQIMAIYBAwEAKChJSkxqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9sYW5nL1N0cmluZzsHAQUBABhqYXZhL25pby9maWxlL09wZW5PcHRpb24KAQcBCAcBCQwBCgELAQATamF2YS9uaW8vZmlsZS9GaWxlcwEAC3dyaXRlU3RyaW5nAQBdKExqYXZhL25pby9maWxlL1BhdGg7TGphdmEvbGFuZy9DaGFyU2VxdWVuY2U7W0xqYXZhL25pby9maWxlL09wZW5PcHRpb247KUxqYXZhL25pby9maWxlL1BhdGg7EgAFAQILAJ4BDgwBDwAGAQAHZGlzYWJsZQsAywC8EgAGARIMAIYBEwEAFihKSSlMamF2YS9sYW5nL1N0cmluZzsHARUBAA9KZGlEZXB0aENvdW50ZXIBAARDb2RlAQAPTGluZU51bWJlclRhYmxlAQAEbWFpbgEAFihbTGphdmEvbGFuZy9TdHJpbmc7KVYBAA1TdGFja01hcFRhYmxlBwEcAQATW0xqYXZhL2xhbmcvU3RyaW5nOwEACkV4Y2VwdGlvbnMBAApTb3VyY2VGaWxlAQAUSmRpRGVwdGhDb3VudGVyLmphdmEBABBCb290c3RyYXBNZXRob2RzCAEiAQAQYXR0YWNoIGZhaWxlZDogAQgBJAEAIkpESV9ERVBUSCBhdHRhY2hlZCBzcGVjcz0BIGRlcHRoPQEIASYBAAMBOgEIASgBAAMBOioIASoBADFIQU5HX0JSRUFLUE9JTlRfRVhDRUVERUQgZGVwdGg9ASBoaXRzPQEgdGFyZ2V0PQEKCAEsAQAoSkRJX0RFUFRIX01BUktFUiBkZXB0aD0BIGhpdHM9ASB0YXJnZXQ9AQgBLgEAIEpESV9ERVBUSCBkb25lIGhpdHM9ASBtYXhEZXB0aD0BDwYBMAoBMQEyBwEzDACGATQBACRqYXZhL2xhbmcvaW52b2tlL1N0cmluZ0NvbmNhdEZhY3RvcnkBAJgoTGphdmEvbGFuZy9pbnZva2UvTWV0aG9kSGFuZGxlcyRMb29rdXA7TGphdmEvbGFuZy9TdHJpbmc7TGphdmEvbGFuZy9pbnZva2UvTWV0aG9kVHlwZTtMamF2YS9sYW5nL1N0cmluZztbTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL2xhbmcvaW52b2tlL0NhbGxTaXRlOwEADElubmVyQ2xhc3NlcwcBNwEAHWNvbS9zdW4vamRpL2Nvbm5lY3QvQ29ubmVjdG9yAQAIQXJndW1lbnQHAToBACVqYXZhL2xhbmcvaW52b2tlL01ldGhvZEhhbmRsZXMkTG9va3VwBwE8AQAeamF2YS9sYW5nL2ludm9rZS9NZXRob2RIYW5kbGVzAQAGTG9va3VwACEBFAACAAAAAAACAAEABQAGAAEBFgAAAB0AAQABAAAABSq3AAGxAAAAAQEXAAAABgABAAAACAAJARgBGQACARYAAAW/AAUAHwAAAy8qvgeiAA+yAAcSDbYADwW4ABUqAzK4ABk8KgQyuAAZPSoFMk4quAAfBiq+uQAlAwA6BAE6BbgAK7kAMQEAuQA3AQA6BhkGuQA7AQCZACgZBrkAQQEAwABFOgcSRxkHuQBJAQC2AE2ZAAoZBzoFpwAGp//UGQW5AFMBADoGGQYSV7kAWQIAwABfEmG5AGMCABkGEma5AFkCAMAAXxu4AGi5AGMCAAE6BwE6CLgAbBQAcGE3CbgAbBYJlJwAIBkFGQa5AHICADoHpwASOgsZCzoIFAB4uAB6p//dGQfHABeyAAcZCLgAgLoAhAAAtgAPBbgAFRkHuQCIAQA6C7sAjlm3AJA6DBkEuQA3AQA6DRkNuQA7AQCZAEkZDbkAQQEAwABOOg4ZDhKRBbYAkzoPGQu5AJcBADoQGRAZDwMyuQCdAgAZEAW5AKQCABkQuQCnAQAZDBkQuQCqAgBXp/+zuwCtWRkEtwCvOg2yALIZBLgAgBy6ALUAALYAD7IAsrYAuAk3DgM2EBkHuQC7AQAZB7kAvgEAOhEZEbkAwgEAOhKnAAg6E6cBfAM2ExkSuQDKAQA6FBkUuQA7AQCZAVQZFLkAQQEAwADNOhUZFcEAz5kBPRkVwADPOhYZFrkA0QEAOhcZF7kA1QEAuQDbAQA6GBkYGRe5AN4BALoA3wAAOhkZDRkYugDiAAC5AOMCAJoAEhkNGRm5AOMCAJoABqf/lxYOCmE3DhkWuQDoAQA6GgM2GxkauQDsAQC5ADcBADocGRy5ADsBAJkAURkcuQBBAQDAAPE6HRkduQDzAQC5APcBALkA2wEAGRi2AE2ZACQZHbkA8wEAuQD6AQC5AN4BABkXuQDeAQC2AE2ZAAaEGwGnAAU6Hqf/qxUbFRCkAAcVGzYQFRscoQBhLQO9AE64APsVGxYOGRm6AQEAAAO9AQS4AQZXsgCyFRsWDhkZugEMAAC2AA+yALK2ALgZDLkANwEAOhwZHLkAOwEAmQAZGRy5AEEBAMAAnjodGR25AQ0BAKf/46cAC6cABToap/6oGRK5ARABAKcACDoUpwAGp/55sgCyFg4VELoBEQAAtgAPsQAFALwAxwDKAHYBlQGeAaEAyAJUAo4CkQB2AiQDAgMIAHYDDQMUAxcAyAACARcAAAESAEQAAAAKAAYACwAOAAwAEgAOABkADwAgABAAJAARADIAEgA1ABMAWgAUAHAAFQBzABYAfAAXAI8AGACkABkApwAaAKoAGwCzABwAvAAdAMoAHgDZACAA8gAiAPsAIwEEACQBIwAlAS0AJgE2ACcBQQAoAUkAKQFQACoBWgArAV0ALAFoAC0BeQAuAX8AMAGCADEBhQAyAYwAMwGVADYBpgA3AakAOAHIADkB0AA6AdcAOwHgADwB7gA9Af4APgIeAD8CJABBAi0AQgIwAEMCVABFAm8ARgKOAEcCkwBIApYASQKhAEoCpwBLAsIATQLTAE4C2QBPAwIAUAMFAFIDCgBUAw0AVQMcAFYDHwBXAy4AWAEaAAABPgAeEv8AMQAHBwEbAQEHAE4HACYHAEUHADwAACv6AAL/AD8ACgcBGwEBBwBOBwAmBwBFBwBaBwCJBwB2BAAAVgcAdg4Y/gAaBwCYBwAmBwA8+gBP/wA3ABAHARsBAQcATgcAJgcARQcAWgcAiQcAdgQHAJgHACYHAOQEAQcAwwAASwcAyPwABAcAy/0ACwEHADz/AGsAGAcBGwEBBwBOBwAmBwBFBwBaBwCJBwB2BAcAmAcAJgcA5AQBBwDDBwDLAQcAPAcAzQcAzwcA1gcATgcATgAA/gAfBwDtAQcAPPwATwcA8UIHAHb6AAH6AAIK/ABABwA8+gAf+QACQgcAdv8AAQATBwEbAQEHAE4HACYHAEUHAFoHAIkHAHYEBwCYBwAmBwDkBAEHAMMHAMsBBwA8AAD6AAJJBwDI+QAEAgEdAAAABAABAHYAAwEeAAAAAgEfASAAAAAsAAcBLwABASEBLwABASMBLwABASUBLwABAScBLwABASkBLwABASsBLwABAS0BNQAAABIAAgBfATYBOAYJATkBOwE9ABk=' | base64 -d > "$TMP/JdiDepthCounter.class"
+printf '%s' 'yv66vgAAAD0BRAoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCAAIAQABOgoACgALBwAMDAANAA4BABBqYXZhL2xhbmcvU3RyaW5nAQAFc3BsaXQBACgoTGphdmEvbGFuZy9TdHJpbmc7SSlbTGphdmEvbGFuZy9TdHJpbmc7CwAQABEHABIMABMAFAEAJ2NvbS9zdW4vamRpL3JlcXVlc3QvRXZlbnRSZXF1ZXN0TWFuYWdlcgEAGGNyZWF0ZU1ldGhvZEVudHJ5UmVxdWVzdAEAKigpTGNvbS9zdW4vamRpL3JlcXVlc3QvTWV0aG9kRW50cnlSZXF1ZXN0OwsAFgAXBwAYDAAZABoBACZjb20vc3VuL2pkaS9yZXF1ZXN0L01ldGhvZEVudHJ5UmVxdWVzdAEADmFkZENsYXNzRmlsdGVyAQAVKExqYXZhL2xhbmcvU3RyaW5nOylWBwAcAQAgY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3QLABYAHgwAHwAgAQAQc2V0U3VzcGVuZFBvbGljeQEABChJKVYJACIAIwcAJAwAJQAmAQAQamF2YS9sYW5nL1N5c3RlbQEAA2VycgEAFUxqYXZhL2lvL1ByaW50U3RyZWFtOwgAKAEAQHVzYWdlOiBKZGlEZXB0aENvdW50ZXIgPHBvcnQ+IDxkZXB0aD4gPG1hcmtlcj4gPGNsYXNzOm1ldGhvZD4uLi4KACoAKwcALAwALQAaAQATamF2YS9pby9QcmludFN0cmVhbQEAB3ByaW50bG4KACIALwwAMAAgAQAEZXhpdAoAMgAzBwA0DAA1ADYBABFqYXZhL2xhbmcvSW50ZWdlcgEACHBhcnNlSW50AQAVKExqYXZhL2xhbmcvU3RyaW5nOylJCgA4ADkHADoMADsAPAEAEGphdmEvdXRpbC9BcnJheXMBAAZhc0xpc3QBACUoW0xqYXZhL2xhbmcvT2JqZWN0OylMamF2YS91dGlsL0xpc3Q7CwA+AD8HAEAMAEEAQgEADmphdmEvdXRpbC9MaXN0AQAHc3ViTGlzdAEAFChJSSlMamF2YS91dGlsL0xpc3Q7CgBEAEUHAEYMAEcASAEAFWNvbS9zdW4vamRpL0Jvb3RzdHJhcAEAFXZpcnR1YWxNYWNoaW5lTWFuYWdlcgEAJSgpTGNvbS9zdW4vamRpL1ZpcnR1YWxNYWNoaW5lTWFuYWdlcjsLAEoASwcATAwATQBOAQAhY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmVNYW5hZ2VyAQATYXR0YWNoaW5nQ29ubmVjdG9ycwEAEigpTGphdmEvdXRpbC9MaXN0OwsAPgBQDABRAFIBAAhpdGVyYXRvcgEAFigpTGphdmEvdXRpbC9JdGVyYXRvcjsLAFQAVQcAVgwAVwBYAQASamF2YS91dGlsL0l0ZXJhdG9yAQAHaGFzTmV4dAEAAygpWgsAVABaDABbAFwBAARuZXh0AQAUKClMamF2YS9sYW5nL09iamVjdDsHAF4BACZjb20vc3VuL2pkaS9jb25uZWN0L0F0dGFjaGluZ0Nvbm5lY3RvcggAYAEAGGNvbS5zdW4uamRpLlNvY2tldEF0dGFjaAsAXQBiDABjAGQBAARuYW1lAQAUKClMamF2YS9sYW5nL1N0cmluZzsKAAoAZgwAZwBoAQAGZXF1YWxzAQAVKExqYXZhL2xhbmcvT2JqZWN0OylaCABqAQAZbm8gU29ja2V0QXR0YWNoIGNvbm5lY3RvcgsAXQBsDABtAG4BABBkZWZhdWx0QXJndW1lbnRzAQARKClMamF2YS91dGlsL01hcDsIAHABAAhob3N0bmFtZQsAcgBzBwB0DAB1AHYBAA1qYXZhL3V0aWwvTWFwAQADZ2V0AQAmKExqYXZhL2xhbmcvT2JqZWN0OylMamF2YS9sYW5nL09iamVjdDsHAHgBACZjb20vc3VuL2pkaS9jb25uZWN0L0Nvbm5lY3RvciRBcmd1bWVudAgAegEACTEyNy4wLjAuMQsAdwB8DAB9ABoBAAhzZXRWYWx1ZQgAfwEABHBvcnQKADIAgQwAggCDAQAIdG9TdHJpbmcBABUoSSlMamF2YS9sYW5nL1N0cmluZzsLAF0AhQwAhgCHAQAGYXR0YWNoAQAtKExqYXZhL3V0aWwvTWFwOylMY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmU7BwCJAQATamF2YS9sYW5nL0V4Y2VwdGlvbgUAAAAAAAAAMgoAjQCOBwCPDACQAJEBABBqYXZhL2xhbmcvVGhyZWFkAQAFc2xlZXABAAQoSilWBwCTAQAXamF2YS91dGlsL0xpbmtlZEhhc2hTZXQKAJIAAwsAlgCXBwCYDACZAGgBAA1qYXZhL3V0aWwvU2V0AQADYWRkCgCSAJsMAAUAnAEAGShMamF2YS91dGlsL0NvbGxlY3Rpb247KVYLAJ4AnwcAoAwAoQCiAQAaY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmUBABNldmVudFJlcXVlc3RNYW5hZ2VyAQArKClMY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3RNYW5hZ2VyOwcApAEAE2phdmEvdXRpbC9BcnJheUxpc3QKAKMAAwoApwCoBwCpDACqAKsBAA9KZGlEZXB0aENvdW50ZXIBAAdtYWtlUmVxAQBlKExjb20vc3VuL2pkaS9yZXF1ZXN0L0V2ZW50UmVxdWVzdE1hbmFnZXI7TGphdmEvbGFuZy9TdHJpbmc7KUxjb20vc3VuL2pkaS9yZXF1ZXN0L01ldGhvZEVudHJ5UmVxdWVzdDsLAD4AlwsAFgCuDACvAAYBAAZlbmFibGUIALEBAA9KRElfUkVBRFlfQ0xBU1MKACIAswwAtAC1AQAGZ2V0ZW52AQAmKExqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9sYW5nL1N0cmluZzsJACIAtwwAuAAmAQADb3V0CgAKALoMALsAvAEAB3ZhbHVlT2YBACYoTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL2xhbmcvU3RyaW5nOxIAAAC+DAC/AMABABdtYWtlQ29uY2F0V2l0aENvbnN0YW50cwEAOShMamF2YS9sYW5nL1N0cmluZztJTGphdmEvbGFuZy9TdHJpbmc7KUxqYXZhL2xhbmcvU3RyaW5nOwoAKgDCDADDAAYBAAVmbHVzaAsAngDFDADGAAYBAAZyZXN1bWULAJ4AyAwAyQDKAQAKZXZlbnRRdWV1ZQEAICgpTGNvbS9zdW4vamRpL2V2ZW50L0V2ZW50UXVldWU7CwDMAM0HAM4MAM8A0AEAHGNvbS9zdW4vamRpL2V2ZW50L0V2ZW50UXVldWUBAAZyZW1vdmUBAB4oKUxjb20vc3VuL2pkaS9ldmVudC9FdmVudFNldDsHANIBACNjb20vc3VuL2pkaS9WTURpc2Nvbm5lY3RlZEV4Y2VwdGlvbgsA1ABQBwDVAQAaY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRTZXQHANcBABdjb20vc3VuL2pkaS9ldmVudC9FdmVudAcA2QEAI2NvbS9zdW4vamRpL2V2ZW50L0NsYXNzUHJlcGFyZUV2ZW50CADbAQAlSkRJX0RFUFRIIGVuYWJsZWQgYWZ0ZXIgY2xhc3MgcHJlcGFyZQcA3QEAImNvbS9zdW4vamRpL2V2ZW50L01ldGhvZEVudHJ5RXZlbnQLANwA3wwA4ADhAQAGbWV0aG9kAQAWKClMY29tL3N1bi9qZGkvTWV0aG9kOwsA4wDkBwDlDADmAOcBABJjb20vc3VuL2pkaS9NZXRob2QBAA1kZWNsYXJpbmdUeXBlAQAdKClMY29tL3N1bi9qZGkvUmVmZXJlbmNlVHlwZTsLAOkAYgcA6gEAGWNvbS9zdW4vamRpL1JlZmVyZW5jZVR5cGULAOMAYhIAAQDtDAC/AO4BADgoTGphdmEvbGFuZy9TdHJpbmc7TGphdmEvbGFuZy9TdHJpbmc7KUxqYXZhL2xhbmcvU3RyaW5nOwsAlgDwDADxAGgBAAhjb250YWlucwsA3ADzDAD0APUBAAZ0aHJlYWQBAB8oKUxjb20vc3VuL2pkaS9UaHJlYWRSZWZlcmVuY2U7CwD3APgHAPkMAPoATgEAG2NvbS9zdW4vamRpL1RocmVhZFJlZmVyZW5jZQEABmZyYW1lcwcA/AEAFmNvbS9zdW4vamRpL1N0YWNrRnJhbWULAPsA/gwA/wEAAQAIbG9jYXRpb24BABgoKUxjb20vc3VuL2pkaS9Mb2NhdGlvbjsLAQIA5AcBAwEAFGNvbS9zdW4vamRpL0xvY2F0aW9uCwECAN8KAQYBBwcBCAwAdQEJAQATamF2YS9uaW8vZmlsZS9QYXRocwEAOyhMamF2YS9sYW5nL1N0cmluZztbTGphdmEvbGFuZy9TdHJpbmc7KUxqYXZhL25pby9maWxlL1BhdGg7EgACAQsMAL8BDAEAKChJSkxqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9sYW5nL1N0cmluZzsIAQ4BAAVVVEYtOAoACgEQDAERARIBAAhnZXRCeXRlcwEAFihMamF2YS9sYW5nL1N0cmluZzspW0IHARQBABhqYXZhL25pby9maWxlL09wZW5PcHRpb24KARYBFwcBGAwBGQEaAQATamF2YS9uaW8vZmlsZS9GaWxlcwEABXdyaXRlAQBHKExqYXZhL25pby9maWxlL1BhdGg7W0JbTGphdmEvbmlvL2ZpbGUvT3Blbk9wdGlvbjspTGphdmEvbmlvL2ZpbGUvUGF0aDsLABYBHAwBHQAGAQAHZGlzYWJsZQsA1ADFEgADASAMAL8BIQEAFihKSSlMamF2YS9sYW5nL1N0cmluZzsBAARDb2RlAQAPTGluZU51bWJlclRhYmxlAQAEbWFpbgEAFihbTGphdmEvbGFuZy9TdHJpbmc7KVYBAA1TdGFja01hcFRhYmxlBwEoAQATW0xqYXZhL2xhbmcvU3RyaW5nOwEACkV4Y2VwdGlvbnMBAApTb3VyY2VGaWxlAQAUSmRpRGVwdGhDb3VudGVyLmphdmEBABBCb290c3RyYXBNZXRob2RzDwYBLgoBLwEwBwExDAC/ATIBACRqYXZhL2xhbmcvaW52b2tlL1N0cmluZ0NvbmNhdEZhY3RvcnkBAJgoTGphdmEvbGFuZy9pbnZva2UvTWV0aG9kSGFuZGxlcyRMb29rdXA7TGphdmEvbGFuZy9TdHJpbmc7TGphdmEvbGFuZy9pbnZva2UvTWV0aG9kVHlwZTtMamF2YS9sYW5nL1N0cmluZztbTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL2xhbmcvaW52b2tlL0NhbGxTaXRlOwgBNAEAL0pESV9ERVBUSCBhdHRhY2hlZCBzcGVjcz0BIGRlcHRoPQEgcmVhZHlDbGFzcz0BCAE2AQADAToBCAE4AQAoSkRJX0RFUFRIX01BUktFUiBkZXB0aD0BIGhpdHM9ASB0YXJnZXQ9AQgBOgEAIEpESV9ERVBUSCBkb25lIGhpdHM9ASBtYXhEZXB0aD0BAQAMSW5uZXJDbGFzc2VzBwE9AQAdY29tL3N1bi9qZGkvY29ubmVjdC9Db25uZWN0b3IBAAhBcmd1bWVudAcBQAEAJWphdmEvbGFuZy9pbnZva2UvTWV0aG9kSGFuZGxlcyRMb29rdXAHAUIBAB5qYXZhL2xhbmcvaW52b2tlL01ldGhvZEhhbmRsZXMBAAZMb29rdXAAIQCnAAIAAAAAAAMAAQAFAAYAAQEiAAAAHQABAAEAAAAFKrcAAbEAAAABASMAAAAGAAEAAAAIAAgAqgCrAAEBIgAAAEkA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' | base64 -d > "$TMP/JdiDepthCounter.class"
 python3 - "$SRC" "$TMP" <<'PY'
 import sys, subprocess, time, os, signal
 src, tmp = sys.argv[1], sys.argv[2]
@@ -96,68 +96,197 @@ s = socket = __import__('socket').socket()
 s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
 bad_log = open(tmp + '/bad.log', 'wb')
 good_log = open(tmp + '/good.log', 'wb')
-badp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1',
+badp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-verbose:class',
     '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:%d' % port,
     '-jar',bad,'-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outb',src],
     stdout=bad_log, stderr=subprocess.STDOUT)
 goodp = None
-start = time.monotonic()
-GATE = max(2 * 0.887, 0.887 + 2.0)
-deadline = start + 90.0
-# Give the target JVM a fixed short startup window before JDI attach.
-time.sleep(0.8)
+bad_log.flush()
+while True:
+    try:
+        with open(tmp + '/bad.log', 'rb') as f:
+            if b'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding' in f.read():
+                break
+    except Exception:
+        pass
+    if badp.poll() is not None:
+        break
+    time.sleep(0.02)
 ctrl_log = open(tmp + '/ctrl.log', 'wb')
 ctrl = subprocess.Popen(['java','-cp',tmp,'JdiDepthCounter',str(port),'8',marker,
     'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding:isProperType',
     'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding:isProperType'],
     stdout=ctrl_log, stderr=subprocess.STDOUT)
-good_done_at = None
 accepted = False
 try:
-    while time.monotonic() < deadline:
-        now = time.monotonic()
+    while True:
         if os.path.exists(marker):
             if goodp is None:
                 goodp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',good,
                     '-source','1.8','-target','1.8','-proc:none','-d',tmp+'/outg',src],
                     stdout=subprocess.DEVNULL, stderr=good_log)
-            if goodp.poll() is not None and good_done_at is None:
-                good_done_at = now
-                good_log.flush()
-                if b'Internal compiler error' in open(tmp + '/good.log','rb').read():
-                    break
-            if now - start >= GATE and goodp.poll() is not None:
+            if goodp.poll() is not None:
                 good_log.flush()
                 err = open(tmp + '/good.log','rb').read()
                 if b'Internal compiler error' not in err:
                     accepted = True
                     break
-        if not os.path.exists(marker) and now - start > 15.0:
-            break
         if badp.poll() is not None and not os.path.exists(marker):
-            break
-        if goodp is not None and goodp.poll() is not None and now > start + 60:
             break
         time.sleep(0.05)
 finally:
     if badp.poll() is None:
         badp.kill()
-    try: badp.wait(timeout=5)
+    try: badp.wait()
     except Exception: pass
     if ctrl.poll() is None:
         ctrl.kill()
-    try: ctrl.wait(timeout=5)
+    try: ctrl.wait()
     except Exception: pass
     if goodp is not None and goodp.poll() is None:
         goodp.kill()
     try:
-        if goodp is not None: goodp.wait(timeout=5)
+        if goodp is not None: goodp.wait()
     except Exception: pass
     bad_log.close(); good_log.close(); ctrl_log.close()
 sys.exit(0 if accepted else 1)
 PY
 PREDICT_ORACLE_EOF
-  bash r.sh seed.java
+  cat > insguard.pl <<'INSGUARD_EOF'
+#!/usr/bin/perl
+# insguard.pl -- fixed retired-user-instruction budget guard for one command tree.
+#
+# Usage:
+#   perl insguard.pl --check
+#   perl insguard.pl <budget_instructions> <command> [args...]
+#
+# Exit codes:
+#   0..255 : command exit code (signals: 128+signal)
+#   1      : instruction budget exceeded (oracle reject)
+#   125    : perf_event_open unavailable / guard infrastructure failure
+use strict;
+use warnings;
+use POSIX qw(:sys_wait_h);
+
+my $SYS_perf_event_open = 298;   # x86_64
+my $SYS_prctl = 157;
+my $PR_SET_PDEATHSIG = 1;
+
+sub open_instructions {
+    my ($pid) = @_;
+    my $attr = pack('I I Q< Q< Q< Q< Q<',
+        0,      # PERF_TYPE_HARDWARE
+        128,    # sizeof(struct perf_event_attr)
+        1,      # PERF_COUNT_HW_INSTRUCTIONS
+        0,      # sample_period
+        0,      # sample_type
+        0,      # read_format
+        (1 << 1) | (1 << 5) | (1 << 6)  # inherit | exclude_kernel | exclude_hv
+    );
+    $attr .= "\0" x (128 - length($attr));
+    my $fd = syscall($SYS_perf_event_open, $attr, $pid, -1, -1, 0);
+    return $fd;
+}
+
+sub unavailable {
+    my ($msg) = @_;
+    print STDERR "insguard: $msg\n";
+    exit 125;
+}
+
+sub run_guarded {
+    my ($budget, @cmd) = @_;
+    pipe(my $r, my $w) or unavailable("pipe failed: $!");
+    my $pid = fork();
+    unavailable("fork failed: $!") if !defined $pid;
+    if ($pid == 0) {
+        close($w);
+        POSIX::setpgid(0, 0);
+        syscall($SYS_prctl, $PR_SET_PDEATHSIG, 9);
+        # If parent died before prctl took effect, do not run unguarded.
+        POSIX::_exit(125) if getppid() == 1;
+        my $b = '';
+        sysread($r, $b, 1);
+        close($r);
+        exec { $cmd[0] } @cmd or POSIX::_exit(127);
+        POSIX::_exit(127);
+    }
+    close($r);
+    my $fd = open_instructions($pid);
+    if (!defined($fd) || $fd < 0) {
+        my $err = $!;
+        kill 'KILL', -$pid;
+        waitpid($pid, 0);
+        unavailable("perf_event_open failed: $err");
+    }
+    print $w "X";
+    close($w);
+    my $interrupted = 0;
+    $SIG{TERM} = $SIG{INT} = $SIG{HUP} = sub { $interrupted = 1; };
+    my $fh;
+    if (!open($fh, '<&=', $fd)) {
+        kill 'KILL', -$pid;
+        waitpid($pid, 0);
+        unavailable("open perf fd failed: $!");
+    }
+    kill 'CONT', $pid;
+    my $status = -1;
+    my $maxcount = 0;
+    while (1) {
+        my $r = waitpid($pid, WNOHANG);
+        if ($r == $pid) { $status = $?; last; }
+        if ($interrupted) {
+            kill 'KILL', -$pid;
+            waitpid($pid, 0);
+            exit 143;
+        }
+        my $buf = '';
+        my $n = sysread($fh, $buf, 8);
+        if (defined($n) && $n == 8) {
+            my $count = unpack('Q<', $buf);
+            $maxcount = $count if $count > $maxcount;
+            if ($count > $budget) {
+                kill 'KILL', -$pid;
+                waitpid($pid, 0);
+                print STDERR "insguard: instruction budget exceeded ($count > $budget)\n";
+                exit 1;
+            }
+        }
+        select(undef, undef, undef, 0.005);
+    }
+    my $buf = '';
+    my $n = sysread($fh, $buf, 8);
+    if (defined($n) && $n == 8) {
+        my $count = unpack('Q<', $buf);
+        $maxcount = $count if $count > $maxcount;
+    }
+    print STDERR "insguard: instructions=$maxcount\n" if $ENV{INSGUARD_REPORT};
+    close($fh);
+    return 128 + ($status & 127) if ($status & 127);
+    return ($status >> 8) & 255;
+}
+
+my $arg = shift @ARGV;
+if (!defined($arg)) {
+    print STDERR "usage: insguard.pl --check | <budget> <command> [args...]\n";
+    exit 125;
+}
+if ($arg eq '--check') {
+    my $rc = run_guarded(10**12, '/bin/true');
+    exit($rc == 0 ? 0 : 125);
+}
+if ($arg !~ /^[0-9]+$/) {
+    print STDERR "insguard: invalid budget\n";
+    exit 125;
+}
+if (!@ARGV) {
+    print STDERR "insguard: missing command\n";
+    exit 125;
+}
+exit run_guarded(0 + $arg, @ARGV);
+INSGUARD_EOF
+  perl insguard.pl --check || exit 125
+  perl insguard.pl 122957447412 bash r.sh seed.java
 }
 
 #################################################################################
@@ -387,7 +516,7 @@ judge_in_fresh_container() {
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none \
+  if timeout "$PREDICT_TIMEOUT" docker run --rm --name "$container" --network none --security-opt seccomp=unconfined \
       --cpus "$PREDICT_CPUS" --memory "$PREDICT_MEMORY" --memory-swap "$PREDICT_MEMORY" \
       --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
       --user "$(id -u):$(id -g)" \

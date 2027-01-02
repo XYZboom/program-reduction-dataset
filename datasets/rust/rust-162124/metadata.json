@@ -43,7 +43,7 @@
     "observed": "nightly-2026-08-25: targeted lib test test::delete_file FAILED with panicked at core/src/fmt/mod.rs index out of bounds (BitFlags<Interest> Debug); 1.99.1: targeted test ok (1 passed; 0 failed)"
   },
   "files": {
-    "predict.sh": "2849ea74383494ee827c7fa074da10531b48b8789bcb05388ac33b5d19aa6a03",
+    "predict.sh": "ee9bd452a68d4b4fec726fa150574804e2cd24417bf0ebd9d688a41304238351",
     "input/seed/Cargo.lock": "dd58dec873d9b45768b36e582fb03d3f5ffed5728d205f79b19159fc959dd076",
     "input/seed/Cargo.toml": "1877a86abbfefa6cedecfec5427b0326115d6c73af43ea414a80da56293b91c3",
     "input/seed/src/lib.rs": "7d1b6ce523794cb15bca9d03af9b1a7f97b6c232fc64c8b3ec4484c56de153d3",

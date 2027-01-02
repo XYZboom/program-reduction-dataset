@@ -477,7 +477,7 @@
     "observed": "javac 8 exits 0 compiling the attached HeathCast main source (145 java files, 95,702 cl100k tokens) and emits class files; javac 17 rejects with 'type argument PodcastListFragmentType is not within bounds of type-variable FragmentType' at PodcastListFragment.java:43 (+4 more references)."
   },
   "files": {
-    "predict.sh": "03a41caa962f76478debb4fd2bd3147e3e041f51fd460fd9ef824d73fbf94bf6",
+    "predict.sh": "f954b356eb354055fef630a3a507a0c31239ad1f5f58861f99e48905f7cfe0ab",
     "input/seed/java/com/github/hborders/heathcast/fragments/PodcastListFragment.java": "ac98a261f93a50115f6299a0a307e99c76c1fed337be487e63b3722362c830a0",
     "input/deps/activity-1.0.0.jar": "13522a68c7a8a1acc1761e4f22d2647f510bd8a91f0694c1bbe73782c745c584",
     "input/deps/android.jar": "f3e624eeb4171f94c901b6823339df76f0113591dac168a69a7b919327180644",

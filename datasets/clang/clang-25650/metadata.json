@@ -34,7 +34,7 @@
     "observed": "clang++-3.5.0 -O1 prints 'checksum = EBADD88A' while g++-4.8.0 -O2 and clang++-3.5.0 -O0 print 'checksum = A988DFF7'"
   },
   "files": {
-    "predict.sh": "9edab6ff2f16a227d516086b4372850b70655b7e4bbc721d72ffba251b087c6b",
+    "predict.sh": "c8a6ca7ba029c1a817e7af0d77c607b84137a4b48f6a62ebaed98360f1b403de",
     "input/seed.cpp": "e13a90433ae26d937c71c4a3ceaed8afa15dbc5f9c795f0f2fba40a13ea4bf92"
   }
 }

@@ -133,7 +133,7 @@
     "observed": "nightly-2026-07-11 release embed-btree tests: process aborts with signal 11 SIGSEGV; 1.99.1 release: tests complete (138 passed, 45 failed) with no signal/crash. Stability check 2027-01-02: 3/3 repeated seed oracle runs returned preserved (exit 0), with bad nightly-2026-07-11 aborting by SIGSEGV and good 1.99.1 completing without signal."
   },
   "files": {
-    "predict.sh": "0fd3a6635eeced63c77233c1870d746d0a0053336ccd17582b225891eecbbdaa",
+    "predict.sh": "c3b859547a77ac1129cbf4e6b27cef0ac04c6cb7059e3fab86ff09be9730606d",
     "input/seed/Cargo.lock": "7426388409056206ff5901ae8649988881e97d2c48e88b81d2114b78db8f0e64",
     "input/seed/Cargo.toml": "11822a713a74855f64186ec1fa583cf6c3696e86b98a7feb4d79e402fc03f7bb",
     "input/seed/avl/Cargo.toml": "e85e1d4e0b8430da5cf5f151aecfcd5dfc5e67ee86a67b821ad5303f98539a46",

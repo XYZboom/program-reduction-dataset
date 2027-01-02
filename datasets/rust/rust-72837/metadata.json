@@ -702,7 +702,7 @@
     "stack_evidence": "GDB breakpoint on <rustc_middle::ty::fold::BoundVarReplacer as rustc_middle::ty::fold::TypeFolder>::fold_ty: healthy controls 6/774/4,841 hits (max 4,841); original seed >20,000 hits in 2.0-2.1 s; threshold 20,000 (4.13x max healthy); marker + good-time gate 2.536 s before accepting; no stack sampling."
   },
   "files": {
-    "predict.sh": "7b9c4fe63cba9d9cc175822d0f9f570ac348a30f134a8aa9c8b2976e6e86a19b",
+    "predict.sh": "a44a72da13d69e17ea4ca53dacacdac111dc9d95c7d1fc172407bd0a5592d131",
     "input/Cargo.lock": "732afffd37c4deba60899dcf90964b2b514debe2e421df0cae70418083672e01",
     "input/Cargo.toml": "b6ebbe94f9d5c5f0c69c6ca61b533f53c1f869a3adb3695631a543fa3bfdcd41",
     "input/seed.rs": "7cde9d3b3696bb0a2d9f033da6a3f22301b8fb27068bd176c13cedc4f2788dd8",

@@ -298,7 +298,7 @@
     "issue_symptom": "valid poem 3.1.12 crate rejected by nightly-2026-12-18 with higher-ranked lifetime error / E0477 (impl-trait regression); good 1.101.0 accepts"
   },
   "files": {
-    "predict.sh": "24576221577a5eaadb7d2fa7d424fe691e079f41d847b0ae57db85ef8afc9de5",
+    "predict.sh": "bacf88b39b5f6b91094b20179948a753348a5b0e6f1fd0772b81ea8ba61ee78e",
     "input/seed/.cargo_vcs_info.json": "7d7a23741e6661f0fc3bf2f72f424ad7be997e14adaf4d56de5f4a6135c94c32",
     "input/seed/.gitignore": "edcd74c71c1d572d200282bc7730c38c748c9391260c7526d0746116221dfe9a",
     "input/seed/CHANGELOG.md": "df9367eee539f8269786a11430e4fba1908ccc14e1a5203e216abe467c0affa0",

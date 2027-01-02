@@ -69,7 +69,7 @@
     "stack_evidence": "GDB breakpoint on llvm::SelectionDAG::Combine writes marker once; accept only after marker + 2.887 s gate with bad target still alive, no bad object, and clang++-18 armv7 -O0 rc=0 with object; no stack sampling."
   },
   "files": {
-    "predict.sh": "a292c1e229a7258a8f36866799634775a5651794ab12aa6685e0a5f79e7c7ff4",
+    "predict.sh": "f699e082b84dcb3ffdea2a590bf0a2a8026be2cbf885fe8859b1468c53ad844b",
     "input/seed/src/settings.cpp": "a5b4d11745008f91880ce1e699946c095511c82f2c44e5f1cd7d98bfc4a4a22c",
     "input/seed/src/cargotype.h": "5a01431a82a2f64ba5a5e1217d4f1f3152b4b1a7708e11d7a4fe0e6190656740",
     "input/seed/src/company_type.h": "37044a7a5678047661ed2afe87cb44f5b3ac7c7e6068dc80517b5eba942203c4",

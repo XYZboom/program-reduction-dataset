@@ -72,7 +72,7 @@
     "observed": "clang-19 crashes (frontend exit 139 reported by driver as rc=1): PLEASE submit a bug report, parser token 'stack' at lib/topology.bpf.c:234:4, frame clang::Sema::CorrectDelayedTyposInExpr. clang-18 with identical flags gives ordinary error use of undeclared identifier 'topo_parent' (rc=1) with no crash."
   },
   "files": {
-    "predict.sh": "395ee92b6bd3cf2881cf67eb7a089867e25e6246ac414c6d3aff4873e9747ed7",
+    "predict.sh": "d99505bbcaff1566d44c7cc04b69ae5fe0727b59c18bcf5b27806194e19cfcf5",
     "input/seed/libbpf_inc/bpf/bpf_core_read.h": "ffd0d663cb7f3a5c243c7dfc13313438bb83c73d6646da92ef1e912a8d5d9e35",
     "input/seed/libbpf_inc/bpf/bpf_helper_defs.h": "b41f55d8df80b0e85d1b4ffcc1147627f39794360b3b1728e2631f17dff2652b",
     "input/seed/libbpf_inc/bpf/bpf_helpers.h": "04575f99655917175eef6f44ecc50c081f4e4bfe9b1242d5ecc82f2a57cb3865",
