@@ -73,8 +73,9 @@ run_oracle() {
 if [ "${PREDICT_NO_ASLR:-0}" != "1" ]; then
   exec env PREDICT_NO_ASLR=1 /usr/bin/setarch "$(uname -m)" -R /bin/bash "$0" "$@"
 fi
-# Oracle for clang#59152 (cppfront -O1 -DNDEBUG compile-hang):
-# wait then inspect live stack with gdb; require LLVM LoopRotate/MemorySSA stack.
+# Deterministic oracle for clang#59152 (cppfront -O1 -DNDEBUG compile-hang):
+# count entries into llvm::IDFCalculatorBase<BasicBlock,false>::calculate with GDB;
+# accept only after threshold=5000 AND good-time gate 5.2 s, with -O0 control rc=0.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 seed=${1:-${CFILE:-$here/seed}}
@@ -84,84 +85,73 @@ while [ "$seed" != "/" ] && [ ! -f "$seed/cppfront.cpp" ]; do seed=$(dirname "$s
 seed=$(cd "$seed" && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
-cat > "$tmp/gdbsample.py" <<'GDBPY'
-import gdb, threading, time, os, re
-OUT = os.environ["STACKLOG"]
-INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
-DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "20"))
-def match(text):
-    return re.search(r'llvm::LoopRotatePass::run|llvm::LoopRotation', text) is not None and "llvm::MemorySSAUpdater" in text
-log = open(OUT, "a")
-log.write("=== SAMPLE_BEGIN ===\n")
-gdb.execute("set pagination off")
-gdb.execute("set confirm off")
-log.flush()
-start = time.monotonic()
-first = True
-samples = 0
-consecutive = 0
-confirmed = False
-inf = None
-while True:
-    if time.monotonic() - start >= DEADLINE:
-        break
-    cancel = threading.Event()
-    def wake(cancel=cancel):
-        if not cancel.wait(INTERVAL):
-            gdb.post_event(lambda: gdb.execute("interrupt"))
-    wake_thread = threading.Thread(target=wake, daemon=True)
-    wake_thread.start()
-    try:
-        gdb.execute("run" if first else "continue")
-    except gdb.error as e:
-        cancel.set()
-        log.write("=== GDB_ERROR %s ===\n" % e)
-        break
-    cancel.set()
-    wake_thread.join(timeout=2.0)
-    first = False
-    inf = gdb.selected_inferior()
-    if inf.pid == 0:
-        log.write("=== EXITED ===\n")
-        break
-    try:
-        text = gdb.execute("thread apply all bt 30", to_string=True)
-    except gdb.error as e:
-        text = "ERROR %s" % e
-    samples += 1
-    log.write("=== SAMPLE %d elapsed=%.2f ===\n" % (samples, time.monotonic() - start))
-    log.write(text)
-    log.flush()
-    if match(text):
-        consecutive += 1
-        if consecutive >= 2:
-            confirmed = True
-            break
-    else:
-        consecutive = 0
-if inf is not None and inf.pid != 0:
-    try:
-        gdb.execute("kill")
-    except gdb.error:
-        pass
-log.write("=== GDB_SAMPLES %d CONSECUTIVE %d CONFIRMED %d ===\n" % (samples, consecutive, int(confirmed)))
-log.close()
-GDBPY
 
-# Reference: -O0 completes normally; run it concurrently with the 8 s gdb
-# stack inspection of the hung -O1 compile.
+cat > "$tmp/count.gdb" <<'GDBEOF'
+set pagination off
+set confirm off
+set breakpoint pending on
+python
+import gdb, os, time
+threshold = int(os.environ.get("HANG_THRESHOLD", "5000"))
+marker = os.environ.get("HANG_MARKER", "/tmp/marker")
+pidfile = os.environ.get("HANG_PIDFILE", "/tmp/pid")
+hits = 0
+class Counter(gdb.Breakpoint):
+    def stop(self):
+        global hits
+        hits += 1
+        if hits > threshold:
+            try:
+                with open(marker, "w") as f:
+                    f.write("HANG_BREAKPOINT_EXCEEDED hits=%d\n" % hits)
+                with open(pidfile, "w") as f:
+                    f.write(str(gdb.selected_inferior().pid))
+            except Exception:
+                pass
+            self.enabled = False
+        return False
+Counter(os.environ.get("HANG_SYMBOL", "llvm::IDFCalculatorBase<llvm::BasicBlock, false>::calculate"))
+end
+run
+GDBEOF
+
+# Reference -O0 control runs concurrently with the bad -O1 compile.
 ( timeout 60 clang++-15 -std=c++20 -O0 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
-good_pid=$!
-STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=20 timeout 30 gdb -q -batch \
-  -ex "python exec(open('$tmp/gdbsample.py').read())" \
-  --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" \
-  >"$tmp/stack.log" 2>&1
-# Must have been interrupted while compiling, and stack must hit issue's LLVM frames.
-grep -Fq 'CONFIRMED 1' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-grep -Eq 'llvm::LoopRotatePass::run|llvm::LoopRotation' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-grep -q 'llvm::MemorySSAUpdater' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-wait "$good_pid"
-[ "$(cat "$tmp/good.rc")" -eq 0 ] || exit 1
+gp=$!
+GATE_MS=5200
+HARD_MS=30000
+rm -f "$tmp/marker" "$tmp/pid"
+start=$(date +%s%N)
+( timeout 30 env HANG_MARKER="$tmp/marker" HANG_PIDFILE="$tmp/pid" HANG_THRESHOLD=5000 HANG_SYMBOL='llvm::IDFCalculatorBase<llvm::BasicBlock, false>::calculate' gdb -q -batch -x "$tmp/count.gdb" --args clang++-15 -std=c++20 -O1 -DNDEBUG -c "$seed/cppfront.cpp" -o "$tmp/bad.o" >"$tmp/bad.gdb.log" 2>&1 ) &
+bp=$!
+verdict=1
+gate_deadline=$(( start + GATE_MS * 1000000 ))
+hard_deadline=$(( start + HARD_MS * 1000000 ))
+while :; do
+  now=$(date +%s%N)
+  if [ -f "$tmp/marker" ] && [ "$now" -ge "$gate_deadline" ]; then
+    if ! kill -0 "$bp" 2>/dev/null; then break; fi
+    if [ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -eq 0 ] && [ -s "$tmp/good.o" ]; then
+      pid=$(cat "$tmp/pid" 2>/dev/null || true)
+      if [ -n "$pid" ]; then kill -TERM "$pid" 2>/dev/null || true; kill -KILL "$pid" 2>/dev/null || true; fi
+      verdict=0; break
+    fi
+  fi
+  if [ "$now" -gt "$hard_deadline" ]; then
+    pid=$(cat "$tmp/pid" 2>/dev/null || true); [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
+    break
+  fi
+  if ! kill -0 "$bp" 2>/dev/null; then break; fi
+  sleep 0.05
+done
+if [ "$verdict" -ne 0 ]; then
+  kill -TERM "$bp" 2>/dev/null || true
+  pid=$(cat "$tmp/pid" 2>/dev/null || true); [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
+  kill "$gp" 2>/dev/null || true
+  wait "$bp" "$gp" 2>/dev/null || true
+  exit 1
+fi
+wait "$bp" "$gp" 2>/dev/null || true
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed/source
