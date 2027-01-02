@@ -240,7 +240,7 @@
     "stack_evidence": "JDI MethodEntry recursion depth >=6 on Scope.findMethod0 and InferenceContext18.addJDK_8153748ConstraintsFromFunctionalExpr; precompiled JdiDepthCounter.class embedded; accept only after marker + 9.728 s gate with ECJ 3.47.0 rc=0 and class files; no jstack sampling."
   },
   "files": {
-    "predict.sh": "a89483cff4cf4c93290a554d29d78c5378e765f783c57e6be80ed0cc2264af81",
+    "predict.sh": "553d663dd1d5f2f5716b36966f774af53ae79f32cf81d478840661339e016cd0",
     "input/seed/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",
     "input/seed/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
     "input/seed/vavr-1.0.1/vavr/src-gen/main/java/io/vavr/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",

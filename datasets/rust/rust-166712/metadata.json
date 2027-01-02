@@ -70,7 +70,7 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "0f0051c05fe0e43f587a47e619fc2d7f3821b2e792c7a0dc5f78e9b037afa360",
+    "canonical_sha256": "913b1729222f435447f93fadaeea57cf9af7a53eea47b3eae8c33635140b55db",
     "upstream_note": "Original published crate justybase-spreadsheet 0.1.3 from crates.io (unmodified). 22 .rs files, 409047 code bytes, 103071 cl100k_base tokens. Upstream 1.101 beta crater release regression reg/justybase-spreadsheet-0.1.3. Oracle runs only the crashing lib test in a temporary copy of the candidate and strips unused [dev-dependencies] sections so release compilation does not build unrelated test-only crates; this cuts the check from ~240s to ~60s. Oracle runs only the crashing lib test and uses precompiled cargo release target caches for both toolchains in the image.",
     "observed": "nightly-2026-11-25 --release: targeted test thread 'xlsb_updater::tests::stream_replace_then_save_streaming' has overflowed its stack / fatal runtime error: stack overflow, aborting (SIGABRT); 1.99.1 --release: targeted test passes (1 passed; 0 failed)"
   },

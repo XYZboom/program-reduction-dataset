@@ -51,7 +51,7 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "8d86c46201feba3a2957296a26d874e9246113145356296e744e7d3a8a4889ec",
+    "canonical_sha256": "242cf85115ff557b224c2fba0e52285669c700ea0a0057a910394be2172d77fe",
     "upstream_note": "Upstream https://github.com/golang/go/issues/59432 (`cmd/compile: miscompilation in star-tex.org/x/cmd/star-tex`). Original star-tex.org/x/tex v0.4.0 module source downloaded from proxy.golang.org, unmodified multi-file project; issue reproduces `go test` in cmd/star-tex (hello.tex) failing on the bad compiler and passing on the good one. Regression introduced by CL 1c783f7c68, fixed by CL 482820; go1.20.14 also passes. Note: internal/xtex/xtex.go is the project's web2go-translated TeX engine (part of the original project, not a fuzzer-generated snippet); full module includes embedded TeX assets in internal/xtex/assets.go. cl100k_base tokens summed over 51 .go files = 506029; code bytes = 1194435.",
     "observed": "go1.20.3: `--- FAIL: TestProcess/hello.tex ... main_test.go:43: could not process TeX document: xtex.pasError(-2)` (exit 1); go1.18.10: PASS (exit 0)"
   },

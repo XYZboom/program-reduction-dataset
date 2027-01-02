@@ -29,7 +29,7 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "a873dbe0f3690fc06de5de0d8284b9aed25ff885bf432b6ac69e294d767832e7",
+    "canonical_sha256": "42f9e03d3fddd1bf6b7452c724c8cb24233881f9e2e473e50e67e819abc03d0b",
     "upstream_note": "Bug 72845 attachment variant.cpp (original C++ source, 19772 bytes); ICE on complex noexcept declaration.",
     "observed": "g++-7.1.0 -std=gnu++11 -O0 ICE: in push_access_scope, at cp/pt.c:228; g++-13 reports ordinary error without ICE"
   },

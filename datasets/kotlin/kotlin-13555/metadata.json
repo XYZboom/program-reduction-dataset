@@ -264,7 +264,7 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "9e4d258e5db49dd1e62b4a7a623661ae66d549fa55d7d4f9334a9bcd15928654",
+    "canonical_sha256": "eb1a48445ce2275f16f6d50a58db176269949cd51dc0d7a0a2db88876df76140",
     "upstream_note": "Issue https://youtrack.jetbrains.com/issue/KT-13555 (Kotlin internal error resolveToInstruction). Seed is the unmodified attached intellij-plugin-verifier.zip real project (multi-module Kotlin/Java, 2016, Kotlin 1.0.3), not generated/repetitive; oracle compiles 62 Kotlin files totaling 229,301 bytes (tokens_cl100k_base 57,325 is a bytes/4 estimate because tiktoken is unavailable offline; >5000 regardless), full Kt+Java source is 472,292 bytes. seed/lib carries Maven/Packages jars required for symbol resolution. Oracle requires bad 1.0.3 to emit the resolveToInstruction exception/PseudocodeImpl frame; good 1.9.24 must finish without resolveToInstruction/IllegalStateException/Backend Internal error (nonzero exit allowed only with ordinary compiler error diagnostics).",
     "observed": "kotlinc 1.0.3 (JDK 8) on the original intellij-plugin-verifier project (62 Kotlin files in verifier-* + intellij-plugin-structure, 229,301 bytes; full Kt+Java source 472,292 bytes) exits 2 with 'exception: java.lang.IllegalStateException: resolveToInstruction: incorrect index 125 for label L37 in subroutine private fun verification(pluginDescriptor: PluginDescriptor, ...' at org.jetbrains.kotlin.cfg.pseudocode.PseudocodeImpl$PseudocodeLabel.resolveToInstruction(PseudocodeImpl.kt:63), matching the issue trace. kotlinc 1.9.24 (JDK 17) over the same .kt files+deps exits 1 with ordinary source diagnostics and emits no resolveToInstruction/IllegalStateException/Backend Internal error. Oracle run returned 0 in ~9.5s."
   },

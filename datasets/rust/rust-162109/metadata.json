@@ -1078,7 +1078,7 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "a77f3667c8a5be9a617891d23b8553b3a44f6046ad201d6a5dd6dd89f603d73a",
+    "canonical_sha256": "5a5afd0247891b5c083a54ab2a8dc01c40b79ba5077240f86f1d285581af517a",
     "upstream_note": "Upstream https://github.com/rust-lang/rust/issues/162109 ('1.99 beta crater regression: type annotations needed', crate lazy_transducer-0.2.1 from crater report beta-1.99-5). Re-seeded with the unmodified original published crate from crates.io; dependencies vendored under vendor/. The compiler regression rejects valid doctests/tests with E0282 on 1.99.1 and accepts on nightly-2026-12-01. Strict oracle requires E0282 and a FAILED doctest result on bad, and an all-passing test result on good.",
     "observed": "1.99.1 exits 101: doctests in src/lib.rs and src/lazy_transducer.rs fail with error[E0282]: type annotations needed; nightly-2026-12-01 passes 6 tests"
   },
