@@ -4,7 +4,7 @@
   "bug_id": "6430",
   "language": "java",
   "source_language": "java",
-  "defect_class": "hang",
+  "defect_class": "compile-performance",
   "image": "program-reduction/toolchain-jvm-compilers:latest",
   "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
   "image_build": {
@@ -258,7 +258,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "7b4f38fce1d16cda0d771f39910cdc10b8b6107a165bb97d7efe313e86868ad3",
+    "canonical_sha256": "c8438090c6241f283bd5c87641abc2a42272e7728d7058b5ed2ec1f30ef2da5c",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#6430 (producer-side)",
     "upstream_path": "cf#6430",
@@ -268,10 +268,12 @@
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
       "125": "infrastructure failure: harness or container problem"
     },
-    "defect_class": "compile-hang",
+    "defect_class": "compile-performance",
     "observed": "CF 3.42.0 Resource Leak Checker exceeds a 15 s timeout on the original 69-file ping-pong-net project (47,004 cl100k tokens); CF 4.5.0 completes in ~7.5 s (rc 0) and emits classes.",
     "hang_stack": "",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "slow compile; issue reports ResourceLeakChecker taking substantial time; stack evidence from local reproduction",
+    "stack_evidence_source": "The oldoracle stack CFGTranslationPhaseThree is local-sampled, issue body has no stack."
   },
   "files": {
     "predict.sh": "7b4f38fce1d16cda0d771f39910cdc10b8b6107a165bb97d7efe313e86868ad3",

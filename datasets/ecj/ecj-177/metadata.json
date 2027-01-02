@@ -4,7 +4,7 @@
   "bug_id": "177",
   "language": "java",
   "source_language": "java",
-  "defect_class": "hang",
+  "defect_class": "compile-hang",
   "image": "program-reduction/toolchain-jvm-compilers:latest",
   "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
   "image_build": {
@@ -51,7 +51,9 @@
     "defect_class": "compile-hang",
     "observed": "ECJ 3.26.0 does not finish in 15s (exit 124); jstack shows 56 recursive frames ParameterizedTypeBinding.isProperType(1017)/TypeVariableBinding.isProperType(629); ECJ 3.36.0 finishes quickly (exit 255 unresolved-symbol errors)",
     "hang_stack": "",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "infinite loop with lots of generics; issue stack is isProperType recursion",
+    "stack_evidence_source": "Issue-attested stack; local sample matches."
   },
   "files": {
     "predict.sh": "e1979c760bcc26bbdaf8874e7d80ca438162fa663bfb691f7edda3374ac41136",

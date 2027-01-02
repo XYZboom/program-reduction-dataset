@@ -4,7 +4,7 @@
   "bug_id": "72845",
   "language": "c++",
   "source_language": "c++11",
-  "defect_class": "compiler-ice",
+  "defect_class": "compile-crash",
   "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
   "image_build": {

@@ -4,7 +4,7 @@
   "bug_id": "8280873",
   "language": "java",
   "source_language": "java",
-  "defect_class": "hang",
+  "defect_class": "compile-performance",
   "image": "program-reduction/toolchain-jvm-compilers:latest",
   "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
   "image_build": {
@@ -141,10 +141,12 @@
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
       "125": "infrastructure failure: harness or container problem"
     },
-    "defect_class": "compile-hang",
+    "defect_class": "compile-performance",
     "observed": "javac 8u40 exceeds a 15 s timeout compiling the original 32-file project source (55,854 cl100k tokens); javac 17 compiles all files in ~0.5 s (rc 0) and emits class files.",
     "hang_stack": "",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "javac prohibitively slow on long/deeply nested statement",
+    "stack_evidence_source": "Issue is slow-compile; local sample hits Resolve.selectBest."
   },
   "files": {
     "predict.sh": "182c7264fa87efe791cd9aec37de9eee4cfb851fb44066a5ad7287833abb4527",

@@ -3,7 +3,7 @@
   "compiler": "kotlin",
   "bug_id": "71369",
   "language": "kotlin",
-  "defect_class": "compiler-ice",
+  "defect_class": "compile-crash",
   "image": "program-reduction/kotlin-71369:latest",
   "image_id": "sha256:5bc73fad54eccc9b9533a60ba9b37ceee5fbfa921136169bed97ae5c78f0d4d5",
   "image_build": {

@@ -23,17 +23,6 @@ RUN set -eux; \
       cargo +1.99.1 test --release --offline --lib \
         xlsb_updater::tests::stream_replace_then_save_streaming --no-run
 
-# rust-166566 (vla-lang): release walks test
-COPY datasets/rust/rust-166566/input/seed /opt/precache/rust-166566/project
-RUN set -eux; \
-    cd /opt/precache/rust-166566/project; \
-    CARGO_TARGET_DIR=/opt/precache/rust-166566/bad-target \
-      cargo +nightly-2026-11-25 test --offline --test walks \
-        a_walk_over_a_table_costs_its_rows_not_their_square --no-run; \
-    CARGO_TARGET_DIR=/opt/precache/rust-166566/good-target \
-      cargo +nightly-2026-12-01 test --offline --test walks \
-        a_walk_over_a_table_costs_its_rows_not_their_square --no-run
-
 # rust-159116 (embed-collections): release embed-btree tests
 COPY datasets/rust/rust-159116/input/seed /opt/precache/rust-159116/project
 RUN set -eux; \

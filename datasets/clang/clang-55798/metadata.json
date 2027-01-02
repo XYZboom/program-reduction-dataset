@@ -4,7 +4,7 @@
   "bug_id": "55798",
   "language": "c++",
   "source_language": "c++17",
-  "defect_class": "hang",
+  "defect_class": "compile-performance",
   "image": "program-reduction/toolchain-c-cpp:2026-new",
   "image_id": "sha256:dfc1c02ae5a3080cc41d1eddbe156da7a56ed75504bda9f184bb7ff96b89273a",
   "image_build": {
@@ -86,7 +86,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "ab2ed919bf38d430fc58d7ca595d584ec6638e79ada99c66a01022069ab5860a",
+    "canonical_sha256": "1f5b079ca1bd943688e26efe98b7125f3996af0a73bb84190bde09e7fe39ea8e",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#55798 (producer-side)",
     "upstream_path": "clang#55798",
@@ -96,10 +96,12 @@
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
       "125": "infrastructure failure: harness or container problem"
     },
-    "defect_class": "compile-hang",
-    "observed": "clang++-18 armv7 -O1 exceeds a 60 s timeout (rc 124, no object produced). clang++-19 with identical flags completes in 4.7 s (rc 0); clang++-18 -O0 completes in 0.5 s (rc 0).",
+    "defect_class": "compile-performance",
+    "observed": "clang-18 armv7 -O1 hangs in SelectionDAGISel::CodeGenAndEmitDAG -> SelectionDAG::Combine; clang-19 completes",
     "hang_stack": "gdb launch of clang++-18 --target=armv7a-linux-gnueabihf -O1, one compiler run sampled every 1 s until two consecutive samples contain live LLVM SelectionDAGISel/SelectionDAG frames (or a 20 s cap); clang++-19 same flags rc=0 and clang++-18 -O0 rc=0",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "slow optimization of global array of structs on 32-bit architectures",
+    "stack_evidence_source": "Issue stack has DAGCombiner::mergeConsecutiveStores/visitSTORE; local stripped binary exposes SelectionDAG::Combine; predicate tightened to CodeGenAndEmitDAG + Combine."
   },
   "files": {
     "predict.sh": "ab2ed919bf38d430fc58d7ca595d584ec6638e79ada99c66a01022069ab5860a",

@@ -130,7 +130,7 @@ OUT = os.environ["STACKLOG"]
 INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
 DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "45"))
 def match(text):
-    return text.count("llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite") >= 8 and re.search(r'"(lto|opt) cgu\.', text) is not None
+    return text.count("CompareSCEVComplexity") >= 2 and text.count("llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite") >= 8 and re.search(r'"(lto|opt) cgu\.', text) is not None
 log = open(OUT, "a")
 log.write("=== SAMPLE_BEGIN ===\n")
 gdb.execute("set pagination off")
@@ -207,7 +207,7 @@ chmod +x "$TMP/wrap.sh"
 stack_matches() {
   local n
   n=$(grep -Fc 'llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite' "$1" || true)
-  [ "$n" -ge 8 ] && grep -Eq '"(lto|opt) cgu\.' "$1"
+  [ "$n" -ge 8 ] && grep -Fq 'CompareSCEVComplexity' "$1" && grep -Eq '"(lto|opt) cgu\.' "$1"
 }
 
 cd "$WORK/repro" || exit 1

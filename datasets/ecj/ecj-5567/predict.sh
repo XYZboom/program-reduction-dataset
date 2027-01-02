@@ -106,6 +106,8 @@ goodp = subprocess.Popen(cmd(good, tmp + '/og'), stdout=subprocess.DEVNULL,
 need = [
     'org.eclipse.jdt.internal.compiler.lookup.Scope.findMethod0',
     'InferenceContext18.addJDK_8153748ConstraintsFromFunctionalExpr',
+    'LambdaExpression.cachedResolvedCopy',
+    'InferenceContext18.addJDK_8153748ConstraintsFromInvocation',
 ]
 found = False
 matches = 0

@@ -4,7 +4,7 @@
   "bug_id": "691",
   "language": "java",
   "source_language": "java",
-  "defect_class": "compiler-ice",
+  "defect_class": "compile-crash",
   "image": "program-reduction/toolchain-jvm-compilers:latest",
   "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
   "image_build": {

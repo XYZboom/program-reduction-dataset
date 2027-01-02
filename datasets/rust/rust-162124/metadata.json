@@ -4,7 +4,7 @@
   "bug_id": "9",
   "language": "rust",
   "source_language": "rust",
-  "defect_class": "crash",
+  "defect_class": "exec-crash",
   "image": "program-reduction/toolchain-rustc-compilers:cache-162124",
   "image_id": "sha256:78607a19881b08a5508d6b715b6d7e9282a795496fc1d53a27789b5ae21325d7",
   "image_build": {

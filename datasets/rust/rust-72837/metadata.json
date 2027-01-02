@@ -4,7 +4,7 @@
   "bug_id": "72837",
   "language": "rust",
   "source_language": "rust",
-  "defect_class": "hang",
+  "defect_class": "compile-performance",
   "image": "program-reduction/toolchain-rustc-compilers:cache-stack",
   "image_id": "sha256:0d4c86c7f50cd46b32eca2eaa959f2f01ee27c76e8a59bfe0d828827ab96c64a",
   "image_build": {
@@ -1035,7 +1035,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "36c1bd2ae385c43202dc552aec52c18b7ca66174daa7455ad49eb3636f96648e",
+    "canonical_sha256": "b8104ff583103f39a262123361b8547957c8fd86e7627860394a8b4a5d0cb3f7",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#72837 (producer-side)",
     "upstream_path": "rust#72837",
@@ -1045,10 +1045,12 @@
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
       "125": "infrastructure failure: harness or container problem"
     },
-    "defect_class": "compile-hang",
+    "defect_class": "compile-performance",
     "observed": "rustc 1.45.0 recurses in rustc_middle::ty::fold / TypeFoldable (gdb live stack) on original issue crate; rustc 1.99.1 cargo check exits 0",
     "hang_stack": "gdb stack sampling removes the fixed waits: the oracle keeps one gdb/rustc session and samples the live stack every 1 s until two consecutive samples match rustc_middle::ty::fold + TypeFoldable frames (or a 45 s cap); rustc 1.99.1 cargo check exits 0; image has precompiled target caches for both toolchains",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "compiling long async/await code takes hours",
+    "stack_evidence_source": "Issue is slow compile; local sample hits BoundVarReplacer.fold_ty."
   },
   "files": {
     "predict.sh": "36c1bd2ae385c43202dc552aec52c18b7ca66174daa7455ad49eb3636f96648e",

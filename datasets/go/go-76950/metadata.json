@@ -3,7 +3,7 @@
   "compiler": "go",
   "bug_id": "76950",
   "language": "go",
-  "defect_class": "compiler-ice",
+  "defect_class": "compile-crash",
   "image": "program-reduction/toolchain-go:cache-76950",
   "image_id": "sha256:6992435581048e3ab018fe9ac1255d435adc2510f487b654dbf2d3d38c4fa7b7",
   "image_build": {

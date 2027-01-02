@@ -105,7 +105,7 @@ OUT = os.environ["STACKLOG"]
 INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
 DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "20"))
 def match(text):
-    return "llvm::SelectionDAGISel" in text and "llvm::SelectionDAG" in text
+    return "llvm::SelectionDAGISel::CodeGenAndEmitDAG" in text and "llvm::SelectionDAG::Combine" in text
 log = open(OUT, "a")
 log.write("=== SAMPLE_BEGIN ===\n")
 gdb.execute("set pagination off")
@@ -173,8 +173,8 @@ STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=20 timeout 30 gdb -
   -ex "python exec(open('$tmp/gdbsample.py').read())" \
   --args clang++-18 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/stack.log" 2>&1
 grep -Fq 'CONFIRMED 1' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-grep -q 'llvm::SelectionDAGISel' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-grep -q 'llvm::SelectionDAG' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+grep -Fq 'llvm::SelectionDAGISel::CodeGenAndEmitDAG' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
+grep -Fq 'llvm::SelectionDAG::Combine' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
 [ ! -s "$tmp/bad.o" ] || { wait "$good_pid" 2>/dev/null; exit 1; }
 wait "$good_pid"
 rc=$(cat "$tmp/good.rc")

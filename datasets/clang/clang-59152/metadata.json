@@ -4,7 +4,7 @@
   "bug_id": "59152",
   "language": "c++",
   "source_language": "c++20",
-  "defect_class": "hang",
+  "defect_class": "compile-hang",
   "image": "program-reduction/toolchain-c-cpp:latest",
   "image_id": "sha256:87bc4a05f75759057368e11c4f4f4537cb7b91c5dbd65bdd1298e05ee2aabee1",
   "image_build": {
@@ -53,7 +53,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "5b7c5e7d2f4aaa57d47f48130f06a32e0949f829bc38d490f9bed8f89f5dfb60",
+    "canonical_sha256": "ef7c82f978fef88f3817cb2d8a6cf22f252cc3e816b08cb727a01e24fc7a8283",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for clang#59152 (producer-side)",
     "upstream_path": "clang#59152",
@@ -66,7 +66,9 @@
     "defect_class": "compile-hang",
     "observed": "clang++-15 -O1 -DNDEBUG hangs (gdb stack in LLVM LoopRotate/MemorySSA); -O0 exits 0",
     "hang_stack": "gdb launch of clang++-15 -O1 -DNDEBUG, one compiler run sampled every 1 s until two consecutive samples contain live llvm::LoopRotatePass::run/LoopRotation and llvm::MemorySSAUpdater frames (or a 20 s cap); then clang++-15 -O0 rc=0",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "hang building cppfront; issue stack has LoopRotatePass::run, MemorySSAUpdater, IDFCalculatorBase::calculate",
+    "stack_evidence_source": "Issue-attested stack; local sample matches."
   },
   "files": {
     "predict.sh": "5b7c5e7d2f4aaa57d47f48130f06a32e0949f829bc38d490f9bed8f89f5dfb60",

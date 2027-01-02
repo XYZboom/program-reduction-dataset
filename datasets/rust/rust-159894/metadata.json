@@ -3,7 +3,7 @@
   "compiler": "rust",
   "bug_id": "159894",
   "language": "rust",
-  "defect_class": "compiler-ice",
+  "defect_class": "compile-crash",
   "image": "program-reduction/toolchain-rustc-compilers:cache-159894",
   "image_id": "sha256:78b8688a53154c3d70b5ec987922db90d277861865b114e67ec7a701ddaf17ed",
   "image_build": {

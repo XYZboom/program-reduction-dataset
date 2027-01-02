@@ -4,7 +4,7 @@
   "bug_id": "151088",
   "language": "rust",
   "source_language": "rust",
-  "defect_class": "hang",
+  "defect_class": "compile-hang",
   "image": "program-reduction/toolchain-rustc-compilers:cache-stack",
   "image_id": "sha256:0d4c86c7f50cd46b32eca2eaa959f2f01ee27c76e8a59bfe0d828827ab96c64a",
   "image_build": {
@@ -4842,7 +4842,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "a5fd58948d34843f13b396b1292c8637c2600beed080231ff9479813e97d542b",
+    "canonical_sha256": "365da505ca3c595eca47cc67a7dc5b2ac775410d20981547da9a48c949f39793",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for rust#151088 (producer-side)",
     "upstream_path": "rust#151088",
@@ -4853,9 +4853,11 @@
       "125": "infrastructure failure: harness or container problem"
     },
     "defect_class": "compile-hang",
-    "observed": "rustc 1.94.1 --release: gdb stack sample hits live lto cgu.* thread with repeated llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite> frames (>=8); rustc 1.99.1 --release finishes",
+    "observed": "rustc 1.94.1 --release live stack sample contains CompareSCEVComplexity (>=2) and LoopGuards rewrite (>=8) with lto cgu thread; rustc 1.99.1 finishes",
     "hang_stack": "gdb stack sampling removes the fixed waits: the oracle keeps one gdb/rustc session and samples the live stack every 1 s until two consecutive samples match the confirmed LoopGuards recursion frames (or a 45 s cap), then runs rustc 1.99.1 as the good control; image has precompiled target caches for both toolchains",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "alarming memory use and non-termination; issue root is LLVM CompareSCEVComplexity (loop-idiom SCEV), fixed in LLVM 22",
+    "stack_evidence_source": "Local stack sample shows both CompareSCEVComplexity and LoopGuards rewrite; predicate now requires CompareSCEVComplexity."
   },
   "files": {
     "predict.sh": "a5fd58948d34843f13b396b1292c8637c2600beed080231ff9479813e97d542b",

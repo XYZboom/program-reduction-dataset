@@ -4,7 +4,7 @@
   "bug_id": "13555",
   "language": "kotlin",
   "source_language": "kotlin",
-  "defect_class": "compiler-ice",
+  "defect_class": "compile-crash",
   "image": "program-reduction/kotlin-13555:latest",
   "image_id": "sha256:4a62129ba9fc5e222c5811209e73b35583513a5a30a4611e3ee3fcc31940aed8",
   "image_build": {

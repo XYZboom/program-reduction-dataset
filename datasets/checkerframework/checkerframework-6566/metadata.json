@@ -4,7 +4,7 @@
   "bug_id": "6566",
   "language": "java",
   "source_language": "java",
-  "defect_class": "hang",
+  "defect_class": "compile-performance",
   "image": "program-reduction/toolchain-jvm-compilers:latest",
   "image_id": "sha256:a4a94097f9bc29ca9f0726305e960ff7d726008ada9d093c075335a4dc8b853e",
   "image_build": {
@@ -293,7 +293,7 @@
   },
   "oracle": {
     "canonical": "predict.sh",
-    "canonical_sha256": "b37e36aa48eaef6e1af62e6d3006ccfb38d760a6c4e46529d8665d73392d8ac9",
+    "canonical_sha256": "03ca43b130d395b069f64c0c336701d5008f4a29f548875212a7dd8ac466fed0",
     "scheduling": "strict",
     "source": "bug-specific strict oracle for cf#6566 (producer-side)",
     "upstream_path": "cf#6566",
@@ -303,10 +303,12 @@
       "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
       "125": "infrastructure failure: harness or container problem"
     },
-    "defect_class": "compile-hang",
+    "defect_class": "compile-performance",
     "observed": "CF 3.43.0 RLC with -Ainfer=ajava exceeds a 45 s timeout on the original 86-file NJR PD321 project (77,156 cl100k tokens); CF 4.5.0 completes in ~24 s (rc 0) and emits classes.",
     "hang_stack": "",
-    "variants": []
+    "variants": [],
+    "issue_symptom": "slow compile; issue reports exponential obligation-tracking behavior",
+    "stack_evidence_source": "Stack evidence from local reproduction; issue describes exponential complexity, not infinite loop."
   },
   "files": {
     "predict.sh": "b37e36aa48eaef6e1af62e6d3006ccfb38d760a6c4e46529d8665d73392d8ac9",
