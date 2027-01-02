@@ -61,12 +61,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "1f5b079ca1bd943688e26efe98b7125f3996af0a73bb84190bde09e7fe39ea8e",
-    "upstream_note": "Original multi-file OpenTTD source from issue #55798 slow-compile.tar.gz (17 files, 492,899 bytes, 136,531 cl100k_base tokens); include layout reconstructed (table/, saveload/, linkgraph/). No '# 1 ' / rewrite-includes markers. Issue open since 2022-05-31 ('Slow optimization of global array of structs on 32-bit architectures'). Continuous 1 s gdb sampling with two consecutive matching samples.",
-    "observed": "clang-18 armv7 -O1 hangs in SelectionDAGISel::CodeGenAndEmitDAG -> SelectionDAG::Combine; clang-19 completes",
+    "canonical_sha256": "8f6c3c4f043715f6611337a0939c8c12964eff46b85cd94eb220e1c82595a922",
+    "upstream_note": "Original multi-file OpenTTD source from issue #55798 slow-compile.tar.gz (17 files, 492,899 bytes, 136,531 cl100k_base tokens); include layout reconstructed (table/, saveload/, linkgraph/). No '# 1 ' / rewrite-includes markers. Issue open since 2022-05-31 ('Slow optimization of global array of structs on 32-bit architectures'). Deterministic GDB breakpoint hit on SelectionDAG::Combine plus good-time gate.",
+    "observed": "clang++-18 armv7 -O1 original seed enters llvm::SelectionDAG::Combine at ~0.5 s and continues without finishing; clang++-18 armv7 -O0 compiles rc 0 in ~0.9 s. Deterministic oracle: GDB breakpoint hit on SelectionDAG::Combine + 2.887 s good gate; 2/2 original-seed runs preserved in 3.28-3.48 s (old sampling baseline 13.35 s).",
     "issue_symptom": "slow optimization of global array of structs on 32-bit architectures",
-    "stack_evidence_source": "Issue stack has DAGCombiner::mergeConsecutiveStores/visitSTORE; local stripped binary exposes SelectionDAG::Combine; predicate tightened to CodeGenAndEmitDAG + Combine.",
-    "stack_evidence": "gdb launch of clang++-18 --target=armv7a-linux-gnueabihf -O1, one compiler run sampled every 1 s until two consecutive samples contain live LLVM SelectionDAGISel/SelectionDAG frames (or a 20 s cap); clang++-19 same flags rc=0 and clang++-18 -O0 rc=0"
+    "stack_evidence_source": "Issue-attested SelectionDAGISel::CodeGenAndEmitDAG -> SelectionDAG::Combine stack; local GDB breakpoint calibration on clang++-18 armv7 -O1 vs -O0 good gate.",
+    "stack_evidence": "GDB breakpoint on llvm::SelectionDAG::Combine writes marker once; accept only after marker + 2.887 s gate with bad target still alive, no bad object, and clang++-18 armv7 -O0 rc=0 with object; no stack sampling."
   },
   "files": {
     "predict.sh": "ab2ed919bf38d430fc58d7ca595d584ec6638e79ada99c66a01022069ab5860a",

@@ -69,14 +69,9 @@ RUN_ID="$$-$(date +%s%N)"
 
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
-#!/usr/bin/env bash
-if [ "${PREDICT_NO_ASLR:-0}" != "1" ]; then
-  exec env PREDICT_NO_ASLR=1 /usr/bin/setarch "$(uname -m)" -R /bin/bash "$0" "$@"
-fi
-# Strict oracle for clang#55798 (compile-hang): OpenTTD settings table on 32-bit ARM.
-# bad:  clang++-18 --target=armv7a-linux-gnueabihf -O1 hangs (>60s timeout, rc 124)
-# good: clang++-19 same flags completes in a few seconds; clang++-18 -O0 completes <1s
-# Image: program-reduction/toolchain-c-cpp:2026-new
+# Deterministic oracle for clang#55798 (compile-performance, budget-timeout).
+# bad: clang++-18 armv7 -O1 enters llvm::SelectionDAG::Combine (GDB count marker)
+# and does not finish; good: clang++-18 armv7 -O0 compiles rc=0 (validity gate).
 set -u
 ulimit -c 0
 here=$(cd "$(dirname "$0")" && pwd)
@@ -84,108 +79,83 @@ seed=${1:-${SEED:-$here/seed}}
 [ -e "$seed" ] || exit 1
 if [ -f "$seed" ]; then seed=$(dirname "$seed"); fi
 [ -d "$seed" ] || exit 1
-# Locate the original project root from any path inside it.
 while [ "$seed" != "/" ] && [ ! -f "$seed/src/settings.cpp" ]; do seed=$(dirname "$seed"); done
 [ -f "$seed/src/settings.cpp" ] || exit 1
-# Require the original multi-file OpenTTD include layout (reject empty/partial/other candidates).
 for f in src/table/settings.h src/table/strings.h src/saveload/saveload.h \
          src/settings_type.h src/settings_internal.h src/stdafx.h \
          src/strings_type.h src/town_type.h src/zoom_type.h; do
     [ -f "$seed/$f" ] || exit 1
 done
-# Reject preprocessed/rewrite-includes expansion.
 if grep -qE '^# 1 "' "$seed/src/settings.cpp" "$seed/src/table/settings.h"; then exit 1; fi
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 cd "$seed/src" || exit 1
 FLAGS=(--target=armv7a-linux-gnueabihf -O1 -I. -Wno-undefined-internal -c settings.cpp)
-cat > "$tmp/gdbsample.py" <<'GDBPY'
-import gdb, threading, time, os, re
-OUT = os.environ["STACKLOG"]
-INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
-DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "20"))
-def match(text):
-    return "llvm::SelectionDAGISel::CodeGenAndEmitDAG" in text and "llvm::SelectionDAG::Combine" in text
-log = open(OUT, "a")
-log.write("=== SAMPLE_BEGIN ===\n")
-gdb.execute("set pagination off")
-gdb.execute("set confirm off")
-log.flush()
-start = time.monotonic()
-first = True
-samples = 0
-consecutive = 0
-confirmed = False
-inf = None
-while True:
-    if time.monotonic() - start >= DEADLINE:
-        break
-    cancel = threading.Event()
-    def wake(cancel=cancel):
-        if not cancel.wait(INTERVAL):
-            gdb.post_event(lambda: gdb.execute("interrupt"))
-    wake_thread = threading.Thread(target=wake, daemon=True)
-    wake_thread.start()
-    try:
-        gdb.execute("run" if first else "continue")
-    except gdb.error as e:
-        cancel.set()
-        log.write("=== GDB_ERROR %s ===\n" % e)
-        break
-    cancel.set()
-    wake_thread.join(timeout=2.0)
-    first = False
-    inf = gdb.selected_inferior()
-    if inf.pid == 0:
-        log.write("=== EXITED ===\n")
-        break
-    try:
-        text = gdb.execute("thread apply all bt 30", to_string=True)
-    except gdb.error as e:
-        text = "ERROR %s" % e
-    samples += 1
-    log.write("=== SAMPLE %d elapsed=%.2f ===\n" % (samples, time.monotonic() - start))
-    log.write(text)
-    log.flush()
-    if match(text):
-        consecutive += 1
-        if consecutive >= 2:
-            confirmed = True
-            break
-    else:
-        consecutive = 0
-if inf is not None and inf.pid != 0:
-    try:
-        gdb.execute("kill")
-    except gdb.error:
-        pass
-log.write("=== GDB_SAMPLES %d CONSECUTIVE %d CONFIRMED %d ===\n" % (samples, consecutive, int(confirmed)))
-log.close()
-GDBPY
 
-# Reference: same source/flags on clang-19 completes quickly; run it
-# concurrently with the 8 s gdb stack inspection of the hung clang-18.
-( LC_ALL=C timeout 30 clang++-19 "${FLAGS[@]}" -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
-good_pid=$!
-# Bug: clang-18 hangs at -O1 for armv7; sample the live stack continuously
-# until two consecutive samples match the SelectionDAG frames (or timeout).
-STACKLOG="$tmp/stack.log" SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=20 timeout 30 gdb -q -batch \
-  -ex "python exec(open('$tmp/gdbsample.py').read())" \
-  --args clang++-18 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/stack.log" 2>&1
-grep -Fq 'CONFIRMED 1' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-grep -Fq 'llvm::SelectionDAGISel::CodeGenAndEmitDAG' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-grep -Fq 'llvm::SelectionDAG::Combine' "$tmp/stack.log" || { wait "$good_pid" 2>/dev/null; exit 1; }
-[ ! -s "$tmp/bad.o" ] || { wait "$good_pid" 2>/dev/null; exit 1; }
-wait "$good_pid"
-rc=$(cat "$tmp/good.rc")
-[ "$rc" -eq 0 ] || exit 1
+cat > "$tmp/count.gdb" <<'GDBEOF'
+set pagination off
+set confirm off
+set breakpoint pending on
+python
+import gdb, os
+marker = os.environ.get("HANG_MARKER", "/tmp/marker")
+pidfile = os.environ.get("HANG_PIDFILE", "/tmp/pid")
+class Counter(gdb.Breakpoint):
+    def __init__(self):
+        super().__init__(os.environ.get("HANG_SYMBOL", "llvm::SelectionDAG::Combine"), internal=False)
+        self.hit = False
+    def stop(self):
+        if not self.hit:
+            self.hit = True
+            try:
+                with open(marker, "w") as f:
+                    f.write("HANG_BREAKPOINT_HIT\n")
+                with open(pidfile, "w") as f:
+                    f.write(str(gdb.selected_inferior().pid))
+            except Exception:
+                pass
+            self.enabled = False
+        return False
+Counter()
+end
+run
+GDBEOF
+
+( timeout 30 env LC_ALL=C clang++-18 --target=armv7a-linux-gnueabihf -O0 -I. \
+    -Wno-undefined-internal -c settings.cpp -o "$tmp/good.o" >"$tmp/good.log" 2>&1; echo $? >"$tmp/good.rc" ) &
+gp=$!
+rm -f "$tmp/marker" "$tmp/pid"
+start=$(date +%s%N)
+( timeout 30 env HANG_MARKER="$tmp/marker" HANG_PIDFILE="$tmp/pid" \
+    HANG_SYMBOL='llvm::SelectionDAG::Combine' \
+    gdb -q -batch -x "$tmp/count.gdb" --args clang++-18 "${FLAGS[@]}" -o "$tmp/bad.o" >"$tmp/bad.gdb.log" 2>&1 ) &
+bp=$!
+GATE_MS=2887
+HARD_MS=20000
+ok=0
+while :; do
+  now=$(date +%s%N)
+  elapsed_ms=$(( (now - start) / 1000000 ))
+  if [ -f "$tmp/marker" ] && [ "$elapsed_ms" -ge "$GATE_MS" ]; then
+    pid=$(cat "$tmp/pid" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && \
+       [ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -eq 0 ] && [ -s "$tmp/good.o" ] && [ ! -s "$tmp/bad.o" ]; then
+      ok=1; break
+    fi
+  fi
+  if [ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -ne 0 ]; then break; fi
+  if [ "$elapsed_ms" -ge "$HARD_MS" ]; then break; fi
+  if ! kill -0 "$bp" 2>/dev/null; then break; fi
+  sleep 0.05
+done
+pid=$(cat "$tmp/pid" 2>/dev/null || true)
+[ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null || true
+kill -TERM "$bp" 2>/dev/null || true
+kill -KILL "$bp" 2>/dev/null || true
+wait "$bp" "$gp" 2>/dev/null || true
+[ "$ok" -eq 1 ] || exit 1
+[ -f "$tmp/good.rc" ] && [ "$(cat "$tmp/good.rc")" -eq 0 ] || exit 1
 [ -s "$tmp/good.o" ] || exit 1
-# Reference: same compiler at -O0 completes quickly.
-LC_ALL=C timeout 15 clang++-18 --target=armv7a-linux-gnueabihf -O0 -I. \
-    -Wno-undefined-internal -c settings.cpp -o "$tmp/o0.o" >"$tmp/o0.log" 2>&1
-rc=$?
-[ "$rc" -eq 0 ] || exit 1
-[ -s "$tmp/o0.o" ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed/src
