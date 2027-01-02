@@ -18,40 +18,20 @@
     "path": "cf#691",
     "notes": "bug report https://github.com/typetools/checker-framework/issues/691; reproducer extracted from the report, verified with Checker Framework 1.9.13 (bad, JDK 8) / Checker Framework 4.5.0 (good, JDK 17 --release 8)"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
       "input/seed.java"
     ],
-    "sha256": {
-      "input/seed.java": "67861356770ba4b91de48db9175048ad39b328d128fd9b1c163afc8052cdb87d"
-    },
     "note": "the bug-triggering reproducer from the bug report",
     "reduction_targets": [
       "input/seed.java"
     ],
     "source_dependency_files": []
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "ff48ebc5649e3463c60c9098ae4c4b7ee16ddad26864b35446d1acf317624685",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for cf#691 (producer-side)",
-    "upstream_path": "cf#691",
     "upstream_note": "Issue: Format Checker: must implement GLB. Oracle derives package/public class name generically from candidate, runs bad CF with formatter checker and asserts the exact NPE stack method; good CF 4.5.0 must compile with -source 8 -target 8. No hardcoded candidate source names/lines.",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "compile-crash",
-    "observed": "CF 1.9.13 formatter checker aborts with 'unexpected Throwable (NullPointerException)' in org.checkerframework.checker.formatter.FormatterTreeUtil.formatAnnotationToCategories(FormatterTreeUtil.java:394); CF 4.5.0 -processor formatter -source 8 -target 8 compiles cleanly (rc 0).",
-    "hang_stack": "",
-    "variants": []
+    "observed": "CF 1.9.13 formatter checker aborts with 'unexpected Throwable (NullPointerException)' in org.checkerframework.checker.formatter.FormatterTreeUtil.formatAnnotationToCategories(FormatterTreeUtil.java:394); CF 4.5.0 -processor formatter -source 8 -target 8 compiles cleanly (rc 0)."
   },
   "files": {
     "predict.sh": "ff48ebc5649e3463c60c9098ae4c4b7ee16ddad26864b35446d1acf317624685",

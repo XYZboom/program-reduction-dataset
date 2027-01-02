@@ -18,40 +18,20 @@
     "path": "ecj#177",
     "notes": "bug report https://github.com/eclipse-jdt/eclipse.jdt.core/issues/177; reproducer extracted from the report, verified with 3.26.0"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
       "input/seed.java"
     ],
-    "sha256": {
-      "input/seed.java": "adf322896a9a43bb2828ad7dea370b463c78f49b6527103256c991578f3d9978"
-    },
     "note": "the bug-triggering reproducer from the bug report",
     "reduction_targets": [
       "input/seed.java"
     ],
     "source_dependency_files": []
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "e1979c760bcc26bbdaf8874e7d80ca438162fa663bfb691f7edda3374ac41136",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for ecj#177 (producer-side)",
-    "upstream_path": "ecj#177",
     "upstream_note": "Original attachment GenericProject.zip member GenericProject/src/bug/eclipse/model/entity/CardPaymentMeansBase.java; 8515 tokens (cl100k_base). Meets >5000-token original-reproducer gate.",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "compile-hang",
     "observed": "ECJ 3.26.0 does not finish in 15s (exit 124); jstack shows 56 recursive frames ParameterizedTypeBinding.isProperType(1017)/TypeVariableBinding.isProperType(629); ECJ 3.36.0 finishes quickly (exit 255 unresolved-symbol errors)",
-    "hang_stack": "",
-    "variants": [],
     "issue_symptom": "infinite loop with lots of generics; issue stack is isProperType recursion",
     "stack_evidence_source": "Issue-attested stack; local sample matches."
   },

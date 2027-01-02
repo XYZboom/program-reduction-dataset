@@ -1,7 +1,7 @@
 {
   "entry_id": "rust-159116",
   "compiler": "rust",
-  "bug_id": "9",
+  "bug_id": "159116",
   "language": "rust",
   "source_language": "rust",
   "defect_class": "exec-crash",
@@ -18,11 +18,8 @@
     "path": "replace9/rust#159116-embed-collections-exec-crash",
     "notes": "bug report https://github.com/rust-lang/rust/issues/159116; reproducer extracted from the report, verified with rustc nightly-2026-07-11 (bad); rustc 1.99.1 (good)"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
-      "input/seed/btree/src/lib.rs",
       "input/seed/Cargo.lock",
       "input/seed/Cargo.toml",
       "input/seed/avl/Cargo.toml",
@@ -58,6 +55,7 @@
       "input/seed/btree/src/btree/tests/leaf_delete.rs",
       "input/seed/btree/src/btree/tests/mod.rs",
       "input/seed/btree/src/btree/tests/split.rs",
+      "input/seed/btree/src/lib.rs",
       "input/seed/btree/src/various_map.rs",
       "input/seed/constvec/Cargo.toml",
       "input/seed/constvec/src/lib.rs",
@@ -73,53 +71,6 @@
       "input/seed/test-common/Cargo.toml",
       "input/seed/test-common/src/lib.rs"
     ],
-    "sha256": {
-      "input/seed/Cargo.lock": "7426388409056206ff5901ae8649988881e97d2c48e88b81d2114b78db8f0e64",
-      "input/seed/Cargo.toml": "11822a713a74855f64186ec1fa583cf6c3696e86b98a7feb4d79e402fc03f7bb",
-      "input/seed/avl/Cargo.toml": "e85e1d4e0b8430da5cf5f151aecfcd5dfc5e67ee86a67b821ad5303f98539a46",
-      "input/seed/avl/src/iter.rs": "fba88fa3a0b1bb5670017cebcfbe87536cf1b1c901cf2cd1bd0b1f8efa00c709",
-      "input/seed/avl/src/lib.rs": "f2c520513a0d14c9e4c725bf26c1a7c890196de6ed154bfd3a9c3b3d0dc01c61",
-      "input/seed/avl/src/tests/basic.rs": "ba6ad48d51e64a1d11eef18802dbf36ee9a8d06bc2292ca9fe7e4d381379ba35",
-      "input/seed/avl/src/tests/iter.rs": "0c0cd5b45f50669ab5d0a20a60184620acf4b1672c219eac8e4569b001f1a401",
-      "input/seed/avl/src/tests/mod.rs": "d72701207083b1baf0441a3ed3ddd53f36eb0e80d61b59eb09fcd35d98425d2d",
-      "input/seed/avl/src/tests/range_tree.rs": "57aea7f9e9e3f857a6e86b3090b5e9a143b2fc9f4b09907b0d73457e732c42fc",
-      "input/seed/btree/Cargo.toml": "93584fc2109473adfe4ec8848781c904b5037889e2693b249d521d3bb4fa7546",
-      "input/seed/btree/src/btree/cursor.rs": "2c2bc6239956298789c41d2d22a5135b397726eb76c63b289ec93bf716f253ba",
-      "input/seed/btree/src/btree/entry.rs": "b7346b3aa8910a5dc8a5512b602f5c37110e8e930ff583cc5472825aa7a9f2fb",
-      "input/seed/btree/src/btree/helper.rs": "284322701655b50a08d286cdd0eebda5804ac4c7287a11d237bfd1f5fe6e3bef",
-      "input/seed/btree/src/btree/inter.rs": "fb00d79ae64926b6af7d357ab87b3d9d9dbe4ba5329c203eed4cf5b6f48405bc",
-      "input/seed/btree/src/btree/iter.rs": "fbec137d8031c697d3d73c6c54490d08ff5dcda541d7ef79cea47416e8489c39",
-      "input/seed/btree/src/btree/leaf.rs": "7ca52c78922d8016fd89594468646e4c9d189ae5c7fe92b3684761d0b9a5cc46",
-      "input/seed/btree/src/btree/mod.rs": "a484d62cb7c3e0abb366f3a4e7c7e54a023eb11663f0884538de63ba9701415c",
-      "input/seed/btree/src/btree/node.rs": "e661dbabb7ba0128de4e2f001d1cf32e7743c03365d20a4e26580fb1e290ff8d",
-      "input/seed/btree/src/btree/tests/api.rs": "92de1e01b5074b9046128b7744c28ec1b539e8a1d9fe3b5e84c38f9d08b7cfb4",
-      "input/seed/btree/src/btree/tests/delete.rs": "5692f9a026514f92c706e8ae501bb6b06b05de22b966f584390d4d1c1351e3b8",
-      "input/seed/btree/src/btree/tests/entry_move.rs": "0dfa865cf6be9d3787f384bd0c89c27adcec132d3350ce57b9e3b8478e3c19fa",
-      "input/seed/btree/src/btree/tests/inter.rs": "c90fa07fdac173b66c7e07ec81df83e9456f9dc34b4c39e6ba7fb86c0fb3e645",
-      "input/seed/btree/src/btree/tests/inter_borrow.rs": "c62df3283cb0ba20c2c5e22694c72d1f99a04017cb5d872625efd00810e35474",
-      "input/seed/btree/src/btree/tests/inter_underflow.rs": "63c69b3ab93fc788c57d5d1a39931a19cbec9c9e2ff35e5667fc5fa1b65f8326",
-      "input/seed/btree/src/btree/tests/iter.rs": "f7d4960d0e07599f4d4f8956811b68ce4aea953ca05db2c33ce64fd1b4247fd4",
-      "input/seed/btree/src/btree/tests/leaf.rs": "ab5748bc78b4fc24814173749bca8e7df8403937c9ef5adc28c3e8dfa8f9f9df",
-      "input/seed/btree/src/btree/tests/leaf_borrow.rs": "38b09949e7d7ceae806f8decf86f7dc3b87854234408e187d7720107aa51bb5c",
-      "input/seed/btree/src/btree/tests/leaf_delete.rs": "05bd39d3322f8dd37ea48162e01b5342d7db8812409f22403a08f500a2d3559e",
-      "input/seed/btree/src/btree/tests/mod.rs": "a2088b50b6f75fc0372980f8709b33942ddaa2fbca3e321b0002e2ed50a69d87",
-      "input/seed/btree/src/btree/tests/split.rs": "e170e81b4a2a5d992f4dccf0ed09c41745715bb0d4da6a6bf84813f5a5128226",
-      "input/seed/btree/src/lib.rs": "08a2fbb279b529701dbde0d1e6a65e7ee277614276be99b16a3a9b6953512cf4",
-      "input/seed/btree/src/various_map.rs": "7a03e2de6dd22637c3d1eb8fbc4e107276cc713f4461764ea08cdcc7488bbd63",
-      "input/seed/constvec/Cargo.toml": "fad54dd9ebc0a87e45653b4eb70d44bf9a48c97689c33c0cb446bd307e334e56",
-      "input/seed/constvec/src/lib.rs": "5b20cda86e1e6940ba7f3c8fc9cb1da3ba7d1be42fbf030b23c8ab60e574b259",
-      "input/seed/dlist/Cargo.toml": "f36fcdbca06dc038106de3d286321b42244f3e7335f4be31f982d23812ea97b9",
-      "input/seed/dlist/src/lib.rs": "642e800a264af9380b3e57562cb770045e6536fe4bef96013b711bc7c5434d21",
-      "input/seed/seglist/Cargo.toml": "501c2ac0362ff039218ab22043dc2558b3e058a0b77a7d3cd3a8ebd07b92af12",
-      "input/seed/seglist/src/lib.rs": "d97c26d23d26a8e15f2c219e4cee385cfa7adfb1f74e9aa7c05b0968077b0df1",
-      "input/seed/seglist/src/seglist.rs": "3c168222c051eeedee8cadabd6044878e25eda68b59dfb18b62174c7ba4f2d16",
-      "input/seed/seglist/src/various.rs": "9934ffb79965f724c0381d9f3798660ef42764eb6d41afec03d14af39c045232",
-      "input/seed/slist/Cargo.toml": "2e6f36ca1996aa482abcabb0582a4b2e48788fa1940ca57f1d75c1dfda6e80fe",
-      "input/seed/slist/src/lib.rs": "b96cf3f5f6d66445dc31b1a138d9df806ec71ffc5c571e50a87f78dae2068a3c",
-      "input/seed/src/lib.rs": "c3917af2a27c94b502d75066f5b41c830de7f95142fc10ad364f3ace2b72fd80",
-      "input/seed/test-common/Cargo.toml": "0fd6020ffc51704d76d02dbb69825f38d40e83ce91ff848d7e2117dacd19940c",
-      "input/seed/test-common/src/lib.rs": "01f22ff3d57c1485688575b32cb83c14156e7fa704c69ef29631b1be98ca79d4"
-    },
     "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/avl/src/iter.rs",
@@ -176,25 +127,10 @@
       "input/seed/test-common/Cargo.toml"
     ]
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "52782ac6bfbe070e47ce7b0ee33040b04061f184fd893b67b3aab430e46cf365",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for replace9/rust#159116-embed-collections-exec-crash (producer-side)",
-    "upstream_path": "replace9/rust#159116-embed-collections-exec-crash",
     "upstream_note": "Original GitHub project NaturalIO/embed-collections-rs branch btree_debug at commit c53f626505d5da8992bf926a04a22c11824dc18e. Upstream memory-corruption regression with nightly-2026-07-10. Branch has unrelated assertion failures on both toolchains; strict oracle targets entry_move::test_alter_key_after_move_update_sep_height_2, requiring actual SIGSEGV on bad and a clean passing run on good. Oracle uses precompiled cargo release target caches for both toolchains in the image.",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "exec-crash",
-    "observed": "nightly-2026-07-11 release embed-btree tests: process aborts with signal 11 SIGSEGV; 1.99.1 release: tests complete (138 passed, 45 failed) with no signal/crash",
-    "hang_stack": "",
-    "variants": []
+    "observed": "nightly-2026-07-11 release embed-btree tests: process aborts with signal 11 SIGSEGV; 1.99.1 release: tests complete (138 passed, 45 failed) with no signal/crash. Stability check 2027-01-02: 3/3 repeated seed oracle runs returned preserved (exit 0), with bad nightly-2026-07-11 aborting by SIGSEGV and good 1.99.1 completing without signal."
   },
   "files": {
     "predict.sh": "52782ac6bfbe070e47ce7b0ee33040b04061f184fd893b67b3aab430e46cf365",

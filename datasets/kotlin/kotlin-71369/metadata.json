@@ -16,43 +16,24 @@
     "path": "KT-71369",
     "notes": "bug report https://youtrack.jetbrains.com/issue/KT-71369; reproducer extracted from the report, verified with 2.0.21"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
       "input/seed.kt"
     ],
-    "sha256": {
-      "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
-    },
     "note": "the bug-triggering reproducer from the bug report",
     "reduction_targets": [
       "input/seed.kt"
     ],
     "source_dependency_files": []
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "617303437811ba5f919bdf53291dae47c1d69d6cc5dea55d9f8de632abf38f40",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for KT-71369 (producer-side)",
-    "upstream_path": "KT-71369",
     "upstream_note": "Issue https://youtrack.jetbrains.com/issue/KT-71369 (StackOverflowError in FirKotlinScopeProvider). Seed is exact original code block from an issue comment (75,378 bytes, 17426 tokens). Oracle requires bad 2.0.21 exit!=0 with exception: java.lang.StackOverflowError and FirKotlinScopeProvider in the stack, and good 2.5.0 must finish without StackOverflowError/FirKotlinScopeProvider/Backend Internal error.",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "compile-crash",
-    "observed": "2.0.21 crashes with exception: java.lang.StackOverflowError in FirKotlinScopeProvider/FirDeclaredMemberScopeProvider while building member scopes for the large nested-lambda file",
-    "hang_stack": "",
-    "variants": []
+    "observed": "2.0.21 crashes with exception: java.lang.StackOverflowError in FirKotlinScopeProvider/FirDeclaredMemberScopeProvider while building member scopes for the large nested-lambda file"
   },
   "files": {
     "predict.sh": "617303437811ba5f919bdf53291dae47c1d69d6cc5dea55d9f8de632abf38f40",
     "input/seed.kt": "729a020150cdff5d7dc14cf52b754a659086ea434085efbe279499ebc4dffc6e"
-  }
+  },
+  "source_language": "kotlin"
 }

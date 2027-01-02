@@ -70,25 +70,23 @@ canonical entry directory; they have no seed, oracle or metadata of their own.
 
 Every entry carries the **oracle of that bug**. It is derived from the upstream
 oracle of that bug (for Perses benchmark entries, `benchmark/<bug-id>/r.sh`);
-independent compile stages are **scheduled concurrently**. Where the bug has an
-observable compiler diagnostic, the oracle additionally requires a
-**bug-specific diagnostic signature** (literal diagnostic substrings, recorded
-in `metadata.json` under `oracle.defect_signature`). Where the defect has no
-diagnostic text, a few entries instead enforce **bug-specific control checks**
-(compiler configurations under which a candidate of *another* bug is already
-wrong; recorded under `oracle.control_checks`). The exit-code meaning is:
+independent compile stages are **scheduled concurrently**. The bug-specific
+acceptance checks are embedded in each entry's `predict.sh`; `metadata.json`
+records the oracle's `canonical_sha256` and an `observed` description of the
+expected bad/good behavior. Where a hang or compile-time issue has fixed stack
+evidence, it is recorded under `oracle.stack_evidence` (with
+`oracle.stack_evidence_source` and `oracle.issue_symptom`). The exit-code
+meaning is:
 
 | oracle exit | meaning |
 |---|---|
 | 0 | the candidate still reproduces the defect (interesting) |
 | 1 | the candidate does not reproduce the defect (rejected) |
 
-`metadata.json` records the sha256 of the upstream script
-(`oracle.upstream_sha256`), the scheduling of the oracle
-(`oracle.scheduling`) and, when present, the diagnostic signature
-(`oracle.defect_signature`) or the control checks
-(`oracle.control_checks`). The upstream script is kept as provenance; an
-entry's oracle may add checks beyond the upstream script.
+`metadata.json` records the sha256 of the entry oracle (`oracle.canonical_sha256`)
+and its observed behavior (`oracle.observed`); optional stack evidence is recorded
+as `oracle.stack_evidence`. The upstream note is kept as provenance under
+`oracle.upstream_note`; an entry's oracle may add checks beyond the upstream script.
 
 For the **CLF-IR entries** (`kotlin`, `groovy`, `scala3`, `javac`) the oracle is
 not the upstream `r.sh`: the candidate is a CLF IR program (JSON), which the

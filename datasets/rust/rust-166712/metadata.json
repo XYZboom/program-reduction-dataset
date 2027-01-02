@@ -1,7 +1,7 @@
 {
   "entry_id": "rust-166712",
   "compiler": "rust",
-  "bug_id": "9",
+  "bug_id": "166712",
   "language": "rust",
   "source_language": "rust",
   "defect_class": "exec-crash",
@@ -18,11 +18,8 @@
     "path": "replace9/rust#166712-justybase-spreadsheet-exec-crash",
     "notes": "bug report https://github.com/rust-lang/rust/issues/166712; reproducer extracted from the report, verified with rustc nightly-2026-11-25 (bad); rustc 1.99.1 (good)"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
-      "input/seed/src/lib.rs",
       "input/seed/Cargo.lock",
       "input/seed/Cargo.toml",
       "input/seed/src/atomic_file.rs",
@@ -31,6 +28,7 @@
       "input/seed/src/big_buffer.rs",
       "input/seed/src/error.rs",
       "input/seed/src/formats.rs",
+      "input/seed/src/lib.rs",
       "input/seed/src/reader_factory.rs",
       "input/seed/src/streaming_state.rs",
       "input/seed/src/writer_helpers.rs",
@@ -44,29 +42,6 @@
       "input/seed/src/xml_utils.rs",
       "input/seed/src/zip_store.rs"
     ],
-    "sha256": {
-      "input/seed/Cargo.lock": "b2fb9fa3a1d27850e1cb8a29a77f96eb77043569bdc342e9c6a34ac080f0ced7",
-      "input/seed/Cargo.toml": "96e62eead3b7783db06e4de81e464adfbed8db8f601014bcc91b66bb4e249f59",
-      "input/seed/src/atomic_file.rs": "89ab967b011f11ff986f63060dbe0f679391c760e3370a701f118e45a646c424",
-      "input/seed/src/biff12.rs": "55c0c2636dda7e2081d6505c242a5bfcfb8f26ac7dfaa76b95003f608caddfc2",
-      "input/seed/src/biff_reader.rs": "e539ff8a5c0dfca37559e324c0c8b80505b46b53fa56b78ed6178ee7bb3de929",
-      "input/seed/src/big_buffer.rs": "431d65006fc91672b491e0f173ab941a9dd18924eb428e34e4f2ff6411ab373d",
-      "input/seed/src/error.rs": "14fc7891343acbaf43621580a77d593c66d1a29b591eb6453898dcc66d10f3e1",
-      "input/seed/src/formats.rs": "547593d783ce79c6b630081c003034da65204fa290e751ac4db4ce715cc81d7b",
-      "input/seed/src/lib.rs": "dbdc41f6f7d67642003feeb985fdd2950318ee3ad57656c975ed6604c45d7d7a",
-      "input/seed/src/reader_factory.rs": "2e8123b6835da001aa560774b31ee8b904e66e7f2183da5b2bd41b1ac3aae4d0",
-      "input/seed/src/streaming_state.rs": "1b69761b4dd11dd0758e5c5b9703171ec564a21872dd86d6271401d818a84b77",
-      "input/seed/src/writer_helpers.rs": "60236a59898e13b2909b875c1647cb7fa6ac4e4486f4a9c38938ec0072f1d54d",
-      "input/seed/src/xlsb_reader.rs": "e6b66b46d4f8bd8539df28b1afc0513ba89b94937ecb3c739478f2dcecdeeb5c",
-      "input/seed/src/xlsb_templates.rs": "9491e95916bd54b787832e3c123dd47881de8e2f3ba25c0860381ee633fed422",
-      "input/seed/src/xlsb_updater.rs": "39d0505344ab946fa3b2a1f9073b0c5db42afb939986675150f082c4389d5168",
-      "input/seed/src/xlsb_writer.rs": "74523e3c4a3712be3eca83616afe4ad83892c7c5192a6db0745fa4ab8ca9bf02",
-      "input/seed/src/xlsx_reader.rs": "06954ec244947eec5b7153526ede78f677a94843ee6c49249a90ea01b31859e8",
-      "input/seed/src/xlsx_updater.rs": "b996511bf6bafc8ec5834c2e6a946c05153f8978bc453dbe025be07ba0a0aa80",
-      "input/seed/src/xlsx_writer.rs": "dfef21a1e291a99231adfcaaa8f802bcb0e03530c9f39b8474b0d33308812623",
-      "input/seed/src/xml_utils.rs": "80fd52bb7f69dddbb062bc85a105d163cc3e93e65adda33b3e34430439661b74",
-      "input/seed/src/zip_store.rs": "67adf5e3cf2e7bb2ef61a4ba9b4f2ec91baf64159e20524d92798fd7ee95f8ea"
-    },
     "note": "the multi-file bug-triggering reproducer project from the bug report; input.reduction_targets lists all source files subject to reduction (single-target or joint source targets, with no primary field); input.source_dependency_files lists dependency/support files required by the oracle",
     "reduction_targets": [
       "input/seed/src/atomic_file.rs",
@@ -94,25 +69,10 @@
       "input/seed/Cargo.toml"
     ]
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "913b1729222f435447f93fadaeea57cf9af7a53eea47b3eae8c33635140b55db",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for replace9/rust#166712-justybase-spreadsheet-exec-crash (producer-side)",
-    "upstream_path": "replace9/rust#166712-justybase-spreadsheet-exec-crash",
     "upstream_note": "Original published crate justybase-spreadsheet 0.1.3 from crates.io (unmodified). 22 .rs files, 409047 code bytes, 103071 cl100k_base tokens. Upstream 1.101 beta crater release regression reg/justybase-spreadsheet-0.1.3. Oracle runs only the crashing lib test in a temporary copy of the candidate and strips unused [dev-dependencies] sections so release compilation does not build unrelated test-only crates; this cuts the check from ~240s to ~60s. Oracle runs only the crashing lib test and uses precompiled cargo release target caches for both toolchains in the image.",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "exec-crash",
-    "observed": "nightly-2026-11-25 --release: targeted test thread 'xlsb_updater::tests::stream_replace_then_save_streaming' has overflowed its stack / fatal runtime error: stack overflow, aborting (SIGABRT); 1.99.1 --release: targeted test passes (1 passed; 0 failed)",
-    "hang_stack": "",
-    "variants": []
+    "observed": "nightly-2026-11-25 --release: targeted test thread 'xlsb_updater::tests::stream_replace_then_save_streaming' has overflowed its stack / fatal runtime error: stack overflow, aborting (SIGABRT); 1.99.1 --release: targeted test passes (1 passed; 0 failed)"
   },
   "files": {
     "predict.sh": "913b1729222f435447f93fadaeea57cf9af7a53eea47b3eae8c33635140b55db",

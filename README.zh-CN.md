@@ -65,10 +65,9 @@ datasets/
 
 每个条目都内嵌了**该 bug 的 oracle**：它以上游该 bug 的 oracle 为基础
 （Perses benchmark 条目即 `benchmark/<bug-id>/r.sh`），把其中**互相独立的编译阶段改成并发调度**。
-对于有可观察编译器诊断的 bug，oracle 还会额外要求 **bug 专属的诊断签名**
-（字面诊断子串，记录在 `metadata.json` 的 `oracle.defect_signature` 中）。
-对没有诊断文本的缺陷，少数条目改为强制 **bug 专属的控制检查**
-（候选在若干编译器配置下仍须与参考输出一致；记录在 `oracle.control_checks` 中）。
+bug 专属的判定检查内嵌在每个条目的 `predict.sh` 中；`metadata.json` 记录 oracle 的
+`canonical_sha256` 和 bad/good 行为的 `observed` 描述。对于有固定栈证据的 hang 或编译时间问题，
+证据记录在 `oracle.stack_evidence`（并附 `oracle.stack_evidence_source`、`oracle.issue_symptom`）。
 退出码含义：
 
 | oracle 退出码 | 含义 |
@@ -76,10 +75,9 @@ datasets/
 | 0 | 候选仍然复现缺陷（interesting） |
 | 1 | 候选不再复现缺陷（rejected） |
 
-`metadata.json` 记有上游脚本的 sha256（`oracle.upstream_sha256`）、oracle 的调度方式
-（`oracle.scheduling`）以及存在时的诊断签名（`oracle.defect_signature`）或控制检查
-（`oracle.control_checks`）。上游脚本作为
-出处保留；条目 oracle 可能在上游脚本之外追加检查。
+`metadata.json` 记有该条目 oracle 的 sha256（`oracle.canonical_sha256`）和观察到的
+bad/good 行为（`oracle.observed`）；可选的栈证据记录在 `oracle.stack_evidence` 中。
+上游说明作为出处保留在 `oracle.upstream_note` 中；条目 oracle 可能在上游脚本之外追加检查。
 
 对 **CLF-IR 条目**（`kotlin`、`groovy`、`scala3`、`javac`），oracle 不是上游
 `r.sh`：候选是 CLF IR 程序（JSON），oracle 用钉死的 CLF v0.2.0 IR 打印器把它

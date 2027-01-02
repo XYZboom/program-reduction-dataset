@@ -18,40 +18,20 @@
     "path": "cf#689",
     "notes": "bug report https://github.com/typetools/checker-framework/issues/689; reproducer extracted from the report, verified with Checker Framework 1.9.13 (bad, JDK 8) / Checker Framework 3.12.0 (good, JDK 8)"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
       "input/seed.java"
     ],
-    "sha256": {
-      "input/seed.java": "1fe549b79022d7364e1acb7cce85361858a630906c612d789179a388cde6dcd3"
-    },
     "note": "the bug-triggering reproducer from the bug report",
     "reduction_targets": [
       "input/seed.java"
     ],
     "source_dependency_files": []
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "c66279b9149fcb3519c32de007b4c606a5f13e6e69e802289cce7d05253d8b75",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for cf#689 (producer-side)",
-    "upstream_path": "cf#689",
     "upstream_note": "Issue: Assertion failure in GuiEffectVisitor.visitMethodInvocation(). Oracle derives package/public class name generically from candidate, runs bad CF 1.9.13 and asserts the exact AssertionError stack method; good CF 3.12.0 must compile rc 0. No hardcoded candidate source names/lines.",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "compile-crash",
-    "observed": "CF 1.9.13 guieffect checker aborts with 'unexpected Throwable (AssertionError)' in org.checkerframework.checker.guieffect.GuiEffectVisitor.visitMethodInvocation(GuiEffectVisitor.java:153); CF 3.12.0 -processor guieffect compiles cleanly (rc 0) and emits classes.",
-    "hang_stack": "",
-    "variants": []
+    "observed": "CF 1.9.13 guieffect checker aborts with 'unexpected Throwable (AssertionError)' in org.checkerframework.checker.guieffect.GuiEffectVisitor.visitMethodInvocation(GuiEffectVisitor.java:153); CF 3.12.0 -processor guieffect compiles cleanly (rc 0) and emits classes."
   },
   "files": {
     "predict.sh": "c66279b9149fcb3519c32de007b4c606a5f13e6e69e802289cce7d05253d8b75",

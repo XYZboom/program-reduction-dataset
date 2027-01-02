@@ -18,40 +18,20 @@
     "path": "gcc-pr98753",
     "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=98753; reproducer extracted from the report, verified with g++-13 bad, g++-10 good"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
       "input/seed.cxx"
     ],
-    "sha256": {
-      "input/seed.cxx": "91b13787c108636c89df79dc7b6eaee715acb5956de887548cd1f659d5e606e7"
-    },
     "note": "the bug-triggering reproducer from the bug report",
     "reduction_targets": [
       "input/seed.cxx"
     ],
     "source_dependency_files": []
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "188c44712b4f7b9c5f523f327d3dd992f92ac558b13c8f796fcd589ce6de5d26",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for gcc-pr98753 (producer-side)",
-    "upstream_path": "gcc-pr98753",
     "upstream_note": "Bug 98753 original C++ source attachment test.cxx (42273 bytes, 11664 tokens).",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "diagnostic",
-    "observed": "g++-13 -O2 -Wall -std=c++17 emits false -Wfree-nonheap-object on void operator delete; g++-10 no warning",
-    "hang_stack": "",
-    "variants": []
+    "observed": "g++-13 -O2 -Wall -std=c++17 emits false -Wfree-nonheap-object on void operator delete; g++-10 no warning"
   },
   "files": {
     "predict.sh": "188c44712b4f7b9c5f523f327d3dd992f92ac558b13c8f796fcd589ce6de5d26",

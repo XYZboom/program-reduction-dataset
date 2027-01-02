@@ -18,40 +18,20 @@
     "path": "gcc-pr72845",
     "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=72845; reproducer extracted from the report, verified with g++-7.1.0 (bad), g++-13 reference"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
       "input/seed.cpp"
     ],
-    "sha256": {
-      "input/seed.cpp": "e048348dbe45e590f8cd0c1f740e440e86eb647b9a6598b4a1385b83c84dea26"
-    },
     "note": "the bug-triggering reproducer from the bug report",
     "reduction_targets": [
       "input/seed.cpp"
     ],
     "source_dependency_files": []
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "42f9e03d3fddd1bf6b7452c724c8cb24233881f9e2e473e50e67e819abc03d0b",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for gcc-pr72845 (producer-side)",
-    "upstream_path": "gcc-pr72845",
     "upstream_note": "Bug 72845 attachment variant.cpp (original C++ source, 19772 bytes); ICE on complex noexcept declaration.",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "compile-crash",
-    "observed": "g++-7.1.0 -std=gnu++11 -O0 ICE: in push_access_scope, at cp/pt.c:228; g++-13 reports ordinary error without ICE",
-    "hang_stack": "",
-    "variants": []
+    "observed": "g++-7.1.0 -std=gnu++11 -O0 ICE: in push_access_scope, at cp/pt.c:228; g++-13 reports ordinary error without ICE"
   },
   "files": {
     "predict.sh": "42f9e03d3fddd1bf6b7452c724c8cb24233881f9e2e473e50e67e819abc03d0b",

@@ -17,43 +17,24 @@
     "path": "gcc-pr111059",
     "notes": "bug report https://gcc.gnu.org/bugzilla/show_bug.cgi?id=111059; reproducer extracted from the report, verified with gcc-13.3.0 (bad), clang-18 reference"
   },
-  "entry_point": "predict.sh",
   "input": {
-    "directory": "input",
     "files": [
       "input/seed.c"
     ],
-    "sha256": {
-      "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
-    },
     "note": "the bug-triggering reproducer from the bug report",
     "reduction_targets": [
       "input/seed.c"
     ],
     "source_dependency_files": []
   },
-  "scripts": {
-    "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)"
-  },
   "oracle": {
-    "canonical": "predict.sh",
     "canonical_sha256": "dd3f413922c671fc54cd7e31bcdf7075a7558217d452472ed6d37c909752a526",
-    "scheduling": "strict",
-    "source": "bug-specific strict oracle for gcc-pr111059 (producer-side)",
-    "upstream_path": "gcc-pr111059",
     "upstream_note": "Bug 111059 attachment program.c (original source, 20240 bytes, 5776 tokens).",
-    "exit_codes": {
-      "0": "interesting: candidate still reproduces this defect",
-      "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
-      "125": "infrastructure failure: harness or container problem"
-    },
-    "defect_class": "compile-crash",
-    "observed": "gcc-13 ICE: in gimplify_expr, at gimplify.cc:17196; clang-18 compiles cleanly",
-    "hang_stack": "",
-    "variants": []
+    "observed": "gcc-13 ICE: in gimplify_expr, at gimplify.cc:17196; clang-18 compiles cleanly"
   },
   "files": {
     "predict.sh": "dd3f413922c671fc54cd7e31bcdf7075a7558217d452472ed6d37c909752a526",
     "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
-  }
+  },
+  "source_language": "c"
 }
