@@ -70,9 +70,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Oracle for rust#151088: rustc 1.94.1 --release hangs in LLVM ScalarEvolution
-# LoopGuards rewriting; wait, inspect the live stack with gdb, require the
-# bug-specific LLVM frames; 1.99.1 completes.
+# Deterministic oracle for rust#151088 (compile-hang):
+# GDB counts entries into the LLVM LoopGuards SCEV rewriter clone; threshold
+# 5,000 + good-time gate 2.2 s; rustc 1.99.1 must finish rc=0.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 arg="${1:-$HERE/seed}"
@@ -84,14 +84,9 @@ while [ "$R" != "/" ] && [ ! -f "$R/repro/Cargo.toml" ]; do R=$(dirname "$R"); d
 TMP=$(mktemp -d) || exit 1
 trap 'rm -rf "$TMP"' EXIT
 
-# Restore mtimes from the image's pristine project for unchanged files so the
-# prebaked cargo target caches stay Fresh; changed candidate files get a new
-# mtime and are the only crates cargo rebuilds.
 restore_mtimes() {
   local work="$1" pristine="$2" line left rel d n
   [ -d "$work" ] && [ -d "$pristine" ] || return 0
-  # Bulk-copy pristine timestamps/attributes onto matching candidate paths,
-  # then give files whose content differs (or that are new) a fresh mtime.
   ( cd "$pristine" && find "$work" -type f -printf '%P\0' | \
       xargs -0 -r cp -a --attributes-only --parents -t "$work" ) 2>/dev/null || true
   while IFS= read -r line; do
@@ -105,6 +100,7 @@ restore_mtimes() {
     esac
   done < <(diff -rq "$pristine" "$work" 2>/dev/null)
 }
+
 cache=/opt/precache/rust-151088
 PRISTINE=""
 if [ -d "$cache/bad-target" ] && [ -d "$cache/good-target" ] && [ -w "$cache" ]; then
@@ -124,111 +120,96 @@ else
   tgood="$TMP/goodt"
 fi
 
-cat > "$TMP/gdbsample.py" <<'GDBPY'
-import gdb, threading, time, os, re
-OUT = os.environ["STACKLOG"]
-INTERVAL = float(os.environ.get("SAMPLE_INTERVAL", "1"))
-DEADLINE = float(os.environ.get("SAMPLE_TIMEOUT", "45"))
-def match(text):
-    return text.count("CompareSCEVComplexity") >= 2 and text.count("llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite") >= 8 and re.search(r'"(lto|opt) cgu\.', text) is not None
-log = open(OUT, "a")
-log.write("=== SAMPLE_BEGIN ===\n")
-gdb.execute("set pagination off")
-gdb.execute("set confirm off")
+cat > "$TMP/gdbcount.py" <<'GDBPY'
+import gdb, os
+limit = int(os.environ.get("LIMIT", "5000"))
+marker = os.environ["MARKER"]
+pidfile = os.environ["PIDFILE"]
+hits = 0
 gdb.execute("handle SIGUSR1 nostop noprint pass")
 gdb.execute("handle SIGUSR2 nostop noprint pass")
-log.flush()
-start = time.monotonic()
-first = True
-samples = 0
-consecutive = 0
-confirmed = False
-inf = None
-while True:
-    if time.monotonic() - start >= DEADLINE:
-        break
-    cancel = threading.Event()
-    def wake(cancel=cancel):
-        if not cancel.wait(INTERVAL):
-            gdb.post_event(lambda: gdb.execute("interrupt"))
-    wake_thread = threading.Thread(target=wake, daemon=True)
-    wake_thread.start()
-    try:
-        gdb.execute("run" if first else "continue")
-    except gdb.error as e:
-        cancel.set()
-        log.write("=== GDB_ERROR %s ===\n" % e)
-        break
-    cancel.set()
-    wake_thread.join(timeout=2.0)
-    first = False
-    inf = gdb.selected_inferior()
-    if inf.pid == 0:
-        log.write("=== EXITED ===\n")
-        break
-    try:
-        text = gdb.execute("thread apply all bt 40", to_string=True)
-    except gdb.error as e:
-        text = "ERROR %s" % e
-    samples += 1
-    log.write("=== SAMPLE %d elapsed=%.2f ===\n" % (samples, time.monotonic() - start))
-    log.write(text)
-    log.flush()
-    if match(text):
-        consecutive += 1
-        if consecutive >= 2:
-            confirmed = True
-            break
-    else:
-        consecutive = 0
-if inf is not None and inf.pid != 0:
-    try:
-        gdb.execute("kill")
-    except gdb.error:
-        pass
-log.write("=== GDB_SAMPLES %d CONSECUTIVE %d CONFIRMED %d ===\n" % (samples, consecutive, int(confirmed)))
-log.close()
+class Counter(gdb.Breakpoint):
+    def stop(self):
+        global hits
+        hits += 1
+        if hits >= limit:
+            try:
+                with open(marker, "w") as f:
+                    f.write("HANG_COUNT_EXCEEDED hits=%d\n" % hits)
+                with open(pidfile, "w") as f:
+                    f.write(str(gdb.selected_inferior().pid))
+            except Exception:
+                pass
+            self.enabled = False
+        return False
+Counter(os.environ["SYMBOL"])
+try:
+    gdb.execute("run")
+except gdb.error as e:
+    with open(os.environ["MARKER"] + ".err", "w") as f:
+        f.write(str(e))
 GDBPY
 
 cat > "$TMP/wrap.sh" <<'WRAP'
 #!/bin/bash
 for a in "$@"; do
   if [ "$a" = "repro" ]; then
-    timeout 75 gdb -q -batch \
-      -ex "python exec(open('${GDB_SAMPLE_PY}').read())" \
-      --args "$@" > "$STACKLOG" 2>&1
-    exit 1
+    timeout 45 gdb -q -batch \
+      -ex "set pagination off" -ex "set confirm off" -ex "set breakpoint pending on" \
+      -ex "python exec(open('${GDB_COUNT_PY}').read())" \
+      --args "$@" > "$TMP_DIR/gdb.log" 2>&1
+    exit $?
   fi
 done
 exec "$@"
 WRAP
 chmod +x "$TMP/wrap.sh"
 
-stack_matches() {
-  local n
-  n=$(grep -Fc 'llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite' "$1" || true)
-  [ "$n" -ge 8 ] && grep -Fq 'CompareSCEVComplexity' "$1" && grep -Eq '"(lto|opt) cgu\.' "$1"
+kill_tree() {
+  local root="$1" c
+  for c in $(pgrep -P "$root" 2>/dev/null); do kill_tree "$c"; done
+  kill -9 "$root" 2>/dev/null || true
 }
 
 cd "$WORK/repro" || exit 1
-ok=0
-rm -f "$TMP/stack.log"
-# Force the root crate to rebuild for the bad compiler, and start the good
-# reference build concurrently (different CARGO_TARGET_DIR, same source).
+rm -f "$TMP/marker" "$TMP/pid" "$TMP/good.rc" "$TMP/bad.rc"
 touch "$WORK/repro/src/main.rs"
-( timeout 120 env CARGO_TARGET_DIR="$tbad" RUSTC_WRAPPER="$TMP/wrap.sh" \
-    STACKLOG="$TMP/stack.log" GDB_SAMPLE_PY="$TMP/gdbsample.py" \
-    SAMPLE_INTERVAL=0.5 SAMPLE_TIMEOUT=45 \
+( timeout 60 env CARGO_TARGET_DIR="$tgood" \
+    cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1; echo $? >"$TMP/good.rc" ) &
+gp=$!
+( timeout 60 env CARGO_TARGET_DIR="$tbad" \
+    RUSTC_WRAPPER="$TMP/wrap.sh" TMP_DIR="$TMP" GDB_COUNT_PY="$TMP/gdbcount.py" \
+    SYMBOL='llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite(llvm::SCEV const*) const::SCEVLoopGuardRewriter>::visit(llvm::SCEV const*) [clone .llvm.17861758190360722351]' \
+    MARKER="$TMP/marker" PIDFILE="$TMP/pid" LIMIT=5000 \
     cargo +1.94.1 build --release --offline --locked >"$TMP/bad" 2>&1; echo $? >"$TMP/bad.rc" ) &
 bp=$!
-( timeout 120 env CARGO_TARGET_DIR="$tgood" cargo +1.99.1 build --release --offline --locked >"$TMP/good" 2>&1; echo $? >"$TMP/good.rc" ) &
-gp=$!
-wait "$bp" "$gp" 2>/dev/null || true
-[ -f "$TMP/bad.rc" ] && [ -f "$TMP/good.rc" ] || exit 1
-if [ -s "$TMP/stack.log" ] && stack_matches "$TMP/stack.log" && grep -Fq 'CONFIRMED 1' "$TMP/stack.log"; then ok=1; fi
-[ "$ok" -eq 1 ] || exit 1
-# Good compiler completes without hanging.
-[ "$(cat "$TMP/good.rc")" -eq 0 ] || exit 1
+start=$(date +%s%N)
+GATE_NS=2200000000
+HARD_NS=45000000000
+ok=0
+while :; do
+  now=$(date +%s%N)
+  elapsed=$(( now - start ))
+  if [ -f "$TMP/marker" ] && [ "$elapsed" -ge "$GATE_NS" ]; then
+    pid=$(cat "$TMP/pid" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && [ -f "$TMP/good.rc" ] && [ "$(cat "$TMP/good.rc")" -eq 0 ]; then
+      ok=1; break
+    fi
+  fi
+  if [ -f "$TMP/good.rc" ] && [ "$(cat "$TMP/good.rc")" -ne 0 ]; then break; fi
+  if [ -f "$TMP/bad.rc" ] && [ ! -f "$TMP/marker" ]; then break; fi
+  if [ "$elapsed" -ge "$HARD_NS" ]; then break; fi
+  sleep 0.05
+done
+if [ "$ok" -ne 1 ]; then
+  kill_tree "$bp"; kill_tree "$gp"
+  wait "$bp" "$gp" 2>/dev/null || true
+  exit 1
+fi
+kill_tree "$bp"
+wait "$bp" 2>/dev/null || true
+wait "$gp" 2>/dev/null || true
+[ -f "$TMP/good.rc" ] && [ "$(cat "$TMP/good.rc")" -eq 0 ] || exit 1
 exit 0
 PREDICT_ORACLE_EOF
   bash r.sh seed

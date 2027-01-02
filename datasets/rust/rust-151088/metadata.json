@@ -6063,12 +6063,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "365da505ca3c595eca47cc67a7dc5b2ac775410d20981547da9a48c949f39793",
-    "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and continuous 1 s gdb stack sampling requiring two consecutive matching samples instead of fixed waits. Oracle restores pristine image mtimes for unchanged files so prebaked cargo target caches stay Fresh; only changed crates (and the forced bad root crate) rebuild, then rustc 1.99.1 must finish.",
-    "observed": "rustc 1.94.1 --release live stack sample contains CompareSCEVComplexity (>=2) and LoopGuards rewrite (>=8) with lto cgu thread; rustc 1.99.1 finishes",
+    "canonical_sha256": "5da22613305c8216b2f246cbb31177fabe16ba3b8abb3fc4459e5067b587b5b4",
+    "upstream_note": "Original columnar crate + issue repro main with criterion 0.5.1 vendored; columnar/src/lib.rs has issue's 3-line fix. Oracle uses precompiled cargo target caches in the image and restores pristine image mtimes for unchanged files so prebaked caches stay Fresh; deterministic GDB breakpoint count on the LLVM LoopGuards rewriter clone (threshold 5,000) plus good-time gate replaces stack sampling, then rustc 1.99.1 must finish rc 0.",
+    "observed": "rustc 1.94.1 --release original seed enters the LLVM LoopGuards SCEV rewriter clone >=5,000 times; rustc 1.99.1 finishes rc 0 (0 hits, ~0.17 s cached root rebuild). Deterministic oracle: GDB breakpoint count threshold 5,000 + good-time gate 2.2 s; 2/2 original-seed runs preserved in 6.71-7.11 s (old sampling baseline 8.6-18.8 s).",
     "issue_symptom": "alarming memory use and non-termination; issue root is LLVM CompareSCEVComplexity (loop-idiom SCEV), fixed in LLVM 22",
-    "stack_evidence_source": "Local stack sample shows both CompareSCEVComplexity and LoopGuards rewrite; predicate now requires CompareSCEVComplexity.",
-    "stack_evidence": "gdb stack sampling removes the fixed waits: the oracle keeps one gdb/rustc session and samples the live stack every 1 s until two consecutive samples match the confirmed LoopGuards recursion frames (or a 45 s cap), then runs rustc 1.99.1 as the good control; image has precompiled target caches for both toolchains"
+    "stack_evidence_source": "Local GDB breakpoint calibration; exact local-clone symbol resolved via libLLVM.so.21.1-rust-1.94.1-stable; good rustc 1.99.1 count 0 and clean build.",
+    "stack_evidence": "GDB breakpoint count on llvm::SCEVRewriteVisitor<llvm::ScalarEvolution::LoopGuards::rewrite(llvm::SCEV const*) const::SCEVLoopGuardRewriter>::visit(llvm::SCEV const*) [clone .llvm.17861758190360722351], threshold 5,000; accept only after marker + 2.2 s gate with target still alive and rustc 1.99.1 rc=0; no stack sampling."
   },
   "files": {
     "predict.sh": "a5fd58948d34843f13b396b1292c8637c2600beed080231ff9479813e97d542b",
