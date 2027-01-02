@@ -99,12 +99,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "bce11eb306628bc45e1375152d06e52f7d285145989a803e4db9d444be8cd68c",
+    "canonical_sha256": "c5686d5f2e1beb2cb9de971ff081c9f24d10239073389b01269d23b82b2d9615",
     "upstream_note": "Upstream https://github.com/rust-lang/rust/issues/159894. Original published crate heapless-0.9.3 source (multi-file allowed) from crates.io, unmodified; issue's minimal reproducer Cargo.toml just depends on heapless = \"0.9.3\" and compiles with RUSTFLAGS=-Znext-solver. Reproduces the issue's exact two panics (context.rs:524:70, N2/#4 and N/#2) on the issue's exact nightly commit da86f4d07 (rustup nightly-2026-07-25). Strict oracle requires the rustc_infer/src/infer/context.rs panic location, unwrap_err-on-Ok panic text and OpaqueTypeStorage ICE text, plus clean compile on nightly-2026-07-31.",
     "observed": "bad: rustc panics twice at rustc_infer/src/infer/context.rs:524:70 with `called Result::unwrap_err() on an Ok value: N2/#4` (index_set::symmetric_difference) and `: N/#2` (index_set::union), then `error: internal compiler error: OpaqueTypeStorage ... heapless ... index_set` (exit 101); good: nightly-2026-07-31 with -Znext-solver exits 0"
   },
   "files": {
-    "predict.sh": "bce11eb306628bc45e1375152d06e52f7d285145989a803e4db9d444be8cd68c",
+    "predict.sh": "c5686d5f2e1beb2cb9de971ff081c9f24d10239073389b01269d23b82b2d9615",
     "input/seed/Cargo.lock": "a6c87390cc2a3554b6bd66b90b7ec77f71d4e989d86177a961fb61f876d7acd8",
     "input/seed/Cargo.toml": "21463bf53d8b8505eb7a48a11c92b7bb04771f4cf4ab71b9f79ca85d0f447197",
     "input/seed/build.rs": "8bb1b56df2c231f086314c0e61fa995594b221a4c8b67c1bab2d743bc8e2957c",

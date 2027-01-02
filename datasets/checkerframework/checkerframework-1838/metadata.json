@@ -194,12 +194,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "8d59dc9e46ef9ac76eeba685e95feb61b9038595eb5fbb714ccb0f2da3e62d5e",
+    "canonical_sha256": "72878c1ee60e0568005685fa1724da043d9c951ccd775a90f221ebf2ed924676",
     "upstream_note": "Issue https://github.com/typetools/checker-framework/issues/1838 links original OpenCensus project source at https://github.com/census-instrumentation/opencensus-java/pull/998#issuecomment-366015863; seed is the original api+impl_core stats/common/tags/internal source subset at PR 998 base commit 40341c15471727809102f27bfc020f1ed6c7656a (77 Java files, 55,267 cl100k_base tokens; trigger file MutableViewData.java 23,985 B, 5,280 cl100k_base tokens). No candidate source was modified or synthesized. Toolchains installed at /opt/cf/{2.3.2,2.5.8}; dependency jars and original guava.astub in deps/.",
     "observed": "CF 2.3.2 Nullness Checker exits 0 and emits classes; CF 2.5.8 rejects with error: [argument.type.incompatible] incompatible types in argument (Map<List<@Nullable TagValue>,...> passed to Map<? extends List<@NonNull TagValue>,...>)."
   },
   "files": {
-    "predict.sh": "8d59dc9e46ef9ac76eeba685e95feb61b9038595eb5fbb714ccb0f2da3e62d5e",
+    "predict.sh": "72878c1ee60e0568005685fa1724da043d9c951ccd775a90f221ebf2ed924676",
     "input/deps/auto-value-1.4.jar": "64eb1e909354ca11a03661bd6d2d00fc4669a329b26bbd7f2f4fe08fef8699f9",
     "input/deps/error_prone_annotations-2.2.0.jar": "6ebd22ca1b9d8ec06d41de8d64e0596981d9607b42035f9ed374f9de271a481a",
     "input/deps/grpc-context-1.9.0.jar": "3e9a41772b9cafd38f3aa550b8c92341d745a189cf3675ca1fe459ec48f7ec98",

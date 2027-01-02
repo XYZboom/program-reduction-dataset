@@ -28,12 +28,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "dd3f413922c671fc54cd7e31bcdf7075a7558217d452472ed6d37c909752a526",
+    "canonical_sha256": "02c112d9c4f23682e4596797aaa2c52f321730c1e1b998276d96616db6867af0",
     "upstream_note": "Bug 111059 attachment program.c (original source, 20240 bytes, 5776 tokens).",
     "observed": "gcc-13 ICE: in gimplify_expr, at gimplify.cc:17196; clang-18 compiles cleanly"
   },
   "files": {
-    "predict.sh": "dd3f413922c671fc54cd7e31bcdf7075a7558217d452472ed6d37c909752a526",
+    "predict.sh": "02c112d9c4f23682e4596797aaa2c52f321730c1e1b998276d96616db6867af0",
     "input/seed.c": "17ceaf272b4ef9958ac49ccc78673ea3cbe637db6b56ef0c3e3206282b4e91b0"
   },
   "source_language": "c"

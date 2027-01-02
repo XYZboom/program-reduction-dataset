@@ -29,12 +29,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "188c44712b4f7b9c5f523f327d3dd992f92ac558b13c8f796fcd589ce6de5d26",
+    "canonical_sha256": "0927407e90495953cc1d3f0cea4ea3a3fa82a77b8ce958b7b884eeddcd4e5ae6",
     "upstream_note": "Bug 98753 original C++ source attachment test.cxx (42273 bytes, 11664 tokens).",
     "observed": "g++-13 -O2 -Wall -std=c++17 emits false -Wfree-nonheap-object on void operator delete; g++-10 no warning"
   },
   "files": {
-    "predict.sh": "188c44712b4f7b9c5f523f327d3dd992f92ac558b13c8f796fcd589ce6de5d26",
+    "predict.sh": "0927407e90495953cc1d3f0cea4ea3a3fa82a77b8ce958b7b884eeddcd4e5ae6",
     "input/seed.cxx": "91b13787c108636c89df79dc7b6eaee715acb5956de887548cd1f659d5e606e7"
   }
 }
