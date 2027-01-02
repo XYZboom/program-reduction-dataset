@@ -29,12 +29,12 @@
     "source_dependency_files": []
   },
   "oracle": {
-    "canonical_sha256": "8fae842eb71dc75c7ed33c18d4c9310805e34f31a094db707d8ec999db98d573",
+    "canonical_sha256": "5af0254da5b156a7693b091c7ee6b2f25b59482e36b2e13010fa8df191ee0a1d",
     "upstream_note": "Original attachment GenericProject.zip member GenericProject/src/bug/eclipse/model/entity/CardPaymentMeansBase.java; 8515 tokens (cl100k_base). Meets >5000-token original-reproducer gate.",
-    "observed": "ECJ 3.26.0 original seed enters ParameterizedTypeBinding.isProperType / TypeVariableBinding.isProperType >20,000 times (threshold 20,001) in ~2.6 s; good ECJ 3.36.0 finishes without marker (~0.887 s, no ICE). Deterministic oracle: threshold 20,000 + good-time gate max(2*0.887,0.887+2)=2.887 s; 3/3 original-seed runs preserved (4.5-12.9 s incl. container); trivial candidate rejected in 2.6 s.",
+    "observed": "ECJ 3.26.0 original seed enters ParameterizedTypeBinding.isProperType / TypeVariableBinding.isProperType >2,000 times (threshold 2,001) in ~1.3 s from JVM start; good ECJ 3.36.0 finishes without marker (~0.887 s, no ICE, 0 hits). Deterministic oracle: threshold 2,000 + good-time gate 2.887 s; precompiled JdiCounter class embedded as base64 (no javac per run); 3/3 original-seed runs preserved (3.5-5.0 s incl. container); trivial candidate rejected in 2.6 s.",
     "issue_symptom": "infinite loop with lots of generics; issue stack is isProperType recursion",
     "stack_evidence_source": "Issue-attested stack (isProperType recursion); local JDI method-entry calibration against ECJ 3.36.0 good control.",
-    "stack_evidence": "JDI MethodEntryRequest on ParameterizedTypeBinding:isProperType and TypeVariableBinding:isProperType; original seed crosses 20,000 hits at ~2.6 s, good ECJ 3.36.0 has no marker; accept only after marker + good-time gate 2.887 s; no jstack sampling."
+    "stack_evidence": "JDI MethodEntryRequest on ParameterizedTypeBinding:isProperType and TypeVariableBinding:isProperType; threshold 2,000 (original seed crosses at ~1.3 s after JVM start; healthy good ECJ 3.36.0 total hits=0); accept only after marker + good-time gate 2.887 s; precompiled JdiCounter.class embedded in predict.sh; no jstack sampling."
   },
   "files": {
     "predict.sh": "e1979c760bcc26bbdaf8874e7d80ca438162fa663bfb691f7edda3374ac41136",

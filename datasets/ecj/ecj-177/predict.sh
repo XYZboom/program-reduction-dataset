@@ -85,98 +85,13 @@ mkdir -p "$DIR"
 SRC="$DIR/$TYPE.java"
 cp "$CAND" "$SRC"
 mkdir -p "$TMP/outb" "$TMP/outg"
-cat > "$TMP/JdiCounter.java" <<'JAVA_EOF'
-import com.sun.jdi.*;
-import com.sun.jdi.connect.*;
-import com.sun.jdi.event.*;
-import com.sun.jdi.request.*;
-import java.nio.file.*;
-import java.util.*;
-
-public class JdiCounter {
-    public static void main(String[] args) throws Exception {
-        if (args.length < 4) {
-            System.err.println("usage: JdiCounter <port> <threshold> <marker> <class:method>...");
-            System.exit(2);
-        }
-        int port = Integer.parseInt(args[0]);
-        long threshold = Long.parseLong(args[1]);
-        String marker = args[2];
-        List<String> specs = Arrays.asList(args).subList(3, args.length);
-        AttachingConnector conn = null;
-        for (AttachingConnector c : Bootstrap.virtualMachineManager().attachingConnectors()) {
-            if ("com.sun.jdi.SocketAttach".equals(c.name())) { conn = c; break; }
-        }
-        if (conn == null) { System.err.println("no socket attach connector"); System.exit(2); }
-        Map<String, Connector.Argument> ca = conn.defaultArguments();
-        ca.get("hostname").setValue("127.0.0.1");
-        ca.get("port").setValue(Integer.toString(port));
-        VirtualMachine vm = null;
-        long attachDeadline = System.currentTimeMillis() + 15000;
-        Exception last = null;
-        while (System.currentTimeMillis() < attachDeadline) {
-            try { vm = conn.attach(ca); break; }
-            catch (Exception e) { last = e; try { Thread.sleep(50); } catch (InterruptedException ie) { break; } }
-        }
-        if (vm == null) { System.err.println("attach failed: " + last); System.exit(2); }
-        EventRequestManager erm = vm.eventRequestManager();
-        List<MethodEntryRequest> requests = new ArrayList<>();
-        for (String spec : specs) {
-            String[] p = spec.split(":", 2);
-            MethodEntryRequest r = erm.createMethodEntryRequest();
-            if (p.length == 2 && !p[0].equals("*")) r.addClassFilter(p[0]);
-            r.setSuspendPolicy(EventRequest.SUSPEND_ALL);
-            r.enable();
-            requests.add(r);
-        }
-        Set<String> targets = new HashSet<>(specs);
-        System.out.println("JDI attached port=" + port + " specs=" + specs + " threshold=" + threshold);
-        System.out.flush();
-        long hits = 0;
-        vm.resume();
-        EventQueue q = vm.eventQueue();
-        while (true) {
-            EventSet es;
-            try { es = q.remove(); } catch (VMDisconnectedException e) { break; }
-            boolean hitThreshold = false;
-            for (Event ev : es) {
-                if (ev instanceof MethodEntryEvent) {
-                    MethodEntryEvent me = (MethodEntryEvent) ev;
-                    Method m = me.method();
-                    String cls = m.declaringType().name();
-                    String key = cls + ":" + m.name();
-                    if (targets.contains(cls + ":*") || targets.contains("*:" + m.name()) || targets.contains(key)) {
-                        hits++;
-                        if (hits > threshold) {
-                            Files.writeString(Path.of(marker),
-                                "HANG_BREAKPOINT_EXCEEDED hits=" + hits + " target=" + key + "\n");
-                            System.out.println("JDI MARKER " + key + " hits=" + hits);
-                            System.out.flush();
-                            hitThreshold = true;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (hitThreshold) {
-                for (MethodEntryRequest r : requests) r.disable();
-                try { es.resume(); } catch (VMDisconnectedException e) { break; }
-                continue;
-            }
-            try { es.resume(); } catch (VMDisconnectedException e) { break; }
-        }
-        System.out.println("JDI done hits=" + hits);
-    }
-}
-JAVA_EOF
+printf '%s' 'yv66vgAAAEEBPAoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCQAIAAkHAAoMAAsADAEAEGphdmEvbGFuZy9TeXN0ZW0BAANlcnIBABVMamF2YS9pby9QcmludFN0cmVhbTsIAA4BAD91c2FnZTogSmRpQ291bnRlciA8cG9ydD4gPHRocmVzaG9sZD4gPG1hcmtlcj4gPGNsYXNzOm1ldGhvZD4uLi4KABAAEQcAEgwAEwAUAQATamF2YS9pby9QcmludFN0cmVhbQEAB3ByaW50bG4BABUoTGphdmEvbGFuZy9TdHJpbmc7KVYKAAgAFgwAFwAYAQAEZXhpdAEABChJKVYKABoAGwcAHAwAHQAeAQARamF2YS9sYW5nL0ludGVnZXIBAAhwYXJzZUludAEAFShMamF2YS9sYW5nL1N0cmluZzspSQoAIAAhBwAiDAAjACQBAA5qYXZhL2xhbmcvTG9uZwEACXBhcnNlTG9uZwEAFShMamF2YS9sYW5nL1N0cmluZzspSgoAJgAnBwAoDAApACoBABBqYXZhL3V0aWwvQXJyYXlzAQAGYXNMaXN0AQAlKFtMamF2YS9sYW5nL09iamVjdDspTGphdmEvdXRpbC9MaXN0OwsALAAtBwAuDAAvADABAA5qYXZhL3V0aWwvTGlzdAEAB3N1Ykxpc3QBABQoSUkpTGphdmEvdXRpbC9MaXN0OwoAMgAzBwA0DAA1ADYBABVjb20vc3VuL2pkaS9Cb290c3RyYXABABV2aXJ0dWFsTWFjaGluZU1hbmFnZXIBACUoKUxjb20vc3VuL2pkaS9WaXJ0dWFsTWFjaGluZU1hbmFnZXI7CwA4ADkHADoMADsAPAEAIWNvbS9zdW4vamRpL1ZpcnR1YWxNYWNoaW5lTWFuYWdlcgEAE2F0dGFjaGluZ0Nvbm5lY3RvcnMBABIoKUxqYXZhL3V0aWwvTGlzdDsLACwAPgwAPwBAAQAIaXRlcmF0b3IBABYoKUxqYXZhL3V0aWwvSXRlcmF0b3I7CwBCAEMHAEQMAEUARgEAEmphdmEvdXRpbC9JdGVyYXRvcgEAB2hhc05leHQBAAMoKVoLAEIASAwASQBKAQAEbmV4dAEAFCgpTGphdmEvbGFuZy9PYmplY3Q7BwBMAQAmY29tL3N1bi9qZGkvY29ubmVjdC9BdHRhY2hpbmdDb25uZWN0b3IIAE4BABhjb20uc3VuLmpkaS5Tb2NrZXRBdHRhY2gLAEsAUAwAUQBSAQAEbmFtZQEAFCgpTGphdmEvbGFuZy9TdHJpbmc7CgBUAFUHAFYMAFcAWAEAEGphdmEvbGFuZy9TdHJpbmcBAAZlcXVhbHMBABUoTGphdmEvbGFuZy9PYmplY3Q7KVoIAFoBABpubyBzb2NrZXQgYXR0YWNoIGNvbm5lY3RvcgsASwBcDABdAF4BABBkZWZhdWx0QXJndW1lbnRzAQARKClMamF2YS91dGlsL01hcDsIAGABAAhob3N0bmFtZQsAYgBjBwBkDABlAGYBAA1qYXZhL3V0aWwvTWFwAQADZ2V0AQAmKExqYXZhL2xhbmcvT2JqZWN0OylMamF2YS9sYW5nL09iamVjdDsHAGgBACZjb20vc3VuL2pkaS9jb25uZWN0L0Nvbm5lY3RvciRBcmd1bWVudAgAagEACTEyNy4wLjAuMQsAZwBsDABtABQBAAhzZXRWYWx1ZQgAbwEABHBvcnQKABoAcQwAcgBzAQAIdG9TdHJpbmcBABUoSSlMamF2YS9sYW5nL1N0cmluZzsKAAgAdQwAdgB3AQARY3VycmVudFRpbWVNaWxsaXMBAAMoKUoFAAAAAAAAOpgLAEsAewwAfAB9AQAGYXR0YWNoAQAtKExqYXZhL3V0aWwvTWFwOylMY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmU7BwB/AQATamF2YS9sYW5nL0V4Y2VwdGlvbgUAAAAAAAAAMgoAgwCEBwCFDACGAIcBABBqYXZhL2xhbmcvVGhyZWFkAQAFc2xlZXABAAQoSilWBwCJAQAeamF2YS9sYW5nL0ludGVycnVwdGVkRXhjZXB0aW9uCgBUAIsMAIwAjQEAB3ZhbHVlT2YBACYoTGphdmEvbGFuZy9PYmplY3Q7KUxqYXZhL2xhbmcvU3RyaW5nOxIAAACPDACQAJEBABdtYWtlQ29uY2F0V2l0aENvbnN0YW50cwEAJihMamF2YS9sYW5nL1N0cmluZzspTGphdmEvbGFuZy9TdHJpbmc7CwCTAJQHAJUMAJYAlwEAGmNvbS9zdW4vamRpL1ZpcnR1YWxNYWNoaW5lAQATZXZlbnRSZXF1ZXN0TWFuYWdlcgEAKygpTGNvbS9zdW4vamRpL3JlcXVlc3QvRXZlbnRSZXF1ZXN0TWFuYWdlcjsHAJkBABNqYXZhL3V0aWwvQXJyYXlMaXN0CgCYAAMIAJwBAAE6CgBUAJ4MAJ8AoAEABXNwbGl0AQAoKExqYXZhL2xhbmcvU3RyaW5nO0kpW0xqYXZhL2xhbmcvU3RyaW5nOwsAogCjBwCkDAClAKYBACdjb20vc3VuL2pkaS9yZXF1ZXN0L0V2ZW50UmVxdWVzdE1hbmFnZXIBABhjcmVhdGVNZXRob2RFbnRyeVJlcXVlc3QBACooKUxjb20vc3VuL2pkaS9yZXF1ZXN0L01ldGhvZEVudHJ5UmVxdWVzdDsIAKgBAAEqCwCqAKsHAKwMAK0AFAEAJmNvbS9zdW4vamRpL3JlcXVlc3QvTWV0aG9kRW50cnlSZXF1ZXN0AQAOYWRkQ2xhc3NGaWx0ZXIHAK8BACBjb20vc3VuL2pkaS9yZXF1ZXN0L0V2ZW50UmVxdWVzdAsAqgCxDACyABgBABBzZXRTdXNwZW5kUG9saWN5CwCqALQMALUABgEABmVuYWJsZQsALAC3DAC4AFgBAANhZGQHALoBABFqYXZhL3V0aWwvSGFzaFNldAoAuQC8DAAFAL0BABkoTGphdmEvdXRpbC9Db2xsZWN0aW9uOylWCQAIAL8MAMAADAEAA291dBIAAQDCDACQAMMBACgoSUxqYXZhL2xhbmcvU3RyaW5nO0opTGphdmEvbGFuZy9TdHJpbmc7CgAQAMUMAMYABgEABWZsdXNoCwCTAMgMAMkABgEABnJlc3VtZQsAkwDLDADMAM0BAApldmVudFF1ZXVlAQAgKClMY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRRdWV1ZTsLAM8A0AcA0QwA0gDTAQAcY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRRdWV1ZQEABnJlbW92ZQEAHigpTGNvbS9zdW4vamRpL2V2ZW50L0V2ZW50U2V0OwcA1QEAI2NvbS9zdW4vamRpL1ZNRGlzY29ubmVjdGVkRXhjZXB0aW9uCwDXAD4HANgBABpjb20vc3VuL2pkaS9ldmVudC9FdmVudFNldAcA2gEAF2NvbS9zdW4vamRpL2V2ZW50L0V2ZW50BwDcAQAiY29tL3N1bi9qZGkvZXZlbnQvTWV0aG9kRW50cnlFdmVudAsA2wDeDADfAOABAAZtZXRob2QBABYoKUxjb20vc3VuL2pkaS9NZXRob2Q7CwDiAOMHAOQMAOUA5gEAEmNvbS9zdW4vamRpL01ldGhvZAEADWRlY2xhcmluZ1R5cGUBAB0oKUxjb20vc3VuL2pkaS9SZWZlcmVuY2VUeXBlOwsA6ABQBwDpAQAZY29tL3N1bi9qZGkvUmVmZXJlbmNlVHlwZQsA4gBQEgACAOwMAJAA7QEAOChMamF2YS9sYW5nL1N0cmluZztMamF2YS9sYW5nL1N0cmluZzspTGphdmEvbGFuZy9TdHJpbmc7EgADAI8LAPAA8QcA8gwA8wBYAQANamF2YS91dGlsL1NldAEACGNvbnRhaW5zEgAEAI8LAPYA9wcA+AwA+QD6AQASamF2YS9uaW8vZmlsZS9QYXRoAQACb2YBADsoTGphdmEvbGFuZy9TdHJpbmc7W0xqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9uaW8vZmlsZS9QYXRoOxIABQD8DACQAP0BACcoSkxqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9sYW5nL1N0cmluZzsHAP8BABhqYXZhL25pby9maWxlL09wZW5PcHRpb24KAQEBAgcBAwwBBAEFAQATamF2YS9uaW8vZmlsZS9GaWxlcwEAC3dyaXRlU3RyaW5nAQBdKExqYXZhL25pby9maWxlL1BhdGg7TGphdmEvbGFuZy9DaGFyU2VxdWVuY2U7W0xqYXZhL25pby9maWxlL09wZW5PcHRpb247KUxqYXZhL25pby9maWxlL1BhdGg7EgAGAQcMAJABCAEAJyhMamF2YS9sYW5nL1N0cmluZztKKUxqYXZhL2xhbmcvU3RyaW5nOwsAqgEKDAELAAYBAAdkaXNhYmxlCwDXAMgSAAcBDgwAkAEPAQAVKEopTGphdmEvbGFuZy9TdHJpbmc7BwERAQAKSmRpQ291bnRlcgEABENvZGUBAA9MaW5lTnVtYmVyVGFibGUBAARtYWluAQAWKFtMamF2YS9sYW5nL1N0cmluZzspVgEADVN0YWNrTWFwVGFibGUHARgBABNbTGphdmEvbGFuZy9TdHJpbmc7AQAKRXhjZXB0aW9ucwEAClNvdXJjZUZpbGUBAA9KZGlDb3VudGVyLmphdmEBABBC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' | base64 -d > "$TMP/JdiCounter.class"
 python3 - "$SRC" "$TMP" <<'PY'
 import sys, subprocess, time, os, signal
 src, tmp = sys.argv[1], sys.argv[2]
 bad = '/opt/ecj/ecj-3.26.0.jar'
 good = '/opt/ecj/ecj-3.36.0.jar'
 marker = tmp + '/marker'
-gdb_java = tmp + '/JdiCounter.java'
-subprocess.run(['javac', '-d', tmp, gdb_java], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
 s = socket = __import__('socket').socket()
 s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
 bad_log = open(tmp + '/bad.log', 'wb')
@@ -191,9 +106,10 @@ goodp = subprocess.Popen(['java','-Xmx1g','-XX:TieredStopAtLevel=1','-jar',good,
 start = time.monotonic()
 GATE = max(2 * 0.887, 0.887 + 2.0)
 deadline = start + 35.0
+# Give the target JVM a fixed short startup window before JDI attach.
 time.sleep(0.8)
 ctrl_log = open(tmp + '/ctrl.log', 'wb')
-ctrl = subprocess.Popen(['java','-cp',tmp,'JdiCounter',str(port),'20000',marker,
+ctrl = subprocess.Popen(['java','-cp',tmp,'JdiCounter',str(port),'2000',marker,
     'org.eclipse.jdt.internal.compiler.lookup.ParameterizedTypeBinding:isProperType',
     'org.eclipse.jdt.internal.compiler.lookup.TypeVariableBinding:isProperType'],
     stdout=ctrl_log, stderr=subprocess.STDOUT)
