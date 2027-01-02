@@ -70,10 +70,9 @@ RUN_ID="$$-$(date +%s%N)"
 run_oracle() {
   cat > r.sh <<'PREDICT_ORACLE_EOF'
 #!/usr/bin/env bash
-# Strict oracle for checkerframework#6430 (compile-hang):
-# CF 3.42.0 Resource Leak Checker exceeds a 15 s timeout on the original
-# ping-pong-net project (NJR source) with JDK 8; CF 4.5.0 with JDK 17
-# completes with -Awarns. Dependency jars are support files in deps/.
+# Deterministic oracle for checkerframework#6430 (compile-performance).
+# CF 3.42.0/JDK8: JDI line breakpoint count at CFGTranslationPhaseThree:171
+# (threshold 20,000) + good-time gate; CF 4.5.0/JDK17 must finish rc=0 with classes.
 set -u
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cand="${1:-$here/seed}"
@@ -83,73 +82,76 @@ trap 'rm -rf "$tmp"' EXIT
 find "$cand" -type f -name '*.java' | sort > "$tmp/files"
 [ -s "$tmp/files" ] || exit 1
 CP="$(find "$here/deps" -type f -name '*.jar' | sort | paste -sd: -)"
-JAVA8="${JAVA8:-/opt/jdk/jdk8u40b25}"
-JAVA17="${JAVA17:-/usr/lib/jvm/java-17-openjdk-amd64}"
-CF_BAD="${CF_BAD:-/opt/cf/3.42.0/checker-framework-3.42.0}"
-CF_GOOD="${CF_GOOD:-/opt/cf/4.5.0/checker-framework-4.5.0}"
-mkdir -p "$tmp/o_bad" "$tmp/o_good"
-find_javac_desc() {
-  local root="$1" c
-  for c in $(pgrep -P "$root" 2>/dev/null); do
-    if tr '\0' ' ' < "/proc/$c/cmdline" 2>/dev/null | grep -q 'com\.sun\.tools\.javac\.Main'; then
-      echo "$c"
-      return 0
-    fi
-    find_javac_desc "$c" && return 0
-  done
-  return 1
-}
-kill_tree() {
-  local root="$1" c
-  for c in $(pgrep -P "$root" 2>/dev/null); do kill_tree "$c"; done
-  kill -9 "$root" 2>/dev/null || true
-}
-LC_ALL=C LANG=C JAVA_HOME="$JAVA8" PATH="$JAVA8/bin:$PATH" timeout 30 \
-  "$CF_BAD/checker/bin/javac" -J-XX:TieredStopAtLevel=1 -cp "$CP" \
-  -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
-  -Adetailedmsgtext -Awarns -J-Xmx2G -d "$tmp/o_bad" @"$tmp/files" >"$tmp/bad.log" 2>&1 &
-p=$!
-LC_ALL=C LANG=C JAVA_HOME="$JAVA17" PATH="$JAVA17/bin:$PATH" timeout 60 \
-  "$CF_GOOD/checker/bin/javac" -J-XX:TieredStopAtLevel=1 -cp "$CP" \
-  -processor org.checkerframework.checker.resourceleak.ResourceLeakChecker \
-  -Adetailedmsgtext -Awarns -J-Xmx2G -d "$tmp/o_good" @"$tmp/files" >"$tmp/good.log" 2>&1 &
-gp=$!
-found=0
-matches=0
-max_samples=40
-sample_interval_ns=500000000
-poll_interval=0.1
-for i in $(seq 1 "$max_samples"); do
-  # Poll liveness every poll_interval seconds until the next 1s stack sample;
-  # a candidate that fails fast exits immediately instead of waiting for it.
-  alive=1
-  deadline=$(( $(date +%s%N) + sample_interval_ns ))
-  while [ "$(date +%s%N)" -lt "$deadline" ]; do
-    if ! kill -0 "$p" 2>/dev/null; then alive=0; break; fi
-    sleep "$poll_interval"
-  done
-  if [ "$alive" -eq 0 ] || ! kill -0 "$p" 2>/dev/null; then break; fi
-  jp="$(find_javac_desc "$p" || true)"
-  [ -n "$jp" ] || continue
-  "$JAVA8/bin/jstack" "$jp" >"$tmp/bad.stack" 2>&1 || true
-  if grep -Fq 'CFGTranslationPhaseThree' "$tmp/bad.stack"; then
-    matches=$((matches + 1))
-    if [ "$matches" -ge 2 ]; then found=1; break; fi
-  else
-    matches=0
-  fi
-done
-if [ "$found" -ne 1 ] || ! kill -0 "$p" 2>/dev/null; then
-  kill_tree "$p"; wait "$p" 2>/dev/null || true
-  kill_tree "$gp"; wait "$gp" 2>/dev/null || true
-  exit 1
-fi
-kill_tree "$p"; wait "$p" 2>/dev/null || true
-wait "$gp"
-grc=$?
-[ "$grc" -eq 0 ] || exit 1
-find "$tmp/o_good" -type f -name '*.class' | grep -q . || exit 1
-exit 0
+export JAVA8="${JAVA8:-/opt/jdk/jdk8u40b25}"
+export JAVA17="${JAVA17:-/usr/lib/jvm/java-17-openjdk-amd64}"
+export CF_BAD="${CF_BAD:-/opt/cf/3.42.0/checker-framework-3.42.0}"
+export CF_GOOD="${CF_GOOD:-/opt/cf/4.5.0/checker-framework-4.5.0}"
+printf '%s' 'yv66vgAAAEEBHQoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCQAIAAkHAAoMAAsADAEAEGphdmEvbGFuZy9TeXN0ZW0BAANlcnIBABVMamF2YS9pby9QcmludFN0cmVhbTsIAA4BAEB1c2FnZTogSmRpTGluZUNvdW50ZXIgPHBvcnQ+IDx0aHJlc2hvbGQ+IDxtYXJrZXI+IDxjbGFzcz4gPGxpbmU+CgAQABEHABIMABMAFAEAE2phdmEvaW8vUHJpbnRTdHJlYW0BAAdwcmludGxuAQAVKExqYXZhL2xhbmcvU3RyaW5nOylWCgAIABYMABcAGAEABGV4aXQBAAQoSSlWCgAaABsHABwMAB0AHgEAEWphdmEvbGFuZy9JbnRlZ2VyAQAIcGFyc2VJbnQBABUoTGphdmEvbGFuZy9TdHJpbmc7KUkKACAAIQcAIgwAIwAkAQAOamF2YS9sYW5nL0xvbmcBAAlwYXJzZUxvbmcBABUoTGphdmEvbGFuZy9TdHJpbmc7KUoKACYAJwcAKAwAKQAqAQAVY29tL3N1bi9qZGkvQm9vdHN0cmFwAQAVdmlydHVhbE1hY2hpbmVNYW5hZ2VyAQAlKClMY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmVNYW5hZ2VyOwsALAAtBwAuDAAvADABACFjb20vc3VuL2pkaS9WaXJ0dWFsTWFjaGluZU1hbmFnZXIBABNhdHRhY2hpbmdDb25uZWN0b3JzAQASKClMamF2YS91dGlsL0xpc3Q7CwAyADMHADQMADUANgEADmphdmEvdXRpbC9MaXN0AQAIaXRlcmF0b3IBABYoKUxqYXZhL3V0aWwvSXRlcmF0b3I7CwA4ADkHADoMADsAPAEAEmphdmEvdXRpbC9JdGVyYXRvcgEAB2hhc05leHQBAAMoKVoLADgAPgwAPwBAAQAEbmV4dAEAFCgpTGphdmEvbGFuZy9PYmplY3Q7BwBCAQAmY29tL3N1bi9qZGkvY29ubmVjdC9BdHRhY2hpbmdDb25uZWN0b3IIAEQBABhjb20uc3VuLmpkaS5Tb2NrZXRBdHRhY2gLAEEARgwARwBIAQAEbmFtZQEAFCgpTGphdmEvbGFuZy9TdHJpbmc7CgBKAEsHAEwMAE0ATgEAEGphdmEvbGFuZy9TdHJpbmcBAAZlcXVhbHMBABUoTGphdmEvbGFuZy9PYmplY3Q7KVoLAEEAUAwAUQBSAQAQZGVmYXVsdEFyZ3VtZW50cwEAESgpTGphdmEvdXRpbC9NYXA7CABUAQAIaG9zdG5hbWULAFYAVwcAWAwAWQBaAQANamF2YS91dGlsL01hcAEAA2dldAEAJihMamF2YS9sYW5nL09iamVjdDspTGphdmEvbGFuZy9PYmplY3Q7BwBcAQAmY29tL3N1bi9qZGkvY29ubmVjdC9Db25uZWN0b3IkQXJndW1lbnQIAF4BAAkxMjcuMC4wLjELAFsAYAwAYQAUAQAIc2V0VmFsdWUIAGMBAARwb3J0CgAaAGUMAGYAZwEACHRvU3RyaW5nAQAVKEkpTGphdmEvbGFuZy9TdHJpbmc7CgAIAGkMAGoAawEAEWN1cnJlbnRUaW1lTWlsbGlzAQADKClKBQAAAAAAADqYCwBBAG8MAHAAcQEABmF0dGFjaAEALShMamF2YS91dGlsL01hcDspTGNvbS9zdW4vamRpL1ZpcnR1YWxNYWNoaW5lOwcAcwEAE2phdmEvbGFuZy9FeGNlcHRpb24FAAAAAAAAADIKAHcAeAcAeQwAegB7AQAQamF2YS9sYW5nL1RocmVhZAEABXNsZWVwAQAEKEopVgoASgB9DAB+AH8BAAd2YWx1ZU9mAQAmKExqYXZhL2xhbmcvT2JqZWN0OylMamF2YS9sYW5nL1N0cmluZzsSAAAAgQwAggCDAQAXbWFrZUNvbmNhdFdpdGhDb25zdGFudHMBACYoTGphdmEvbGFuZy9TdHJpbmc7KUxqYXZhL2xhbmcvU3RyaW5nOwoAhQCGBwCHDACIADABABVqYXZhL3V0aWwvQ29sbGVjdGlvbnMBAAllbXB0eUxpc3QLAIoAiwcAjAwAjQCOAQAaY29tL3N1bi9qZGkvVmlydHVhbE1hY2hpbmUBAA1jbGFzc2VzQnlOYW1lAQAkKExqYXZhL2xhbmcvU3RyaW5nOylMamF2YS91dGlsL0xpc3Q7CwAyAJAMAJEAPAEAB2lzRW1wdHkSAAEAgQsAigCUDACVAJYBABNldmVudFJlcXVlc3RNYW5hZ2VyAQArKClMY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3RNYW5hZ2VyOwcAmAEAE2phdmEvdXRpbC9BcnJheUxpc3QKAJcAAwcAmwEAGWNvbS9zdW4vamRpL1JlZmVyZW5jZVR5cGULAJoAnQwAngAwAQAQYWxsTGluZUxvY2F0aW9ucwcAoAEAFGNvbS9zdW4vamRpL0xvY2F0aW9uCwCfAKIMAKMApAEACmxpbmVOdW1iZXIBAAMoKUkLAKYApwcAqAwAqQCqAQAnY29tL3N1bi9qZGkvcmVxdWVzdC9FdmVudFJlcXVlc3RNYW5hZ2VyAQAXY3JlYXRlQnJlYWtwb2ludFJlcXVlc3QBAD8oTGNvbS9zdW4vamRpL0xvY2F0aW9uOylMY29tL3N1bi9qZGkvcmVxdWVzdC9CcmVha3BvaW50UmVxdWVzdDsHAKwBACBjb20vc3VuL2pkaS9yZXF1ZXN0L0V2ZW50UmVxdWVzdAsArgCvBwCwDACxABgBACVjb20vc3VuL2pkaS9yZXF1ZXN0L0JyZWFrcG9pbnRSZXF1ZXN0AQAQc2V0U3VzcGVuZFBvbGljeQsArgCzDAC0AAYBAAZlbmFibGULADIAtgwAtwBOAQADYWRkEgACALkMAIIAugEAJyhMamF2YS9sYW5nL1N0cmluZztJKUxqYXZhL2xhbmcvU3RyaW5nOwkACAC8DAC9AAwBAANvdXQSAAMAvwwAggDAAQApKExqYXZhL2xhbmcvU3RyaW5nO0lJSilMamF2YS9sYW5nL1N0cmluZzsKABAAwgwAwwAGAQAFZmx1c2gLAIoAxQwAxgAGAQAGcmVzdW1lCwCKAMgMAMkAygEACmV2ZW50UXVldWUBACAoKUxjb20vc3VuL2pkaS9ldmVudC9FdmVudFF1ZXVlOwsAzADNBwDODADPANABABxjb20vc3VuL2pkaS9ldmVudC9FdmVudFF1ZXVlAQAGcmVtb3ZlAQAeKClMY29tL3N1bi9qZGkvZXZlbnQvRXZlbnRTZXQ7BwDSAQAjY29tL3N1bi9qZGkvVk1EaXNjb25uZWN0ZWRFeGNlcHRpb24LANQAMwcA1QEAGmNvbS9zdW4vamRpL2V2ZW50L0V2ZW50U2V0BwDXAQAXY29tL3N1bi9qZGkvZXZlbnQvRXZlbnQHANkBACFjb20vc3VuL2pkaS9ldmVudC9CcmVha3BvaW50RXZlbnQLANsA3AcA3QwA3gDfAQASamF2YS9uaW8vZmlsZS9QYXRoAQACb2YBADsoTGphdmEvbGFuZy9TdHJpbmc7W0xqYXZhL2xhbmcvU3RyaW5nOylMamF2YS9uaW8vZmlsZS9QYXRoOxIABADhDACCAOIBACgoSkxqYXZhL2xhbmcvU3RyaW5nO0kpTGphdmEvbGFuZy9TdHJpbmc7BwDkAQAYamF2YS9uaW8vZmlsZS9PcGVuT3B0aW9uCgDmAOcHAOgMAOkA6gEAE2phdmEvbmlvL2ZpbGUvRmlsZXMBAAt3cml0ZVN0cmluZwEAXShMamF2YS9uaW8vZmlsZS9QYXRoO0xqYXZhL2xhbmcvQ2hhclNlcXVlbmNlO1tMamF2YS9uaW8vZmlsZS9PcGVuT3B0aW9uOylMamF2YS9uaW8vZmlsZS9QYXRoOxIABQDsDACCAO0BABUoSilMamF2YS9sYW5nL1N0cmluZzsLAK4A7wwA8AAGAQAHZGlzYWJsZQsA1ADFEgAGAOwHAPQBAA5KZGlMaW5lQ291bnRlcgEABENvZGUBAA9MaW5lTnVtYmVyVGFibGUBAARtYWluAQAWKFtMamF2YS9sYW5nL1N0cmluZzspVgEADVN0YWNrTWFwVGFibGUHAPsBABNbTGphdmEvbGFuZy9TdHJpbmc7AQAKRXhjZXB0aW9ucwEAClNvdXJjZUZpbGUBABNKZGlMaW5lQ291bnRlci5qYXZhAQAQQm9vdHN0cmFwTWV0aG9kcwgBAQEAEGF0dGFjaCBmYWlsZWQ6IAEIAQMBABJjbGFzcyBub3QgZm91bmQ6IAEIAQUBABlubyBsaW5lIGxvY2F0aW9ucyBmb3IgAToBCAEHAQAzSkRJX0xJTkUgYXR0YWNoZWQgY2xhc3M9ASBsaW5lPQEgbG9jcz0BIHRocmVzaG9sZD0BCAEJAQArSEFOR19CUkVBS1BPSU5UX0VYQ0VFREVEIGhpdHM9ASB0YXJnZXQ9AToBCggBCwEAFkpESV9MSU5FX01BUktFUiBoaXRzPQEIAQ0BABRKRElfTElORSBkb25lIGhpdHM9AQ8GAQ8KARABEQcBEgwAggETAQAkamF2YS9sYW5nL2ludm9rZS9TdHJpbmdDb25jYXRGYWN0b3J5AQCYKExqYXZhL2xhbmcvaW52b2tlL01ldGhvZEhhbmRsZXMkTG9va3VwO0xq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' | base64 -d > "$tmp/JdiLineCounter.class"
+python3 - "$tmp" "$CP" <<'PY'
+import sys, os, socket, subprocess, time, signal
+tmp, cp = sys.argv[1], sys.argv[2]
+bad = os.environ['CF_BAD']; good = os.environ['CF_GOOD']
+java8 = os.environ['JAVA8']; java17 = os.environ['JAVA17']
+files = '@' + tmp + '/files'
+os.makedirs(tmp + '/o_bad', exist_ok=True)
+os.makedirs(tmp + '/o_good', exist_ok=True)
+s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+marker = tmp + '/marker'
+def env_for(jh):
+    e = os.environ.copy(); e['JAVA_HOME'] = jh; e['PATH'] = jh + '/bin:' + e.get('PATH', '')
+    e['LC_ALL'] = 'C'; e['LANG'] = 'C'; return e
+bad_cmd = [bad + '/checker/bin/javac', '-J-XX:TieredStopAtLevel=1',
+           '-J-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:%d' % port,
+           '-cp', cp, '-processor', 'org.checkerframework.checker.resourceleak.ResourceLeakChecker',
+           '-Adetailedmsgtext', '-Awarns', '-J-Xmx2G', '-d', tmp + '/o_bad', files]
+good_cmd = [good + '/checker/bin/javac', '-J-XX:TieredStopAtLevel=1',
+            '-cp', cp, '-processor', 'org.checkerframework.checker.resourceleak.ResourceLeakChecker',
+            '-Adetailedmsgtext', '-Awarns', '-J-Xmx2G', '-d', tmp + '/o_good', files]
+bad_log = open(tmp + '/bad.log', 'wb'); good_log = open(tmp + '/good.log', 'wb')
+bp = subprocess.Popen(bad_cmd, env=env_for(java8), stdout=bad_log, stderr=subprocess.STDOUT, start_new_session=True)
+gp = subprocess.Popen(good_cmd, env=env_for(java17), stdout=good_log, stderr=subprocess.STDOUT, start_new_session=True)
+start = time.monotonic(); GATE = max(2 * 9.066, 9.066 + 2.0); deadline = start + 60.0
+time.sleep(0.8)
+ctrl_log = open(tmp + '/ctrl.log', 'wb')
+cp_proc = subprocess.Popen(['java', '-cp', tmp, 'JdiLineCounter', str(port), '20000', marker,
+    'org.checkerframework.dataflow.cfg.builder.CFGTranslationPhaseThree', '171'],
+    stdout=ctrl_log, stderr=subprocess.STDOUT)
+accepted = False
+def has_classes():
+    for root, _, fs in os.walk(tmp + '/o_good'):
+        if any(f.endswith('.class') for f in fs): return True
+    return False
+try:
+    while time.monotonic() < deadline:
+        now = time.monotonic()
+        if os.path.exists(marker) and now - start >= GATE and gp.poll() is not None:
+            good_log.flush()
+            if gp.returncode == 0 and has_classes():
+                accepted = True; break
+        if bp.poll() is not None and not os.path.exists(marker):
+            break
+        if gp.poll() is not None and gp.returncode != 0:
+            good_log.flush(); break
+        if gp.poll() is not None and gp.returncode == 0:
+            good_log.flush()
+            if not has_classes(): break
+        time.sleep(0.05)
+finally:
+    try: os.killpg(bp.pid, signal.SIGKILL)
+    except Exception: pass
+    try: bp.wait(timeout=5)
+    except Exception: pass
+    if cp_proc.poll() is None:
+        cp_proc.kill()
+        try: cp_proc.wait(timeout=5)
+        except Exception: pass
+    try: os.killpg(gp.pid, signal.SIGKILL)
+    except Exception: pass
+    try: gp.wait(timeout=5)
+    except Exception: pass
+    bad_log.close(); good_log.close(); ctrl_log.close()
+sys.exit(0 if accepted else 1)
+PY
 PREDICT_ORACLE_EOF
   bash r.sh seed
 }

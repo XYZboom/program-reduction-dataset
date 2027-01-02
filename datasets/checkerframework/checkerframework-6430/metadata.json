@@ -176,11 +176,12 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "c8438090c6241f283bd5c87641abc2a42272e7728d7058b5ed2ec1f30ef2da5c",
-    "upstream_note": "Issue: Resource Leak Checker taking substantial time on NJR-1 projects (8226 s reported for ping_pong_net). Oracle runs bad CF 3.42.0 with JDK 8, samples the live javac stack with jstack and requires two consecutive samples in CFGTranslationPhaseThree; good CF 4.5.0 with JDK 17 must finish rc 0 with classes. No hardcoded candidate source names/lines.",
-    "observed": "CF 3.42.0 Resource Leak Checker exceeds a 15 s timeout on the original 69-file ping-pong-net project (47,004 cl100k tokens); CF 4.5.0 completes in ~7.5 s (rc 0) and emits classes.",
+    "canonical_sha256": "e3dacaf8e8b8c74a68c0d289079e71867a90d017c2e44f9e4fb9effb9f76b202",
+    "upstream_note": "Issue: Resource Leak Checker taking substantial time on NJR-1 projects (8226 s reported for ping_pong_net). Oracle runs bad CF 3.42.0 with JDK 8, uses a deterministic JDI line breakpoint count at CFGTranslationPhaseThree:171 with a good-time gate; good CF 4.5.0 with JDK 17 must finish rc 0 with classes. No hardcoded candidate source names/lines.",
+    "observed": "CF 3.42.0/JDK8 original seed reaches >20,000 JDI line hits at CFGTranslationPhaseThree:171; CF 4.5.0/JDK17 finishes rc 0 in ~9.1 s with classes. Deterministic oracle: threshold 20,000 + good-time gate 18.132 s; 2/2 original-seed runs preserved in 23.63-23.87 s (old sampling baseline 28.08 s).",
     "issue_symptom": "slow compile; issue reports ResourceLeakChecker taking substantial time; stack evidence from local reproduction",
-    "stack_evidence_source": "The oldoracle stack CFGTranslationPhaseThree is local-sampled, issue body has no stack."
+    "stack_evidence_source": "Local JDI line-breakpoint calibration against CF 4.5.0/JDK17 good control.",
+    "stack_evidence": "JDI line breakpoint at org.checkerframework.dataflow.cfg.builder.CFGTranslationPhaseThree:171, threshold 20,000; precompiled JdiLineCounter.class embedded in predict.sh; accept only after marker + good-time gate 18.132 s and good CF 4.5.0 rc=0 with class files; no jstack sampling."
   },
   "files": {
     "predict.sh": "7b4f38fce1d16cda0d771f39910cdc10b8b6107a165bb97d7efe313e86868ad3",
