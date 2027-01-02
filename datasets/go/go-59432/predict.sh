@@ -240,7 +240,7 @@ if (!@ARGV) {
 exit run_guarded(0 + $arg, @ARGV);
 INSGUARD_EOF
   perl insguard.pl --check || exit 125
-  perl insguard.pl 7756938159 bash r.sh seed/cmd/star-tex/main_test.go
+  perl insguard.pl 12928230265 bash r.sh seed/cmd/star-tex/main_test.go
 }
 
 #################################################################################
@@ -431,19 +431,24 @@ judge_in_pool() {
   local label="$2"
   local container="$3"
   local dir="$WORKDIR/$label"
-  local pool_dir="$POOL_HOST_DIR/$label"
+  local pool_dir="$POOL_HOST_DIR"
   mkdir -p "$dir" "$pool_dir"
+  # Keep a fixed /results workdir inside the pool container.  Go's build cache
+  # action ids include the source directory; per-candidate /results/<label>
+  # paths made every oracle call a cold rebuild (~13B instructions, over the
+  # instruction budget) instead of reusing the prewarmed GOCACHE.
+  find "$pool_dir" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + 2>/dev/null || true
   prepare_candidate "$candidate" "$pool_dir" || return 125
   cp "$ENTRY_DIR/predict.sh" "$pool_dir/predict.sh" || return 125
 
   local start end code
   start=$(date +%s%N)
   code=125
-  if timeout "$PREDICT_TIMEOUT" docker exec --workdir "/results/$label" \
+  if timeout "$PREDICT_TIMEOUT" docker exec --workdir "/results" \
       -e "PREDICT_IN_CONTAINER=1" \
       "${IMAGE_ENV[@]}" \
       "$container" \
-      bash -c "cd /results/$label && bash ./predict.sh" \
+      bash -c "cd /results && bash ./predict.sh" \
       >"$dir/stdout.log" 2>"$dir/stderr.log"; then
     code=0
   else
@@ -452,10 +457,7 @@ judge_in_pool() {
   end=$(date +%s%N)
   report "$candidate" "$code" $(( (end - start) / 1000000000 )) \
     $(( ((end - start) / 1000000) % 1000 )) "$dir"
-  # The candidate's directory in the pool's host directory is of no use any
-  # more, and the per-process id in its name would otherwise leave one
-  # directory behind per call.
-  rm -rf "$pool_dir"
+  find "$pool_dir" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + 2>/dev/null || true
 }
 
 judge_in_fresh_container() {
