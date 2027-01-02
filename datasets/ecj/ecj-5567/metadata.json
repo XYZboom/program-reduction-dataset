@@ -232,7 +232,7 @@
     ]
   },
   "oracle": {
-    "canonical_sha256": "553d663dd1d5f2f5716b36966f774af53ae79f32cf81d478840661339e016cd0",
+    "canonical_sha256": "8d17ddbe5345fcb1c7cd4e14f180279c8c4b00c6bb0db4b32ecd153b9aad2c7f",
     "upstream_note": "Issue https://github.com/eclipse-jdt/eclipse.jdt.core/issues/5567 (ECJ takes minutes to compile nested flatMap lambdas when flatMap is redeclared in super interfaces, vavr API.java). Seed/API.java is unmodified vavr v1.0.1 vavr/src-gen/main/java/io/vavr/API.java (501,611 B, 144,514 cl100k tokens); seed/ also carries unmodified vavr v1.0.1 src/main/java and src-gen/main/java sourcepath plus jspecify-1.0.0.jar needed for clean compilation. Real project source, not generated. Supersedes an earlier attached 50-line candidate (NestedFlatMapDepth8.java, 523 tokens; same issue). Oracle uses JDI recursion depth >=6 on Scope.findMethod0 + InferenceContext18.addJDK_8153748ConstraintsFromFunctionalExpr and rejects addDependencies/isProperType families; ECJ 3.47.0 must compile rc=0 with classes.",
     "observed": "ECJ 3.46.0 original seed reaches JDI recursion depth >=6 on Scope.findMethod0 (marker written); ECJ 3.47.0 compiles rc 0 in ~4.86 s (~4.6 s with javac 17). Deterministic oracle: depth 6 marker + good-time gate 9.728 s; 2/2 original-seed runs preserved in 11.06-13.77 s (old sampling baseline 6.46 s).",
     "issue_symptom": "ECJ takes minutes to compile nested flatMap lambdas; issue hot frames cachedResolvedCopy and addJDK_8153748ConstraintsFromInvocation",
@@ -240,7 +240,7 @@
     "stack_evidence": "JDI MethodEntry recursion depth >=6 on Scope.findMethod0 and InferenceContext18.addJDK_8153748ConstraintsFromFunctionalExpr; precompiled JdiDepthCounter.class embedded; accept only after marker + 9.728 s gate with ECJ 3.47.0 rc=0 and class files; no jstack sampling."
   },
   "files": {
-    "predict.sh": "553d663dd1d5f2f5716b36966f774af53ae79f32cf81d478840661339e016cd0",
+    "predict.sh": "8d17ddbe5345fcb1c7cd4e14f180279c8c4b00c6bb0db4b32ecd153b9aad2c7f",
     "input/seed/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",
     "input/seed/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
     "input/seed/vavr-1.0.1/vavr/src-gen/main/java/io/vavr/API.java": "e2cc4c99883682fb538425206c93e25b93dcefb1cd78832b0c5881d1562a35fb",
